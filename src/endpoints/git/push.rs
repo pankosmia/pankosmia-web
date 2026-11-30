@@ -5,8 +5,8 @@ use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::home_dir_string;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, not_ok_offline_json_response,
-    ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_offline_json_response,
+    not_ok_json_response, ok_ok_augmented_json_response,
 };
 use git2::{Cred, RemoteCallbacks, Repository};
 use rocket::http::{ContentType, Status};
@@ -39,7 +39,7 @@ pub async fn push_repo(
     json_form: Json<PushForm>,
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_offline_json_response();
+        return not_ok_augmented_offline_json_response(state);
     }
     let git_ssh_credentials_callback = |_user: &str,
                                         _user_from_url: Option<&str>,
@@ -134,7 +134,7 @@ pub async fn push_repo(
                 }
                 push_options.remote_callbacks(remote_callbacks);
                 match remote_object.push::<&str>(&[head_branch_name], Some(&mut push_options)) {
-                    Ok(_) => ok_ok_json_response(),
+                    Ok(_) => ok_ok_augmented_json_response(state),
                     Err(e) => not_ok_json_response(
                         Status::InternalServerError,
                         make_bad_json_data_response(format!("Could not push repo: {}", e)),
@@ -147,6 +147,6 @@ pub async fn push_repo(
             ),
         }
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

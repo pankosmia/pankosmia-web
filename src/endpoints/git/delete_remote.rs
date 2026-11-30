@@ -3,7 +3,7 @@ use crate::utils::git::git_repo_path;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use git2::Repository;
 use regex::Regex;
@@ -49,7 +49,7 @@ pub async fn delete_remote_from_repo(
         }
         match Repository::open(repo_path_string) {
             Ok(repo) => match repo.remote_delete(&remote_name) {
-                Ok(_) => ok_ok_json_response(),
+                Ok(_) => ok_ok_augmented_json_response(state),
                 Err(e) => not_ok_json_response(
                     Status::InternalServerError,
                     make_bad_json_data_response(format!(
@@ -64,6 +64,6 @@ pub async fn delete_remote_from_repo(
             ),
         }
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

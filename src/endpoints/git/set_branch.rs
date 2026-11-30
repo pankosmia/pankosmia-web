@@ -3,7 +3,7 @@ use crate::utils::git::git_repo_path;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use git2::{build::CheckoutBuilder, Repository, StatusOptions};
 use rocket::http::{ContentType, Status};
@@ -26,7 +26,7 @@ pub async fn set_branch(
     let path_components = repo_path.components();
 
     if !check_path_components(&mut path_components.clone()) {
-        return not_ok_bad_repo_json_response();
+        return not_ok_augmented_bad_repo_json_response(state);
     }
 
     let repo_dir_string = state.repo_dir.lock().unwrap().clone();
@@ -120,5 +120,5 @@ pub async fn set_branch(
         );
     }
 
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }

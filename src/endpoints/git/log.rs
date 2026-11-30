@@ -3,7 +3,7 @@ use crate::utils::git::git_repo_path;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_json_response,
 };
 use git2::{ObjectType, Repository, Time};
 use rocket::http::{ContentType, Status};
@@ -105,6 +105,6 @@ pub async fn log_repo(
             ),
         }
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

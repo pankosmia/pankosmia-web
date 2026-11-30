@@ -4,7 +4,7 @@ use crate::utils::git::add_and_commit_repo;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
 use git2::Repository;
@@ -159,7 +159,7 @@ pub async fn add_and_commit(
         // Git - open, add and commit repo
         let result = match Repository::open(repo_path_string) {
             Ok(repo) => match add_and_commit_repo(repo, &json_form.commit_message) {
-                Ok(_) => ok_ok_json_response(),
+                Ok(_) => ok_ok_augmented_json_response(state),
                 Err(e) => {
                     return not_ok_json_response(
                         Status::InternalServerError,
@@ -174,6 +174,6 @@ pub async fn add_and_commit(
         };
         result
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

@@ -3,7 +3,7 @@ use crate::utils::git::git_repo_path;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use git2::Repository;
 use regex::Regex;
@@ -53,7 +53,7 @@ pub async fn add_remote_to_repo(
         if !remote_transport_regex.is_match(&remote_url) {
             // Should be a three-part repo path
             if !check_path_string_components(remote_url.clone()) {
-                return not_ok_bad_repo_json_response();
+                return not_ok_augmented_bad_repo_json_response(state);
             }
             if env::consts::OS == "windows" {
                 repo_dir_string = format!("{}{}", "/", repo_dir_string);
@@ -65,7 +65,7 @@ pub async fn add_remote_to_repo(
         }
         match Repository::open(repo_path_string) {
             Ok(repo) => match repo.remote(&remote_name, &remote_url) {
-                Ok(_) => ok_ok_json_response(),
+                Ok(_) => ok_ok_augmented_json_response(state),
                 Err(e) => not_ok_json_response(
                     Status::BadRequest,
                     make_bad_json_data_response(format!("Could not add remote to repo: {}", e)),
@@ -77,6 +77,6 @@ pub async fn add_remote_to_repo(
             ),
         }
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

@@ -4,8 +4,8 @@ use crate::utils::git::git_repo_path;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, not_ok_offline_json_response,
-    ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_offline_json_response,
+    not_ok_json_response, ok_json_response,
 };
 use git2::{AutotagOption, FetchOptions, RemoteUpdateFlags, Repository};
 use regex::Regex;
@@ -100,7 +100,7 @@ pub async fn pull_repo(
         let remote_transport_regex = Regex::new(r"^(https?|ssh)://|git@").unwrap();
         if remote_transport_regex.is_match(&remote_name) && !NET_IS_ENABLED.load(Ordering::Relaxed)
         {
-            return not_ok_offline_json_response();
+            return not_ok_augmented_offline_json_response(state);
         }
         match Repository::open(&repo_path_string) {
             Ok(repo) => {
@@ -189,6 +189,6 @@ pub async fn pull_repo(
             ),
         }
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

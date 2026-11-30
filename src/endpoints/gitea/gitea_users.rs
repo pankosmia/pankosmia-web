@@ -1,9 +1,10 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::utils::json_responses::make_bad_json_data_response;
+use crate::structs::AppSettings;
 use crate::utils::response::{
-    not_ok_json_response, not_ok_offline_json_response, ok_json_response,
+    not_ok_augmented_offline_json_response, not_ok_json_response, ok_json_response,
 };
-use rocket::get;
+use rocket::{get, State};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use serde_json::json;
@@ -28,11 +29,12 @@ use urlencoding::encode;
 
 #[get("/users/<gitea_server>?<search_string>")]
 pub fn gitea_users(
+    state: &State<AppSettings>,
     gitea_server: &str,
     search_string: &str,
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_offline_json_response();
+        return not_ok_augmented_offline_json_response(state);
     }
     if search_string.len() < 2 {
         let empty_result = json!([]);

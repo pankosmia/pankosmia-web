@@ -3,7 +3,7 @@ use crate::utils::client::Clients;
 use crate::utils::files::write_user_settings;
 use crate::utils::json_responses::{make_bad_json_data_response};
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_ok_json_response};
+use crate::utils::response::{not_ok_json_response, ok_ok_augmented_json_response};
 use regex::Regex;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -55,5 +55,5 @@ pub fn post_languages(
             )
         }
     }
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }

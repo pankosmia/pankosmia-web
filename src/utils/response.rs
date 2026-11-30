@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::{make_augmented_bad_json_data_response, make_augmented_good_json_data_response, make_bad_json_data_response, make_good_json_data_response};
+use crate::utils::json_responses::{make_augmented_bad_json_data_response, make_augmented_good_json_data_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use serde_json::{json, Value};
@@ -32,10 +32,6 @@ pub(crate) fn ok_json_response(content: String) -> status::Custom<(ContentType, 
     string_response(Status::Ok, ContentType::JSON, content)
 }
 
-pub(crate) fn ok_ok_json_response() -> status::Custom<(ContentType, String)> {
-    ok_json_response(make_good_json_data_response("ok".to_string()))
-}
-
 pub(crate) fn ok_ok_augmented_json_response(
     state: &State<AppSettings>,
 ) -> status::Custom<(ContentType, String)> {
@@ -66,13 +62,6 @@ pub(crate) fn not_ok_augmented_bad_repo_json_response(state: &State<AppSettings>
     )
 }
 
-pub(crate) fn not_ok_bad_repo_json_response() -> status::Custom<(ContentType, String)> {
-    not_ok_json_response(
-        Status::BadRequest,
-        make_bad_json_data_response("bad repo path or ingredient path".to_string()),
-    )
-}
-
 pub(crate) fn not_ok_augmented_offline_json_response(state: &State<AppSettings>) -> status::Custom<(ContentType, String)> {
     not_ok_json_response(
         Status::BadRequest,
@@ -82,12 +71,5 @@ pub(crate) fn not_ok_augmented_offline_json_response(state: &State<AppSettings>)
         "offline_mode",
         vec![],
     )),
-    )
-}
-
-pub(crate) fn not_ok_offline_json_response() -> status::Custom<(ContentType, String)> {
-    not_ok_json_response(
-        Status::Unauthorized,
-        make_bad_json_data_response("offline mode".to_string()),
     )
 }

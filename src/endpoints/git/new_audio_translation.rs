@@ -4,7 +4,7 @@ use crate::utils::files::paths_to_new_burrito;
 use crate::utils::git::{add_and_commit_repo, init_repo};
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_ok_json_response};
+use crate::utils::response::{not_ok_json_response, ok_ok_augmented_json_response};
 use crate::utils::time::utc_now_timestamp_string;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -220,5 +220,5 @@ pub fn new_audio_translation_repo(
             )
         }
     };
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }

@@ -2,7 +2,7 @@ use crate::static_vars::ALIGNMENT_UPDATE_COUNT;
 use crate::structs::{AppSettings, Bcv};
 use crate::utils::files::write_app_state;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_json_response, ok_json_response, ok_ok_json_response};
+use crate::utils::response::{not_ok_json_response, ok_json_response, ok_ok_augmented_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, post, State};
@@ -67,7 +67,7 @@ pub fn post_bcv_range(
     *state.bcv.lock().unwrap() = new_bcv;
     let current_alignment_count = ALIGNMENT_UPDATE_COUNT.load(Ordering::Relaxed);
     ALIGNMENT_UPDATE_COUNT.store(current_alignment_count + 1, Ordering::Relaxed);
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }
 
 /// *`POST /bcv/<book_code>/<chapter>/<verse>`*
@@ -112,5 +112,5 @@ pub fn post_bcv(
     *word_inner = None;
     let current_alignment_count = ALIGNMENT_UPDATE_COUNT.load(Ordering::Relaxed);
     ALIGNMENT_UPDATE_COUNT.store(current_alignment_count + 1, Ordering::Relaxed);
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }
