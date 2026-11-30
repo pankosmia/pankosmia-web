@@ -1,13 +1,14 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::response::{
-    not_ok_json_response, not_ok_offline_json_response, ok_json_response,
+    not_ok_json_response, not_ok_augmented_offline_json_response, ok_json_response,
 };
-use rocket::get;
+use rocket::{get, State};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use serde_json::Value;
 use std::sync::atomic::Ordering;
+use crate::structs::AppSettings;
 
 /// *`GET /remote-repos/<gitea_server>/<gitea_org>/<gitea_repo>/branches`*
 ///
@@ -16,12 +17,13 @@ use std::sync::atomic::Ordering;
 /// Returns an array containing branch names for a given repo.
 #[get("/remote-repos/<gitea_server>/<gitea_org>/<gitea_repo>/branches")]
 pub fn gitea_remote_repo_branches(
+    state: &State<AppSettings>,
     gitea_server: &str,
     gitea_org: &str,
     gitea_repo: &str
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_offline_json_response();
+        return not_ok_augmented_offline_json_response(state);
     }
     let gitea_path = format!("https://{}/api/v1/repos/{}/{}/branches", gitea_server, gitea_org, gitea_repo);
     match ureq::get(gitea_path.as_str()).call() {

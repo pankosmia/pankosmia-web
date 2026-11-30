@@ -1,6 +1,6 @@
 use crate::structs::{AppSettings, BytesOrError};
 use crate::utils::i18n::do_i18n;
-use crate::utils::json_responses::{make_bad_json_data_response, make_augmented_bad_json_data_response};
+use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -66,8 +66,8 @@ pub async fn read_temp_file_as_html(
             Status::BadRequest,
             (
                 ContentType::JSON,
-                BytesOrError::Error(make_bad_json_data_response(
-                    format!("could not read temp file: {}", e).to_string(),
+                BytesOrError::Error(make_augmented_bad_json_data_response(
+                    do_i18n(&state, "temp", "temp_file_read_error", vec![e.to_string()]),
                 )),
             ),
         ),

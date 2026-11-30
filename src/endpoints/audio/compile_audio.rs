@@ -1,8 +1,8 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
+use crate::utils::json_responses::{make_bad_json_data_response, make_augmented_bad_json_data_response};
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -15,6 +15,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::path::Path;
 use std::path::{Components, PathBuf};
+use crate::utils::i18n::do_i18n;
 
 const OUTPUT_SAMPLE_RATE: u32 = 44100;
 const OUTPUT_CHANNELS: u32 = 1;
@@ -64,13 +65,18 @@ pub fn compile_audio(
     } else {
         return not_ok_json_response(
             Status::InternalServerError,
-            make_bad_json_data_response("ffmpeg not found".to_string()),
+            make_augmented_bad_json_data_response(do_i18n(
+                &state,
+                "temp",
+                "temp_file_write_error",
+                vec![],
+            )),
         );
     };
 
     let path_components: Components<'_> = repo_path.components();
     if !check_path_components(&mut path_components.clone()) {
-        return not_ok_bad_repo_json_response();
+        return not_ok_augmented_bad_repo_json_response(&state);
     }
 
     let repo_dir = state.repo_dir.lock().unwrap().clone();

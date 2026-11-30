@@ -1,5 +1,5 @@
 use crate::structs::{AppSettings, Upload};
-use crate::utils::json_responses::make_bad_json_data_response;
+use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
 use crate::utils::response::{not_ok_json_response, ok_json_response};
 use rocket::form::Form;
@@ -8,6 +8,7 @@ use rocket::response::status;
 use rocket::{post, State};
 use serde_json::json;
 use uuid::Uuid;
+use crate::utils::i18n::do_i18n;
 
 /// *`POST /bytes`*
 ///
@@ -35,7 +36,12 @@ pub async fn write_temp_file(
         Ok(_) => ok_json_response(serde_json::to_string(&payload).unwrap()),
         Err(e) => not_ok_json_response(
             Status::InternalServerError,
-            make_bad_json_data_response(format!("Could not write: {}", e)),
+            make_augmented_bad_json_data_response(do_i18n(
+                &state,
+                "temp",
+                "temp_file_write_error",
+                vec![e.to_string()],
+            )),
         ),
     }
 }

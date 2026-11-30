@@ -1,6 +1,7 @@
 use crate::static_vars::BETA_IS_ENABLED;
+use crate::structs::AppSettings;
 use crate::utils::json_responses::{make_net_status_response};
-use crate::utils::response::{ok_ok_json_response, ok_json_response};
+use crate::utils::response::{ok_ok_augmented_json_response, ok_json_response};
 use crate::MsgQueue;
 use rocket::http::{ContentType};
 use rocket::response::status;
@@ -29,12 +30,12 @@ pub fn beta_status() -> status::Custom<(ContentType, String)> {
 ///
 /// `{"is_good":true,"reason":"ok"}`
 #[post("/enable")]
-pub fn beta_enable(msgs: &State<MsgQueue>) -> status::Custom<(ContentType, String)> {
+pub fn beta_enable(state: &State<AppSettings>, msgs: &State<MsgQueue>) -> status::Custom<(ContentType, String)> {
     msgs.lock()
         .unwrap()
         .push_back("info--5--beta--enable".to_string());
     BETA_IS_ENABLED.store(true, Ordering::Relaxed);
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }
 
 /// POST /disable`*
@@ -45,10 +46,10 @@ pub fn beta_enable(msgs: &State<MsgQueue>) -> status::Custom<(ContentType, Strin
 ///
 /// `{"is_good":true,"reason":"ok"}`
 #[post("/disable")]
-pub fn beta_disable(msgs: &State<MsgQueue>) -> status::Custom<(ContentType, String)> {
+pub fn beta_disable(state: &State<AppSettings>, msgs: &State<MsgQueue>) -> status::Custom<(ContentType, String)> {
     msgs.lock()
         .unwrap()
         .push_back("info--5--beta--disable".to_string());
     BETA_IS_ENABLED.store(false, Ordering::Relaxed);
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }
