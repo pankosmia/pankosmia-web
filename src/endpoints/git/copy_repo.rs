@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use copy_dir::copy_dir;
 use rocket::http::{ContentType, Status};
@@ -129,8 +129,8 @@ pub async fn copy_repo(
             },
             _ => {}
         }
-        ok_ok_json_response()
+        ok_ok_augmented_json_response(state)
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

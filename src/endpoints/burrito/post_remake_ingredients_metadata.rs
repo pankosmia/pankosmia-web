@@ -5,7 +5,7 @@ use crate::utils::burrito::{
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -137,8 +137,8 @@ pub async fn remake_ingredients_metadata(
                 )
             }
         }
-        ok_ok_json_response()
+        ok_ok_augmented_json_response(state)
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::{make_bad_json_data_response, make_augmented_bad_json_data_response};
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -264,7 +264,7 @@ pub fn compile_audio(
     for _ in iter {}
 
     if Path::new(&output_path).exists() {
-        ok_ok_json_response()
+        ok_ok_augmented_json_response(state)
     } else {
         not_ok_json_response(
             Status::InternalServerError,

@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use crate::utils::zip::unpack_zip_file;
 use rocket::http::{ContentType, Status};
@@ -206,11 +206,11 @@ pub async fn remake_burrito_from_zip(
                 make_bad_json_data_response(format!("Failed to copy new content: {}", e)),
             );
         }
-        ok_ok_json_response()
+        ok_ok_augmented_json_response(state)
         // Unpack zip
 
         // Check burrito
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

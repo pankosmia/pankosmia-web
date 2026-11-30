@@ -1,7 +1,8 @@
-use rocket::{Shutdown, post};
+use rocket::{Shutdown, State, post};
 use rocket::response::status;
 use rocket::http::ContentType;
-use crate::utils::response::ok_ok_json_response;
+use crate::structs::AppSettings;
+use crate::utils::response::ok_ok_augmented_json_response;
 
 /// *`POST /shutdown`*
 ///
@@ -10,7 +11,10 @@ use crate::utils::response::ok_ok_json_response;
 /// Performs a graceful shutdown of the server.
 
 #[post("/shutdown")]
-pub fn shutdown(shutdown: Shutdown) -> status::Custom<(ContentType, String)> {
+pub fn shutdown(
+    state: &State<AppSettings>,
+    shutdown: Shutdown,
+) -> status::Custom<(ContentType, String)> {
     shutdown.notify();
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }

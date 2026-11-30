@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_json_response, ok_ok_json_response};
+use crate::utils::response::{not_ok_json_response, ok_ok_augmented_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{post, State};
@@ -35,7 +35,7 @@ pub fn post_dev_setting(
             make_bad_json_data_response(format!("dev setting '{}' not found", &setting_key)),
         );
     };
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }
 
 /// *`POST /dev-setting/<setting_key>`*
@@ -66,5 +66,5 @@ pub fn post_clear_dev_setting(
             make_bad_json_data_response(format!("dev setting '{}' not found", &setting_key)),
         );
     };
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }

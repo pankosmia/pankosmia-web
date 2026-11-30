@@ -1,10 +1,10 @@
 use crate::static_vars::NET_IS_ENABLED;
-use crate::structs::RemoteRepoRecord;
+use crate::structs::{AppSettings, RemoteRepoRecord};
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::response::{
-    not_ok_json_response, not_ok_offline_json_response, ok_json_response,
+    not_ok_augmented_offline_json_response, not_ok_json_response, ok_json_response,
 };
-use rocket::get;
+use rocket::{get, State};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use serde_json::Value;
@@ -34,11 +34,12 @@ use std::sync::atomic::Ordering;
 
 #[get("/remote-repos/<gitea_server>/<gitea_org>")]
 pub fn gitea_remote_repos(
+    state: &State<AppSettings>,
     gitea_server: &str,
     gitea_org: &str,
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_offline_json_response();
+        return not_ok_augmented_offline_json_response(state);
     }
     let gitea_path = format!("https://{}/api/v1/orgs/{}/repos", gitea_server, gitea_org);
     match ureq::get(gitea_path.as_str()).call() {

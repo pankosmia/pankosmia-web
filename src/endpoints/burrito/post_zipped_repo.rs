@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use crate::utils::zip::unpack_zip_file;
 use rocket::form::{Form, FromForm};
@@ -137,13 +137,13 @@ pub async fn post_zipped_repo(
 
         // Unpack zip
         match unpack_zip_file(file_path, full_repo_path, burrito_zip_depth).await {
-            Ok(_) => ok_ok_json_response(),
+            Ok(_) => ok_ok_augmented_json_response(state),
             Err(e) => not_ok_json_response(
                 Status::InternalServerError,
                 make_bad_json_data_response(format!("Could not write zip archive: {}", e)),
             ),
         }
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

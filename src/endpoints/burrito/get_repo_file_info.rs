@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_json_response, ok_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -62,6 +62,6 @@ pub async fn get_repo_file_paths_info(
         }
         ok_json_response(serde_json::to_string(&paths).unwrap())
     } else {
-        not_ok_bad_repo_json_response()
+        not_ok_augmented_bad_repo_json_response(state)
     }
 }

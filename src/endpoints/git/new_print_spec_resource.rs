@@ -3,7 +3,7 @@ use crate::utils::burrito::{copy_gitignore_template, language_name_from_code};
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_ok_json_response};
+use crate::utils::response::{not_ok_json_response, ok_ok_augmented_json_response};
 use crate::utils::time::utc_now_timestamp_string;
 use crate::utils::git::{init_repo, add_and_commit_repo};
 use rocket::http::{ContentType, Status};
@@ -272,5 +272,5 @@ pub fn new_print_spec_resource_repo(
             )
         }
     };
-    ok_ok_json_response()
+    ok_ok_augmented_json_response(state)
 }
