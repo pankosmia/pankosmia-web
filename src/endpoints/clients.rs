@@ -1,4 +1,5 @@
 use crate::structs::{AppSettings, Client};
+use crate::utils::files::load_json;
 use crate::utils::client::{public_serialize_clients, Clients};
 use crate::utils::paths::{client_settings_dir_path, os_slash_str};
 use crate::utils::response::{
@@ -59,27 +60,19 @@ pub fn client_interfaces(state: &State<AppSettings>, clients: &State<Clients>) -
         // Get pankosmia_metadata json
         let client_path = client_record.path;
         let client_md_path = format!("{}{}pankosmia_metadata.json", &client_path, os_slash_str());
-        let metadata_string = match std::fs::read_to_string(&client_md_path) {
-            Ok(v) => v,
-            Err(e) => {
-                return not_ok_i18n_json_response(
-                    state,
-                    Status::InternalServerError,
-                    "clients",
-                    "metadata_load_error",
-                    vec![client_path.to_string(), e.to_string()],
-                )
-            }
-        };
-        let metadata_str = metadata_string.as_str();
-        let metadata_json: Value = match serde_json::from_str(metadata_str) {
+        let metadata_json = match load_json(&client_md_path) {
             Ok(j) => j,
             Err(e) => {
+                let error_key = if e.kind() == std::io::ErrorKind::InvalidData {
+                    "metadata_parse_error"
+                } else {
+                    "metadata_load_error"
+                };
                 return not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "clients",
-                    "metadata_parse_error",
+                    error_key,
                     vec![client_path.to_string(), e.to_string()],
                 )
             }

@@ -1,4 +1,5 @@
 use crate::structs::{AppSettings, BurritoMetadata};
+use crate::utils::files::load_json;
 use crate::utils::burrito::{
     ingredients_metadata_from_files, ingredients_scopes_from_files, scopes_from_plan,
 };
@@ -90,7 +91,7 @@ pub async fn remake_ingredients_metadata(
                     os_slash_str(),
                     os_slash_str()
                 );
-                let plan_string = match std::fs::read_to_string(&path_to_repo_plan) {
+                let plan_json = match load_json(&path_to_repo_plan) {
                     Ok(v) => v,
                     Err(e) => {
                         return not_ok_i18n_json_response(
@@ -102,8 +103,6 @@ pub async fn remake_ingredients_metadata(
                         )
                     }
                 };
-                let plan_json: serde_json::Value =
-                    serde_json::from_str(&plan_string).expect("plan as str");
                 // get the scopes info
                 new_current_scope = scopes_from_plan(plan_json);
             } else {

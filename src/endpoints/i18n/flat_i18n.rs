@@ -1,10 +1,11 @@
 use crate::structs::AppSettings;
+use crate::utils::files::load_json;
 use crate::utils::paths::os_slash_str;
 use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
-use serde_json::{Map, Value};
+use serde_json::Map;
 use std::path::PathBuf;
 
 /// *`GET /flat/<filter>`*
@@ -51,64 +52,59 @@ pub async fn flat_i18n(
             subtype_filter = Some(filter_items[1].clone());
         }
     }
-    match std::fs::read_to_string(path_to_serve) {
-        Ok(v) => {
-            match serde_json::from_str::<Value>(v.as_str()) {
-                Ok(sj) => {
-                    let languages = state.languages.lock().unwrap().clone();
-                    let mut flat = Map::new();
-                    for (i18n_type, subtypes) in sj.as_object().unwrap() {
-                        // println!("{}", i18n_type);
-                        match type_filter.clone() {
-                            Some(v) => {
-                                if v != *i18n_type {
-                                    continue;
-                                }
-                            }
-                            None => {}
+    match load_json(&path_to_serve) {
+        Ok(sj) => {
+            let languages = state.languages.lock().unwrap().clone();
+            let mut flat = Map::new();
+            for (i18n_type, subtypes) in sj.as_object().unwrap() {
+                // println!("{}", i18n_type);
+                match type_filter.clone() {
+                    Some(v) => {
+                        if v != *i18n_type {
+                            continue;
                         }
-                        for (i18n_subtype, terms) in subtypes.as_object().unwrap() {
-                            // println!("   {}", i18n_subtype);
-                            match subtype_filter.clone() {
-                                Some(v) => {
-                                    if v != *i18n_subtype {
-                                        continue;
-                                    }
-                                }
-                                None => {}
+                    }
+                    None => {}
+                }
+                for (i18n_subtype, terms) in subtypes.as_object().unwrap() {
+                    // println!("   {}", i18n_subtype);
+                    match subtype_filter.clone() {
+                        Some(v) => {
+                            if v != *i18n_subtype {
+                                continue;
                             }
-                            for (i18n_term, term_languages) in terms.as_object().unwrap() {
-                                'user_lang: for user_language in languages.clone() {
-                                    for (i18n_language, translation) in
-                                        term_languages.as_object().unwrap()
-                                    {
-                                        // println!("{} {}", i18n_language, languages[0]);
-                                        if *i18n_language == user_language {
-                                            let flat_key = format!(
-                                                "{}:{}:{}",
-                                                i18n_type.clone(),
-                                                i18n_subtype.clone(),
-                                                i18n_term.clone()
-                                            );
-                                            flat.insert(flat_key, translation.clone());
-                                            break 'user_lang;
-                                        }
-                                    }
+                        }
+                        None => {}
+                    }
+                    for (i18n_term, term_languages) in terms.as_object().unwrap() {
+                        'user_lang: for user_language in languages.clone() {
+                            for (i18n_language, translation) in term_languages.as_object().unwrap()
+                            {
+                                // println!("{} {}", i18n_language, languages[0]);
+                                if *i18n_language == user_language {
+                                    let flat_key = format!(
+                                        "{}:{}:{}",
+                                        i18n_type.clone(),
+                                        i18n_subtype.clone(),
+                                        i18n_term.clone()
+                                    );
+                                    flat.insert(flat_key, translation.clone());
+                                    break 'user_lang;
                                 }
                             }
                         }
                     }
-                    ok_json_response(serde_json::to_string(&flat).unwrap())
                 }
-                Err(e) => not_ok_i18n_json_response(
-                    state,
-                    Status::BadRequest,
-                    "i18n",
-                    "flat_parse_error",
-                    vec![e.to_string()],
-                ),
             }
+            ok_json_response(serde_json::to_string(&flat).unwrap())
         }
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => not_ok_i18n_json_response(
+            state,
+            Status::BadRequest,
+            "i18n",
+            "flat_parse_error",
+            vec![e.to_string()],
+        ),
         Err(e) => not_ok_i18n_json_response(
             state,
             Status::BadRequest,

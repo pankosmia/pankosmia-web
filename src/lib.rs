@@ -230,19 +230,9 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     // concat second and third levels to have single BTreeMap
     // - Reread built i18n file as Value to get overrides
     let i18n_template_path = format!("{}templates/i18n.json", app_resources_dir_path);
-    let mut whole_i18n_value: Value = match std::fs::read_to_string(&i18n_template_path) {
-        Ok(it) => match serde_json::from_str(&it) {
-            Ok(i) => i,
-            Err(e) => {
-                panic!(
-                    "Could not parse i18n template {} JSON as map: {}\n{}",
-                    &i18n_template_path, e, it
-                );
-            }
-        },
-        Err(e) => {
-            panic!("Could not read i18n template {}: {}", i18n_template_path, e);
-        }
+    let mut whole_i18n_value = match load_json(&i18n_template_path) {
+        Ok(v) => v,
+        Err(e) => panic!("Could not load i18n template {}: {}", i18n_template_path, e),
     };
     // - Extract server section as Value
     let server_i18n_value = match whole_i18n_value["server"].as_object_mut() {

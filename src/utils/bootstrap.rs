@@ -421,19 +421,10 @@ pub(crate) fn build_clients_and_i18n(
         }
     };
     let i18n_template_path = format!("{}templates/i18n.json", app_resources_path);
-    let mut i18n_json_map: Map<String, Value> = match fs::read_to_string(&i18n_template_path) {
-        Ok(it) => match serde_json::from_str(&it) {
-            Ok(i) => i,
-            Err(e) => {
-                panic!(
-                    "Could not parse i18n template {} JSON as map: {}\n{}",
-                    &i18n_template_path, e, it
-                );
-            }
-        },
-        Err(e) => {
-            panic!("Could not read i18n template {}: {}", i18n_template_path, e);
-        }
+    let mut i18n_json_map: Map<String, Value> = match load_json(&i18n_template_path) {
+        Ok(Value::Object(m)) => m,
+        Ok(_) => panic!("i18n template {} is not a JSON object", i18n_template_path),
+        Err(e) => panic!("Could not load i18n template {}: {}", i18n_template_path, e),
     };
     let mut i18n_pages_map = Map::new();
     let mut found_homepage = false;
