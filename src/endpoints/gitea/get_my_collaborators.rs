@@ -1,8 +1,8 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::response::{
-    not_ok_augmented_unknown_endpoint_name_json_response, not_ok_json_response, ok_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_augmented_offline_json_response,
+    not_ok_augmented_unknown_endpoint_name_json_response, ok_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -25,10 +25,7 @@ pub fn get_my_collaborators(
 ) -> status::Custom<(ContentType, String)> {
     // Require Net
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_json_response(
-            Status::Unauthorized,
-            make_bad_json_data_response("offline mode".to_string()),
-        );
+        return not_ok_augmented_offline_json_response(state);
     }
     // Proxy must exist
     if !state.gitea_endpoints.contains_key(&proxy) {
@@ -52,15 +49,21 @@ pub fn get_my_collaborators(
         );
         match ureq::get(collab_url.as_str()).call() {
             Ok(r) => ok_json_response(r.into_body().read_to_string().unwrap()),
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadGateway,
-                make_bad_json_data_response(format!("Error from proxy {}: {}", proxy, e)),
+                "gitea",
+                "proxy_error",
+                vec![proxy.to_string(), e.to_string()],
             ),
         }
     } else {
-        not_ok_json_response(
+        not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("Could not find record for proxy '{}'", proxy)),
+            "gitea",
+            "proxy_record_not_found",
+            vec![proxy.to_string()],
         )
     }
 }

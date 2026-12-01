@@ -1,10 +1,9 @@
 use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
     not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use git2::{build::CheckoutBuilder, Repository, StatusOptions};
 use rocket::http::{ContentType, Status};
@@ -63,9 +62,12 @@ pub async fn set_branch(
     let statuses = match repo.statuses(Some(&mut status_opts)) {
         Ok(s) => s,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("status check failed: {}", e)),
+                "git",
+                "status_error",
+                vec![e.to_string()],
             );
         }
     };
@@ -81,12 +83,12 @@ pub async fn set_branch(
     });
 
     if has_changes {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::Conflict,
-            make_bad_json_data_response(
-                "Uncommitted changes detected. Commit or stash before switching branches."
-                    .to_string(),
-            ),
+            "git",
+            "uncommitted_changes",
+            vec![],
         );
     }
 
@@ -97,26 +99,35 @@ pub async fn set_branch(
     let obj = match repo.revparse_single(&branch_full) {
         Ok(o) => o,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("cannot resolve branch: {}", e)),
+                "git",
+                "branch_resolve_error",
+                vec![e.to_string()],
             );
         }
     };
 
     // Safe checkout (no force)
     if let Err(e) = repo.checkout_tree(&obj, Some(CheckoutBuilder::new().safe())) {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!("checkout failed: {}", e)),
+            "git",
+            "checkout_error",
+            vec![e.to_string()],
         );
     }
 
     // Move HEAD
     if let Err(e) = repo.set_head(&branch_full) {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!("set_head failed: {}", e)),
+            "git",
+            "head_set_error",
+            vec![e.to_string()],
         );
     }
 

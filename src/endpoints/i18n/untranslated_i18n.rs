@@ -1,7 +1,6 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -55,19 +54,21 @@ pub async fn untranslated_i18n(
                     }
                     ok_json_response(serde_json::to_string(&untranslated).unwrap())
                 }
-                Err(e) => not_ok_json_response(
+                Err(e) => not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(
-                        format!("could not parse for untranslated i18n: {}", e).to_string(),
-                    ),
+                    "i18n",
+                    "untranslated_parse_error",
+                    vec![e.to_string()],
                 ),
             }
         }
-        Err(e) => not_ok_json_response(
+        Err(e) => not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(
-                format!("could not read for untranslated i18n: {}", e).to_string(),
-            ),
+            "i18n",
+            "untranslated_read_error",
+            vec![e.to_string()],
         ),
     }
 }

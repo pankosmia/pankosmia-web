@@ -1,10 +1,10 @@
 use crate::structs::{AppSettings, Typography, TypographyFeature};
 use crate::utils::client::Clients;
 use crate::utils::files::{copy_and_customize_webfont_css2, write_user_settings};
-use crate::utils::json_responses::{make_bad_json_data_response};
 use crate::utils::paths::{source_webfonts_path, webfonts_path};
 use crate::utils::response::{
-    not_ok_augmented_user_settings_write_error_json_response, not_ok_json_response,
+    not_ok_augmented_i18n_json_response,
+    not_ok_augmented_user_settings_write_error_json_response,
     ok_ok_augmented_json_response,
 };
 use crate::MsgQueue;
@@ -59,9 +59,12 @@ pub fn post_typography_feature(
                 ) {
                     Ok(_) => {}
                     Err(e) => {
-                        return not_ok_json_response(
+                        return not_ok_augmented_i18n_json_response(
+                            state,
                             Status::BadRequest,
-                            make_bad_json_data_response(format!("Could not rewrite CSS: {}", e)),
+                            "settings",
+                            "css_rewrite_error",
+                            vec![e.to_string()],
                         );
                     }
                 }

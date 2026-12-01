@@ -1,10 +1,9 @@
 use crate::static_vars::ALIGNMENT_UPDATE_COUNT;
 use crate::structs::{AppSettings, Bcv};
 use crate::utils::files::write_app_state;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::response::{
-    not_ok_augmented_app_state_write_error_json_response, not_ok_json_response, ok_json_response,
-    ok_ok_augmented_json_response,
+    not_ok_augmented_app_state_write_error_json_response, not_ok_augmented_i18n_json_response,
+    ok_json_response, ok_ok_augmented_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -24,9 +23,12 @@ pub fn get_bcv(state: &State<AppSettings>) -> status::Custom<(ContentType, Strin
     let bcv = state.bcv.lock().unwrap().clone();
     match serde_json::to_string(&bcv) {
         Ok(v) => ok_json_response(v),
-        Err(e) => not_ok_json_response(
+        Err(e) => not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!("Could not parse bcv state as JSON object: {}", e)),
+            "app_state",
+            "bcv_state_parse_error",
+            vec![e.to_string()],
         ),
     }
 }

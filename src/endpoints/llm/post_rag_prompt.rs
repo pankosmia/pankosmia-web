@@ -1,9 +1,8 @@
 use std::path::Path;
 
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_json_response};
 use pankosmia_rag_chat::{do_one_iteration, generator_from_model, VerseContext};
 use regex::Regex;
 use rocket::http::{ContentType, Status};
@@ -158,19 +157,22 @@ pub async fn post_rag_prompt(
     );
     let tokenizer_path = format!("{}{}tokenizer.json", &model_dir_path, os_slash_str(),);
     if !Path::new(&model_path).exists() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("Could not find model '{}'", &safe_model_name)),
+            "llm",
+            "model_not_found",
+            vec![safe_model_name.to_string()],
         );
     }
 
     if !Path::new(&tokenizer_path).exists() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!(
-                "Could not find tokenizer at '{}'",
-                &tokenizer_path
-            )),
+            "llm",
+            "tokenizer_not_found",
+            vec![tokenizer_path.to_string()],
         );
     }
 
@@ -181,9 +183,12 @@ pub async fn post_rag_prompt(
         match Model::load_mmap(model_path) {
             Ok(m) => m,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(format!("Could not load model: '{}'", &e)),
+                    "llm",
+                    "model_load_error",
+                    vec![e.to_string()],
                 )
             }
         }
@@ -191,9 +196,12 @@ pub async fn post_rag_prompt(
     let tokenizer = match Tokenizer::from_file(&tokenizer_path) {
         Ok(t) => t,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("Could not load tokenizer: '{}'", &e)),
+                "llm",
+                "tokenizer_load_error",
+                vec![e.to_string()],
             )
         }
     };
@@ -220,9 +228,12 @@ pub async fn post_rag_prompt(
     ) {
         Ok(t) => t,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("Prompt processing failed: '{}'", &e)),
+                "llm",
+                "prompt_failed",
+                vec![e.to_string()],
             )
         }
     };

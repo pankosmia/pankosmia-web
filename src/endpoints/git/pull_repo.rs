@@ -1,12 +1,11 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
     not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
     not_ok_augmented_bad_repo_json_response, not_ok_augmented_offline_json_response,
-    not_ok_json_response, ok_json_response,
+    not_ok_augmented_i18n_json_response, ok_json_response,
 };
 use git2::{AutotagOption, FetchOptions, RemoteUpdateFlags, Repository};
 use regex::Regex;
@@ -111,11 +110,12 @@ pub async fn pull_repo(
                 match remote.download(&[] as &[&str], Some(&mut fo)) {
                     Ok(_) => {}
                     Err(e) => {
-                        return not_ok_json_response(
+                        return not_ok_augmented_i18n_json_response(
+                            state,
                             Status::InternalServerError,
-                            make_bad_json_data_response(
-                                format!("could not fetch repo: {}", e).to_string(),
-                            ),
+                            "git",
+                            "repo_fetch_error",
+                            vec![e.to_string()],
                         )
                     }
                 };
@@ -149,15 +149,12 @@ pub async fn pull_repo(
                                 .expect("Could not fast forward");
                         }
                         Err(e) => {
-                            return not_ok_json_response(
+                            return not_ok_augmented_i18n_json_response(
+                                state,
                                 Status::InternalServerError,
-                                make_bad_json_data_response(
-                                    format!(
-                                        "could not find branch reference {}: {}",
-                                        head_branch_name, e
-                                    )
-                                    .to_string(),
-                                ),
+                                "git",
+                                "branch_ref_not_found",
+                                vec![head_branch_name.to_string(), e.to_string()],
                             )
                         }
                     };

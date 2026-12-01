@@ -1,10 +1,9 @@
 use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
     not_ok_augmented_bad_repo_json_response, not_ok_augmented_repo_dir_not_git_json_response,
-    not_ok_augmented_repo_open_error_json_response, not_ok_json_response,
+    not_ok_augmented_repo_open_error_json_response, not_ok_augmented_i18n_json_response,
     ok_ok_augmented_json_response,
 };
 use git2::Repository;
@@ -42,20 +41,23 @@ pub async fn delete_remote_from_repo(
         };
         let remote_name_re = Regex::new(r"[^A-Za-z0-9_-]").unwrap();
         if remote_name_re.is_match(&remote_name) {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("Remote name contains invalid characters".to_string()),
+                "git",
+                "invalid_remote_name",
+                vec![],
             );
         }
         match Repository::open(repo_path_string) {
             Ok(repo) => match repo.remote_delete(&remote_name) {
                 Ok(_) => ok_ok_augmented_json_response(state),
-                Err(e) => not_ok_json_response(
+                Err(e) => not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!(
-                        "Could not delete remote from repo: {}",
-                        e
-                    )),
+                    "git",
+                    "remote_delete_error",
+                    vec![e.to_string()],
                 ),
             },
             Err(e) => not_ok_augmented_repo_open_error_json_response(

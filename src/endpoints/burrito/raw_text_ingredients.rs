@@ -1,8 +1,7 @@
 use std::collections::BTreeMap;
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
-use crate::utils::response::{not_ok_json_response, not_ok_augmented_bad_repo_json_response, ok_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, not_ok_augmented_bad_repo_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -41,11 +40,12 @@ pub async fn raw_text_ingredients(
                             Ok(fc) => {
                                 files.insert(format!("{}", file_name.to_str().unwrap()), fc);
                             },
-                            Err(e) => return not_ok_json_response(
-                                    Status::BadRequest,
-                                make_bad_json_data_response(
-                                    format!("could not read ingredient file {:?}: {}", file_name, e).to_string(),
-                                ),
+                            Err(e) => return not_ok_augmented_i18n_json_response(
+                                state,
+                                Status::BadRequest,
+                                "burrito",
+                                "ingredient_file_read_error",
+                                vec![format!("{:?}", file_name), e.to_string()],
                             )
                         };
                     }
@@ -54,11 +54,12 @@ pub async fn raw_text_ingredients(
                     serde_json::to_string(&files).expect("map to string")
                 )
             }
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(
-                    format!("could not read ingredient directory: {}", e).to_string(),
-                ),
+                "burrito",
+                "ingredient_dir_read_error",
+                vec![e.to_string()],
             ),
         };
         response

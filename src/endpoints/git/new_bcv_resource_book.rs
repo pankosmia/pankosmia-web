@@ -1,13 +1,12 @@
 use crate::structs::{AppSettings, BurritoMetadata, NewBcvResourceBookForm};
 use crate::utils::burrito::{ingredients_metadata_from_files, ingredients_scopes_from_files};
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_local_path_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_metadata_load_error_json_response,
     not_ok_augmented_metadata_parse_error_json_response,
     not_ok_augmented_metadata_to_json_error_json_response,
     not_ok_augmented_metadata_write_error_json_response,
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use copy_dir::copy_dir;
 use rocket::http::{ContentType, Status};
@@ -84,12 +83,12 @@ pub async fn new_bcv_resource_book(
         let new_ingredients_path = format!("ingredients/{}.tsv", &json_form.book_code);
         if let ingredients = metadata_struct.ingredients.lock().unwrap() {
             if ingredients.contains_key(&new_ingredients_path) {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(format!(
-                        "Book '{}' already exists in metadata",
-                        &json_form.book_code
-                    )),
+                    "git",
+                    "book_exists_in_metadata",
+                    vec![json_form.book_code.to_string()],
                 );
             }
         }
@@ -130,9 +129,12 @@ pub async fn new_bcv_resource_book(
         match copy_dir(&path_to_tsv_template, &path_to_new_book) {
             Ok(_) => {}
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(format!("could not copy new book from template to repo: {}", e).to_string()),
+                    "git",
+                    "new_book_copy_error",
+                    vec![e.to_string()],
                 )
             }
         }
@@ -155,9 +157,12 @@ pub async fn new_bcv_resource_book(
             let vrs_name = match json_form.vrs_name.clone() {
                 Some(v) => v,
                 None => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response("No VRS ingredient found in repo and no versification name provided in API call".to_string()),
+                        "git",
+                        "no_vrs_ingredient",
+                        vec![],
                     )
                 }
             };
@@ -174,20 +179,24 @@ pub async fn new_bcv_resource_book(
             // -- is there a template file for that vrs_name? If not die
             let template_vrs_found = Path::new(&path_to_template_vrs).is_file();
             if !template_vrs_found {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("No VRS template for {} found in repo and no versification name provided in API call", vrs_name.clone())),
+                    "git",
+                    "no_vrs_template",
+                    vec![vrs_name.to_string()],
                 );
             };
             // -- copy from template to repo, and we're good to go
             match copy_dir(&path_to_template_vrs, &path_to_repo_vrs) {
                 Ok(_) => {}
                 Err(e) => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::BadRequest,
-                        make_bad_json_data_response(
-                            format!("could not copy vrs from template to repo: {}", e).to_string(),
-                        ),
+                        "git",
+                        "vrs_copy_error",
+                        vec![e.to_string()],
                     )
                 }
             }

@@ -1,8 +1,7 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use crate::utils::zip::unpack_zip_file;
 use rocket::http::{ContentType, Status};
@@ -134,9 +133,12 @@ pub async fn remake_burrito_from_zip(
     );
     if check_path_components(&mut path_components.clone()) {
         if !Path::new(&full_repo_path).exists() {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("Repo does not already exist")),
+                "burrito",
+                "repo_does_not_exist",
+                vec![],
             );
         }
         let temp_zip_path = format!(
@@ -148,9 +150,12 @@ pub async fn remake_burrito_from_zip(
         );
         let temp_path = Path::new(&temp_zip_path);
         if !temp_path.exists() {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("Temp zip with UUID {} not found", temp_id)),
+                "burrito",
+                "temp_zip_not_found",
+                vec![temp_id.to_string()],
             );
         }
         let temp_dir_base = format!("{}{}temp", state.working_dir.clone(), os_slash_str(),);
@@ -168,42 +173,57 @@ pub async fn remake_burrito_from_zip(
         match unpack_zip_file(named_temp, unpack_path.to_string_lossy().to_string(), Some(1)).await {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Unpack failed: {}", e)),
+                    "burrito",
+                    "unpack_failed",
+                    vec![e.to_string()],
                 );
             }
         }
 
         // 3. Check burrito in temp dir
         if !check_burrito_dir(&unpack_path) {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("Zip is not a burrito".to_string()),
+                "burrito",
+                "zip_not_burrito",
+                vec![],
             );
         }
         // 4. Remove git files from temp (important BEFORE copy)
         if let Err(e) = remove_git_files(&unpack_path) {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Failed to clean git files: {}", e)),
+                "burrito",
+                "git_files_clean_error",
+                vec![e.to_string()],
             );
         }
 
         // 5. Clear repo safely
         let repo_path = Path::new(&full_repo_path);
         if let Err(e) = clear_directory_keep_git(repo_path) {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not clear repo: {}", e)),
+                "burrito",
+                "repo_clear_error",
+                vec![e.to_string()],
             );
         }
 
         // 6. Copy temp → repo
         if let Err(e) = copy_dir_all(&unpack_path, repo_path) {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Failed to copy new content: {}", e)),
+                "burrito",
+                "new_content_copy_error",
+                vec![e.to_string()],
             );
         }
         ok_ok_augmented_json_response(state)

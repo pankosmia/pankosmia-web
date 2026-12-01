@@ -1,10 +1,9 @@
 use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
     not_ok_augmented_repo_dir_not_git_json_response,
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use git2::{BranchType, Repository};
 use rocket::http::{ContentType, Status};
@@ -45,11 +44,12 @@ pub async fn create_and_set_branch(
                 let branch_full_name = format!("refs/heads/{}", branch_ref);
                 match repo.find_branch(&branch_ref, BranchType::Local) {
                     Ok(_) => {
-                        return not_ok_json_response(
+                        return not_ok_augmented_i18n_json_response(
+                            state,
                             Status::InternalServerError,
-                            make_bad_json_data_response(
-                                format!("Branch {} already exists", &branch_ref).to_string(),
-                            ),
+                            "git",
+                            "branch_exists",
+                            vec![branch_ref.to_string()],
                         )
                     }
                     Err(_) => (),
@@ -64,29 +64,33 @@ pub async fn create_and_set_branch(
                 match repo.branch(&branch_ref, &head_commit, false) {
                     Ok(_) => (),
                     Err(e) => {
-                        return not_ok_json_response(
+                        return not_ok_augmented_i18n_json_response(
+                            state,
                             Status::InternalServerError,
-                            make_bad_json_data_response(
-                                format!("Could not create branch {}: {}", &branch_ref, e)
-                                    .to_string(),
-                            ),
+                            "git",
+                            "branch_create_error",
+                            vec![branch_ref.to_string(), e.to_string()],
                         )
                     }
                 }
                 // Set head
                 match repo.set_head(&branch_full_name) {
                     Ok(_) => ok_ok_augmented_json_response(state),
-                    Err(e) => not_ok_json_response(
+                    Err(e) => not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(
-                            format!("could not set head: {}", e).to_string(),
-                        ),
+                        "git",
+                        "head_set_error",
+                        vec![e.to_string()],
                     ),
                 }
             }
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("could open repo: {}", e).to_string()),
+                "git",
+                "repo_open_error",
+                vec![e.to_string()],
             ),
         }
     } else {

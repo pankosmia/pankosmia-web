@@ -1,7 +1,6 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
-use crate::utils::response::{not_ok_json_response, not_ok_augmented_bad_repo_json_response, ok_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, not_ok_augmented_bad_repo_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -25,9 +24,12 @@ pub async fn raw_metadata(
             + "/metadata.json";
         match std::fs::read_to_string(path_to_serve) {
             Ok(v) => ok_json_response(v),
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("could not read metadata: {}", e).to_string()),
+                "burrito",
+                "metadata_read_error",
+                vec![e.to_string()],
             ),
         }
     } else {

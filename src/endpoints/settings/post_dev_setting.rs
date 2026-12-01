@@ -1,6 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{post, State};
@@ -30,9 +29,12 @@ pub fn post_dev_setting(
         println!("{:?}", &new_value_object);
         *dev_settings_inner = serde_json::to_value(new_value_object).expect("map to value");
     } else {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("dev setting '{}' not found", &setting_key)),
+            "settings",
+            "dev_setting_not_found",
+            vec![setting_key.to_string()],
         );
     };
     ok_ok_augmented_json_response(state)
@@ -61,9 +63,12 @@ pub fn post_clear_dev_setting(
         println!("{:?}", &new_value_object);
         *dev_settings_inner = serde_json::to_value(new_value_object).expect("map to value");
     } else {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("dev setting '{}' not found", &setting_key)),
+            "settings",
+            "dev_setting_not_found",
+            vec![setting_key.to_string()],
         );
     };
     ok_ok_augmented_json_response(state)

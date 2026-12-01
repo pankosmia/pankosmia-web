@@ -43,6 +43,17 @@ pub(crate) fn ok_ok_augmented_json_response(
     )))
 }
 
+pub(crate) fn ok_augmented_i18n_json_response(
+    state: &State<AppSettings>,
+    category: &str,
+    key: &str,
+    values: Vec<String>,
+) -> status::Custom<(ContentType, String)> {
+    ok_json_response(make_augmented_good_json_data_response(do_i18n(
+        state, category, key, values,
+    )))
+}
+
 pub(crate) fn not_ok_json_response(
     status_code: Status,
     content: String,

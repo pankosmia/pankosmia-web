@@ -9,7 +9,7 @@ use crate::utils::response::{
     not_ok_augmented_language_name_not_found_json_response,
     not_ok_augmented_metadata_template_load_error_json_response,
     not_ok_augmented_metadata_template_write_error_json_response,
-    not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
     ok_ok_augmented_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
@@ -71,11 +71,12 @@ pub fn new_text_translation_repo(
         os_slash_str(),
     );
     if !std::path::Path::new(&path_to_template).is_file() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(
-                "Metadata template for text_translation not found".to_string(),
-            ),
+            "git",
+            "metadata_template_not_found",
+            vec!["text_translation".to_string()],
         );
     }
 
@@ -225,12 +226,12 @@ pub fn new_text_translation_repo(
         let mut usfm_string = match std::fs::read_to_string(&path_to_usfm_template) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!(
-                        "Could not load USFM template as string: {}",
-                        e
-                    )),
+                    "git",
+                    "usfm_template_load_error",
+                    vec![e.to_string()],
                 )
             }
         };
@@ -255,37 +256,39 @@ pub fn new_text_translation_repo(
             let versification_ob = match &versification_schema {
                 Value::Object(o) => o,
                 _ => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!(
-                            "Could not find versification JSON object for {}",
-                            json_form.versification.clone()
-                        )),
+                        "git",
+                        "versification_object_not_found",
+                        vec![json_form.versification.to_string()],
                     )
                 }
             };
             let max_verses_ob = match &versification_ob["maxVerses"] {
                 Value::Object(o) => o,
                 _ => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!(
-                            "Could not find maxVerses in versification JSON for {}",
-                            json_form.versification.clone()
-                        )),
+                        "git",
+                        "max_verses_not_found",
+                        vec![json_form.versification.to_string()],
                     )
                 }
             };
             let book_max_verses_arr = match &max_verses_ob[&json_form.book_code.clone().unwrap()] {
                 Value::Array(a) => a,
                 _ => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!(
-                            "Could not find maxVerses for {} in versification JSON for {}",
-                            json_form.book_code.clone().unwrap(),
-                            json_form.versification.clone()
-                        )),
+                        "git",
+                        "book_max_verses_not_found",
+                        vec![
+                            json_form.book_code.clone().unwrap().to_string(),
+                            json_form.versification.to_string(),
+                        ],
                     )
                 }
             };
@@ -342,9 +345,12 @@ pub fn new_text_translation_repo(
         match std::fs::write(path_to_usfm_destination, usfm_string) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not write usfm to repo: {}", e)),
+                    "git",
+                    "usfm_write_error",
+                    vec![e.to_string()],
                 )
             }
         }

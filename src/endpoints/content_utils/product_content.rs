@@ -1,7 +1,7 @@
 use crate::structs::{AppSettings, BytesOrError};
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::mime::mime_types;
 use crate::utils::paths::{check_path_string_components, os_slash_str};
+use crate::utils::response::not_ok_augmented_i18n_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -50,23 +50,27 @@ pub async fn product_content_catalog(
                     ),
                 )
             }
-            Err(e) => status::Custom(
-                Status::BadRequest,
-                (
-                    ContentType::JSON,
-                    BytesOrError::Error(make_bad_json_data_response(
-                        format!("could not read resource content: {}", e).to_string(),
-                    )),
-                ),
-            ),
+            Err(e) => {
+                let status::Custom(status_code, (content_type, body)) =
+                    not_ok_augmented_i18n_json_response(
+                        state,
+                        Status::BadRequest,
+                        "content_utils",
+                        "resource_content_read_error",
+                        vec![e.to_string()],
+                    );
+                status::Custom(status_code, (content_type, BytesOrError::Error(body)))
+            }
         }
     } else {
-        status::Custom(
-            Status::BadRequest,
-            (
-                ContentType::JSON,
-                BytesOrError::Error(make_bad_json_data_response("bad resource path".to_string())),
-            ),
-        )
+        let status::Custom(status_code, (content_type, body)) =
+            not_ok_augmented_i18n_json_response(
+                state,
+                Status::BadRequest,
+                "content_utils",
+                "bad_resource_path",
+                vec![],
+            );
+        status::Custom(status_code, (content_type, BytesOrError::Error(body)))
     }
 }

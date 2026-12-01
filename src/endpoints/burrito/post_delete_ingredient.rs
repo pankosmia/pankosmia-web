@@ -1,8 +1,7 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -30,18 +29,24 @@ pub async fn post_delete_ingredient(
     {
         let destination = full_repo_path + "/ingredients/" + ipath.clone().as_str();
         if !std::path::Path::new(&destination).exists() {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("No such file: {}", destination)),
+                "burrito",
+                "no_such_file",
+                vec![destination.to_string()],
             );
         }
         let destination_backup_path = format!("{}.bak", &destination);
         match std::fs::rename(&destination, &destination_backup_path) {
             Ok(_) => ok_ok_augmented_json_response(state),
             Err(e) => {
-                not_ok_json_response(
+                not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not delete file: {}", e)),
+                    "burrito",
+                    "file_delete_error",
+                    vec![e.to_string()],
                 )
             }
         }

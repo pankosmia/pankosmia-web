@@ -1,7 +1,6 @@
 use crate::structs::{AppSettings, ProjectIdentifier, SelectedWord};
 use crate::utils::files::write_app_state;
-use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_augmented_app_state_write_error_json_response, not_ok_json_response, ok_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{not_ok_augmented_app_state_write_error_json_response, not_ok_augmented_i18n_json_response, ok_json_response, ok_ok_augmented_json_response};
 use rocket::http::ContentType;
 use rocket::http::Status;
 use rocket::response::status;
@@ -187,11 +186,12 @@ pub fn post_word(
     json_form: Json<SelectedWord>,
 ) -> status::Custom<(ContentType, String)> {
     if json_form.target.is_none() && json_form.source.is_none() && json_form.lemma.is_none() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!(
-                "At least one of target, source and lemma must be provided"
-            )),
+            "app_state",
+            "lemma_params_missing",
+            vec![],
         );
     };
     let word_json = json!({

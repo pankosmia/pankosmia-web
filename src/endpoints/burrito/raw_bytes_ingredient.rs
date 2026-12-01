@@ -1,5 +1,6 @@
 use crate::structs::{AppSettings, BytesOrError};
-use crate::utils::json_responses::make_bad_json_data_response;
+use crate::utils::json_responses::make_augmented_bad_json_data_response;
+use crate::utils::i18n::do_i18n;
 use crate::utils::mime::mime_types;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::not_ok_augmented_bad_repo_json_response;
@@ -52,9 +53,12 @@ pub async fn raw_bytes_ingredient(
                 Status::BadRequest,
                 (
                     ContentType::JSON,
-                    BytesOrError::Error(make_bad_json_data_response(
-                        format!("could not read ingredient content: {}", e).to_string(),
-                    )),
+                    BytesOrError::Error(make_augmented_bad_json_data_response(do_i18n(
+                        state,
+                        "burrito",
+                        "ingredient_content_read_error",
+                        vec![e.to_string()],
+                    ))),
                 ),
             ),
         }

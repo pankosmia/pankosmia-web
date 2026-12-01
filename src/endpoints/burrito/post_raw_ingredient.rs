@@ -1,5 +1,4 @@
 use crate::structs::{AppSettings, BurritoMetadata};
-use crate::utils::json_responses::{make_bad_json_data_response};
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_backup_file_write_error_json_response,
@@ -8,7 +7,7 @@ use crate::utils::response::{
     not_ok_augmented_metadata_load_error_json_response,
     not_ok_augmented_metadata_parse_error_json_response,
     not_ok_augmented_metadata_to_json_error_json_response,
-    not_ok_augmented_metadata_write_error_json_response, not_ok_json_response,
+    not_ok_augmented_metadata_write_error_json_response, not_ok_augmented_i18n_json_response,
     ok_ok_augmented_json_response,
 };
 use rocket::http::{ContentType, Status};
@@ -83,14 +82,20 @@ pub async fn post_raw_ingredient(
         match json_form["payload"].as_str() {
         Some(p) => match std::fs::write(destination, p) {
             Ok(_) => {},
-            Err(e) => return not_ok_json_response(
+            Err(e) => return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write to {}: {}", ipath, e)),
+                "burrito",
+                "file_write_error",
+                vec![ipath.to_string(), e.to_string()],
             ),
         },
-        None => return not_ok_json_response(
+        None => return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not find payload in {:?}", json_form)),
+                "burrito",
+                "payload_not_found",
+                vec![format!("{:?}", json_form)],
             )
     };
         if update_ingredients.is_some() {

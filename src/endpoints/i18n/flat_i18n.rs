@@ -1,7 +1,6 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -36,11 +35,12 @@ pub async fn flat_i18n(
         .map(String::from)
         .collect();
     if filter_items.len() > 2 {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(
-                format!("expected 0 - 2 filter terms, not {}", filter_items.len()).to_string(),
-            ),
+            "i18n",
+            "filter_terms_count",
+            vec![filter_items.len().to_string()],
         );
     }
     let mut type_filter: Option<String> = None;
@@ -100,17 +100,21 @@ pub async fn flat_i18n(
                     }
                     ok_json_response(serde_json::to_string(&flat).unwrap())
                 }
-                Err(e) => not_ok_json_response(
+                Err(e) => not_ok_augmented_i18n_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(
-                        format!("could not parse for flat i18n: {}", e).to_string(),
-                    ),
+                    "i18n",
+                    "flat_parse_error",
+                    vec![e.to_string()],
                 ),
             }
         }
-        Err(e) => not_ok_json_response(
+        Err(e) => not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("could not read for flat i18n: {}", e).to_string()),
+            "i18n",
+            "flat_read_error",
+            vec![e.to_string()],
         ),
     }
 }
