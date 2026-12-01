@@ -1,7 +1,7 @@
 use crate::structs::{AppSettings, ProjectIdentifier, SelectedWord};
 use crate::utils::files::write_app_state;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_json_response, ok_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{not_ok_augmented_app_state_write_error_json_response, not_ok_json_response, ok_json_response, ok_ok_augmented_json_response};
 use rocket::http::ContentType;
 use rocket::http::Status;
 use rocket::response::status;
@@ -60,9 +60,10 @@ pub fn post_current_project(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_app_state_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write app state: '{}'", &e)),
+                vec![e.to_string()],
             )
         }
     }
@@ -97,9 +98,10 @@ pub fn post_empty_current_project(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_app_state_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write app state: '{}'", &e)),
+                vec![e.to_string()],
             )
         }
     };
@@ -162,9 +164,10 @@ pub fn post_snippet(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_app_state_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write app state: '{}'", &e)),
+                vec![e.to_string()],
             )
         }
     };
@@ -211,9 +214,10 @@ pub fn post_word(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_app_state_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write app state: '{}'", &e)),
+                vec![e.to_string()],
             )
         }
     };
@@ -244,9 +248,10 @@ pub fn post_empty_alignment(state: &State<AppSettings>) -> status::Custom<(Conte
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_app_state_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write app state: '{}'", &e)),
+                vec![e.to_string()],
             )
         }
     };

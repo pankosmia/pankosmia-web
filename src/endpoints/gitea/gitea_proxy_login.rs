@@ -1,7 +1,8 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::{AppSettings, AuthRequest, ContentOrRedirect};
-use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_augmented_offline_json_response, not_ok_json_response};
+use crate::utils::response::{
+    not_ok_augmented_offline_json_response, not_ok_augmented_unknown_endpoint_name_json_response,
+};
 use rocket::http::Status;
 use rocket::response::Redirect;
 use rocket::{get, State};
@@ -23,9 +24,10 @@ pub fn gitea_proxy_login(
         return ContentOrRedirect::Content(not_ok_augmented_offline_json_response(state));
     }
     if !state.gitea_endpoints.contains_key(&token_key) {
-        return ContentOrRedirect::Content(not_ok_json_response(
+        return ContentOrRedirect::Content(not_ok_augmented_unknown_endpoint_name_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("Unknown GITEA endpoint name: {}", token_key)),
+            vec![token_key.to_string()],
         ));
     }
     // Remove any existing token

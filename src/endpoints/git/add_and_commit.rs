@@ -4,7 +4,9 @@ use crate::utils::git::add_and_commit_repo;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_metadata_load_error_json_response,
+    not_ok_augmented_metadata_parse_error_json_response,
+    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
 use git2::Repository;
@@ -43,12 +45,10 @@ pub async fn add_and_commit(
         {
             Some(s) => s,
             None => {
-                return not_ok_json_response(
+                return not_ok_augmented_repo_dir_not_git_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(format!(
-                        "repo directory '{}' does not exist or does not contain a .git directory",
-                        &repo_url_string
-                    )),
+                    vec![repo_url_string.to_string()],
                 );
             }
         };
@@ -57,12 +57,10 @@ pub async fn add_and_commit(
         let metadata_string = match std::fs::read_to_string(&path_to_repo_metadata) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_load_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!(
-                        "Could not load metadata as string: {}",
-                        e
-                    )),
+                    vec![e.to_string()],
                 )
             }
         };
@@ -70,9 +68,10 @@ pub async fn add_and_commit(
         let mut metadata_struct: BurritoMetadata = match serde_json::from_str(&metadata_string) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_parse_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not parse metadata: {}", e)),
+                    vec![e.to_string()],
                 );
             } // Write metadata
         };
@@ -167,9 +166,10 @@ pub async fn add_and_commit(
                     )
                 }
             },
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_repo_open_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("could not open repo: {}", e).to_string()),
+                vec![e.to_string()],
             ),
         };
         result

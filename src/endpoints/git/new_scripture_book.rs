@@ -6,6 +6,10 @@ use crate::utils::files::load_json;
 use crate::utils::json_responses::{make_bad_json_data_response};
 use crate::utils::paths::{check_local_path_components, os_slash_str};
 use crate::utils::response::{
+    not_ok_augmented_metadata_load_error_json_response,
+    not_ok_augmented_metadata_parse_error_json_response,
+    not_ok_augmented_metadata_to_json_error_json_response,
+    not_ok_augmented_metadata_write_error_json_response,
     not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use rocket::http::{ContentType, Status};
@@ -66,12 +70,10 @@ pub async fn new_scripture_book(
         let metadata_string = match std::fs::read_to_string(&path_to_repo_metadata) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_load_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!(
-                        "Could not load metadata as string: {}",
-                        e
-                    )),
+                    vec![e.to_string()],
                 )
             }
         };
@@ -79,9 +81,10 @@ pub async fn new_scripture_book(
         let mut metadata_struct: BurritoMetadata = match serde_json::from_str(&metadata_string) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_parse_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not parse metadata: {}", e)),
+                    vec![e.to_string()],
                 );
             }
         };
@@ -272,18 +275,20 @@ pub async fn new_scripture_book(
         let metadata_output_string = match serde_json::to_string(&metadata_struct) {
             Ok(s) => s,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_to_json_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not make metadata as JSON: {}", e)),
+                    vec![e.to_string()],
                 )
             }
         };
         match std::fs::write(path_to_repo_metadata, &metadata_output_string) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_write_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not write metadata to repo: {}", e)),
+                    vec![e.to_string()],
                 )
             }
         }

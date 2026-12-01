@@ -2,6 +2,10 @@ use crate::structs::{AppSettings, BurritoMetadata, EditMetadataRecord};
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
+    not_ok_augmented_metadata_parse_error_json_response,
+    not_ok_augmented_metadata_to_json_error_json_response,
+    not_ok_augmented_metadata_write_error_json_response,
+    not_ok_augmented_target_parent_dirs_create_error_json_response,
     not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use copy_dir::copy_dir;
@@ -76,12 +80,10 @@ pub async fn fork_repo(
             match std::fs::create_dir_all(target_parent) {
                 Ok(_) => (),
                 Err(e) => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_target_parent_dirs_create_error_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!(
-                            "Could not create target parent directories: {}",
-                            e
-                        )),
+                        vec![e.to_string()],
                     )
                 }
             }
@@ -115,9 +117,10 @@ pub async fn fork_repo(
         let mut metadata_struct: BurritoMetadata = match serde_json::from_str(&metadata_string) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_parse_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not parse metadata: {}", e)),
+                    vec![e.to_string()],
                 );
             }
         };
@@ -135,18 +138,20 @@ pub async fn fork_repo(
         let metadata_output_string = match serde_json::to_string(&metadata_struct) {
             Ok(s) => s,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_to_json_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not make metadata as JSON: {}", e)),
+                    vec![e.to_string()],
                 )
             }
         };
         match std::fs::write(path_to_repo_metadata, &metadata_output_string) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_metadata_write_error_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not write metadata to repo: {}", e)),
+                    vec![e.to_string()],
                 )
             }
         }

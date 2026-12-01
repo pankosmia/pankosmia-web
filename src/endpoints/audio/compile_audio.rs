@@ -2,7 +2,8 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::{make_bad_json_data_response, make_augmented_bad_json_data_response};
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_repo_not_found_json_response,
+    not_ok_json_response, ok_ok_augmented_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -87,9 +88,10 @@ pub fn compile_audio(
         repo_path.display()
     );
     if !Path::new(&ingredients_dir).exists() {
-        return not_ok_json_response(
+        return not_ok_augmented_repo_not_found_json_response(
+            state,
             Status::NotFound,
-            make_bad_json_data_response(format!("Repo not found: {}", ingredients_dir)),
+            vec![ingredients_dir.to_string()],
         );
     }
 
