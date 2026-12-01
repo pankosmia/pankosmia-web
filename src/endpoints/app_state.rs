@@ -1,6 +1,6 @@
 use crate::structs::{AppSettings, ProjectIdentifier, SelectedWord};
 use crate::utils::files::write_app_state;
-use crate::utils::response::{not_ok_augmented_app_state_write_error_json_response, not_ok_augmented_i18n_json_response, ok_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{not_ok_app_state_write_error_json_response, not_ok_i18n_json_response, ok_json_response, ok_ok_json_response};
 use rocket::http::ContentType;
 use rocket::http::Status;
 use rocket::response::status;
@@ -59,7 +59,7 @@ pub fn post_current_project(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_augmented_app_state_write_error_json_response(
+            return not_ok_app_state_write_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -72,7 +72,7 @@ pub fn post_current_project(
         organization: organization.to_string(),
         project: project.to_string(),
     });
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }
 
 /// *`POST /empty-current-project`*
@@ -97,14 +97,14 @@ pub fn post_empty_current_project(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_augmented_app_state_write_error_json_response(
+            return not_ok_app_state_write_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
             )
         }
     };
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }
 
 /// *`GET /alignment`*
@@ -163,7 +163,7 @@ pub fn post_snippet(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_augmented_app_state_write_error_json_response(
+            return not_ok_app_state_write_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -172,7 +172,7 @@ pub fn post_snippet(
     };
     let current_alignment_count = ALIGNMENT_UPDATE_COUNT.load(Ordering::Relaxed);
     ALIGNMENT_UPDATE_COUNT.store(current_alignment_count + 1, Ordering::Relaxed);
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }
 
 /// *`POST /word`*
@@ -186,7 +186,7 @@ pub fn post_word(
     json_form: Json<SelectedWord>,
 ) -> status::Custom<(ContentType, String)> {
     if json_form.target.is_none() && json_form.source.is_none() && json_form.lemma.is_none() {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "app_state",
@@ -214,7 +214,7 @@ pub fn post_word(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_augmented_app_state_write_error_json_response(
+            return not_ok_app_state_write_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -223,7 +223,7 @@ pub fn post_word(
     };
     let current_alignment_count = ALIGNMENT_UPDATE_COUNT.load(Ordering::Relaxed);
     ALIGNMENT_UPDATE_COUNT.store(current_alignment_count + 1, Ordering::Relaxed);
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }
 
 /// *`POST /empty-alignment`*
@@ -248,7 +248,7 @@ pub fn post_empty_alignment(state: &State<AppSettings>) -> status::Custom<(Conte
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_augmented_app_state_write_error_json_response(
+            return not_ok_app_state_write_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -257,5 +257,5 @@ pub fn post_empty_alignment(state: &State<AppSettings>) -> status::Custom<(Conte
     };
     let current_alignment_count = ALIGNMENT_UPDATE_COUNT.load(Ordering::Relaxed);
     ALIGNMENT_UPDATE_COUNT.store(current_alignment_count + 1, Ordering::Relaxed);
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }

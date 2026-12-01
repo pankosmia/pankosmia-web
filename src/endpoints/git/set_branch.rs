@@ -2,8 +2,8 @@ use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
+    not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
+    not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
 use git2::{build::CheckoutBuilder, Repository, StatusOptions};
 use rocket::http::{ContentType, Status};
@@ -26,7 +26,7 @@ pub async fn set_branch(
     let path_components = repo_path.components();
 
     if !check_path_components(&mut path_components.clone()) {
-        return not_ok_augmented_bad_repo_json_response(state);
+        return not_ok_bad_repo_json_response(state);
     }
 
     let repo_dir_string = state.repo_dir.lock().unwrap().clone();
@@ -34,7 +34,7 @@ pub async fn set_branch(
     let repo_path_string = match git_repo_path(repo_dir_string.clone(), repo_url_string.clone()) {
         Some(s) => s,
         None => {
-            return not_ok_augmented_repo_dir_not_git_json_response(
+            return not_ok_repo_dir_not_git_json_response(
                 state,
                 Status::BadRequest,
                 vec![repo_url_string.to_string()],
@@ -45,7 +45,7 @@ pub async fn set_branch(
     let repo = match Repository::open(&repo_path_string) {
         Ok(r) => r,
         Err(e) => {
-            return not_ok_augmented_repo_open_error_json_response(
+            return not_ok_repo_open_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -62,7 +62,7 @@ pub async fn set_branch(
     let statuses = match repo.statuses(Some(&mut status_opts)) {
         Ok(s) => s,
         Err(e) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "git",
@@ -83,7 +83,7 @@ pub async fn set_branch(
     });
 
     if has_changes {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::Conflict,
             "git",
@@ -99,7 +99,7 @@ pub async fn set_branch(
     let obj = match repo.revparse_single(&branch_full) {
         Ok(o) => o,
         Err(e) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "git",
@@ -111,7 +111,7 @@ pub async fn set_branch(
 
     // Safe checkout (no force)
     if let Err(e) = repo.checkout_tree(&obj, Some(CheckoutBuilder::new().safe())) {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "git",
@@ -122,7 +122,7 @@ pub async fn set_branch(
 
     // Move HEAD
     if let Err(e) = repo.set_head(&branch_full) {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "git",
@@ -131,5 +131,5 @@ pub async fn set_branch(
         );
     }
 
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }

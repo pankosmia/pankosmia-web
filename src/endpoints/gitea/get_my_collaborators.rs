@@ -1,8 +1,8 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
 use crate::utils::response::{
-    not_ok_augmented_i18n_json_response, not_ok_augmented_offline_json_response,
-    not_ok_augmented_unknown_endpoint_name_json_response, ok_json_response,
+    not_ok_i18n_json_response, not_ok_offline_json_response,
+    not_ok_unknown_endpoint_name_json_response, ok_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -25,11 +25,11 @@ pub fn get_my_collaborators(
 ) -> status::Custom<(ContentType, String)> {
     // Require Net
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_augmented_offline_json_response(state);
+        return not_ok_offline_json_response(state);
     }
     // Proxy must exist
     if !state.gitea_endpoints.contains_key(&proxy) {
-        return not_ok_augmented_unknown_endpoint_name_json_response(
+        return not_ok_unknown_endpoint_name_json_response(
             state,
             Status::BadRequest,
             vec![proxy.to_string()],
@@ -49,7 +49,7 @@ pub fn get_my_collaborators(
         );
         match ureq::get(collab_url.as_str()).call() {
             Ok(r) => ok_json_response(r.into_body().read_to_string().unwrap()),
-            Err(e) => not_ok_augmented_i18n_json_response(
+            Err(e) => not_ok_i18n_json_response(
                 state,
                 Status::BadGateway,
                 "gitea",
@@ -58,7 +58,7 @@ pub fn get_my_collaborators(
             ),
         }
     } else {
-        not_ok_augmented_i18n_json_response(
+        not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "gitea",

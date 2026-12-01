@@ -2,7 +2,7 @@ use rocket::{Shutdown, State, post};
 use rocket::response::status;
 use rocket::http::ContentType;
 use crate::structs::AppSettings;
-use crate::utils::response::ok_ok_augmented_json_response;
+use crate::utils::response::ok_ok_json_response;
 
 /// *`POST /shutdown`*
 ///
@@ -16,5 +16,5 @@ pub fn shutdown(
     shutdown: Shutdown,
 ) -> status::Custom<(ContentType, String)> {
     shutdown.notify();
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }

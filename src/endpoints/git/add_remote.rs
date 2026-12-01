@@ -2,8 +2,8 @@ use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
+    not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
+    not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
 use git2::Repository;
 use regex::Regex;
@@ -33,7 +33,7 @@ pub async fn add_remote_to_repo(
         {
             Some(s) => s,
             None => {
-                return not_ok_augmented_repo_dir_not_git_json_response(
+                return not_ok_repo_dir_not_git_json_response(
                     state,
                     Status::BadRequest,
                     vec![repo_url_string.to_string()],
@@ -42,7 +42,7 @@ pub async fn add_remote_to_repo(
         };
         let remote_name_re = Regex::new(r"[^A-Za-z0-9_-]").unwrap();
         if remote_name_re.is_match(&remote_name) {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "git",
@@ -54,7 +54,7 @@ pub async fn add_remote_to_repo(
         if !remote_transport_regex.is_match(&remote_url) {
             // Should be a three-part repo path
             if !check_path_string_components(remote_url.clone()) {
-                return not_ok_augmented_bad_repo_json_response(state);
+                return not_ok_bad_repo_json_response(state);
             }
             if env::consts::OS == "windows" {
                 repo_dir_string = format!("{}{}", "/", repo_dir_string);
@@ -66,8 +66,8 @@ pub async fn add_remote_to_repo(
         }
         match Repository::open(repo_path_string) {
             Ok(repo) => match repo.remote(&remote_name, &remote_url) {
-                Ok(_) => ok_ok_augmented_json_response(state),
-                Err(e) => not_ok_augmented_i18n_json_response(
+                Ok(_) => ok_ok_json_response(state),
+                Err(e) => not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "git",
@@ -75,13 +75,13 @@ pub async fn add_remote_to_repo(
                     vec![e.to_string()],
                 ),
             },
-            Err(e) => not_ok_augmented_repo_open_error_json_response(
+            Err(e) => not_ok_repo_open_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
             ),
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

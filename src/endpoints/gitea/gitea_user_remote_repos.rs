@@ -1,7 +1,7 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::utils::response::{
-    not_ok_augmented_gitea_response_not_json_json_response,
-    not_ok_augmented_gitea_server_read_error_json_response, not_ok_augmented_offline_json_response,
+    not_ok_gitea_response_not_json_json_response,
+    not_ok_gitea_server_read_error_json_response, not_ok_offline_json_response,
     ok_json_response,
 };
 use crate::structs::{AppSettings, RemoteRepoRecord};
@@ -39,7 +39,7 @@ pub fn gitea_user_remote_repos(
     gitea_user: &str,
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_augmented_offline_json_response(state);
+        return not_ok_offline_json_response(state);
     }
     let gitea_path = format!("https://{}/api/v1/users/{}/repos?limit=300", gitea_server, gitea_user);
     match ureq::get(gitea_path.as_str()).call() {
@@ -103,13 +103,13 @@ pub fn gitea_user_remote_repos(
                 }
                 ok_json_response(serde_json::to_string(&records).unwrap())
             }
-            Err(e) => not_ok_augmented_gitea_response_not_json_json_response(
+            Err(e) => not_ok_gitea_response_not_json_json_response(
                 state,
                 Status::BadRequest,
                 vec![e.to_string()],
             ),
         },
-        Err(e) => not_ok_augmented_gitea_server_read_error_json_response(
+        Err(e) => not_ok_gitea_server_read_error_json_response(
             state,
             Status::BadGateway,
             vec![e.to_string()],

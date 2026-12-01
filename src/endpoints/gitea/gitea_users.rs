@@ -1,8 +1,8 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
 use crate::utils::response::{
-    not_ok_augmented_gitea_response_not_json_json_response,
-    not_ok_augmented_gitea_server_read_error_json_response, not_ok_augmented_offline_json_response,
+    not_ok_gitea_response_not_json_json_response,
+    not_ok_gitea_server_read_error_json_response, not_ok_offline_json_response,
     ok_json_response,
 };
 use rocket::{get, State};
@@ -35,7 +35,7 @@ pub fn gitea_users(
     search_string: &str,
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_augmented_offline_json_response(state);
+        return not_ok_offline_json_response(state);
     }
     if search_string.len() < 2 {
         let empty_result = json!([]);
@@ -58,13 +58,13 @@ pub fn gitea_users(
                     .collect();
                 ok_json_response(serde_json::to_string(&return_data).unwrap())
             }
-            Err(e) => not_ok_augmented_gitea_response_not_json_json_response(
+            Err(e) => not_ok_gitea_response_not_json_json_response(
                 state,
                 Status::BadRequest,
                 vec![e.to_string()],
             ),
         },
-        Err(e) => not_ok_augmented_gitea_server_read_error_json_response(
+        Err(e) => not_ok_gitea_server_read_error_json_response(
             state,
             Status::BadGateway,
             vec![e.to_string()],

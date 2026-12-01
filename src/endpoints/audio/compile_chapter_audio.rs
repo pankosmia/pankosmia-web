@@ -2,9 +2,9 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_ffmpeg_not_found_json_response,
-    not_ok_augmented_repo_not_found_json_response, not_ok_augmented_i18n_json_response,
-    not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_bad_repo_json_response, not_ok_ffmpeg_not_found_json_response,
+    not_ok_repo_not_found_json_response, not_ok_i18n_json_response,
+    not_ok_json_response, ok_ok_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -61,12 +61,12 @@ pub fn compile_chapter_audio(
     } else if !ffmpeg_path.is_empty() {
         FfmpegCommand::new_with_path(ffmpeg_path)
     } else {
-        return not_ok_augmented_ffmpeg_not_found_json_response(state);
+        return not_ok_ffmpeg_not_found_json_response(state);
     };
 
     let path_components: Components<'_> = repo_path.components();
     if !check_path_components(&mut path_components.clone()) {
-        return not_ok_augmented_bad_repo_json_response(state);
+        return not_ok_bad_repo_json_response(state);
     }
 
     let repo_dir = state.repo_dir.lock().unwrap().clone();
@@ -77,7 +77,7 @@ pub fn compile_chapter_audio(
         repo_path.display()
     );
     if !Path::new(&ingredients_dir).exists() {
-        return not_ok_augmented_repo_not_found_json_response(
+        return not_ok_repo_not_found_json_response(
             state,
             Status::NotFound,
             vec![ingredients_dir.to_string()],
@@ -95,7 +95,7 @@ pub fn compile_chapter_audio(
     let entries = match std::fs::read_dir(&scan_dir) {
         Ok(e) => e,
         Err(e) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::NotFound,
                 "audio",
@@ -123,7 +123,7 @@ pub fn compile_chapter_audio(
     }
 
     if paragraphs.is_empty() {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "audio",
@@ -143,7 +143,7 @@ pub fn compile_chapter_audio(
         std::process::id()
     ));
     if let Err(e) = std::fs::write(&list_path, list_body) {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "audio",
@@ -193,9 +193,9 @@ pub fn compile_chapter_audio(
     }
 
     if Path::new(&output_path).exists() {
-        ok_ok_augmented_json_response(state)
+        ok_ok_json_response(state)
     } else {
-        not_ok_augmented_i18n_json_response(
+        not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "audio",

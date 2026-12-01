@@ -2,7 +2,7 @@ use crate::structs::{AppSettings, Typography};
 use crate::utils::client::Clients;
 use crate::utils::files::write_user_settings;
 use crate::utils::response::{
-    not_ok_augmented_user_settings_write_error_json_response, ok_ok_augmented_json_response,
+    not_ok_user_settings_write_error_json_response, ok_ok_json_response,
 };
 use crate::MsgQueue;
 use rocket::http::{ContentType, Status};
@@ -43,12 +43,12 @@ pub fn post_typography(
     match write_user_settings(&state, &clients) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_augmented_user_settings_write_error_json_response(
+            return not_ok_user_settings_write_error_json_response(
                 state,
                 Status::BadRequest,
                 vec![e.to_string()],
             )
         }
     }
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }

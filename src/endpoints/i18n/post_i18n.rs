@@ -1,7 +1,7 @@
 use crate::static_vars::I18N_UPDATE_COUNT;
 use crate::structs::AppSettings;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{not_ok_i18n_json_response, ok_ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::serde::json::Json;
@@ -25,9 +25,9 @@ pub async fn post_i18n(
         Ok(_) => {
             let current_i18n_count = I18N_UPDATE_COUNT.load(Ordering::Relaxed);
             I18N_UPDATE_COUNT.store(current_i18n_count + 1, Ordering::Relaxed);
-            ok_ok_augmented_json_response(state)
+            ok_ok_json_response(state)
         }
-        Err(e) => not_ok_augmented_i18n_json_response(
+        Err(e) => not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "i18n",

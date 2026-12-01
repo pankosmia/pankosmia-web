@@ -1,10 +1,10 @@
 use crate::structs::AppSettings;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_backup_file_write_error_json_response,
-    not_ok_augmented_bad_repo_json_response,
-    not_ok_augmented_target_parent_dirs_create_error_json_response, not_ok_augmented_i18n_json_response,
-    ok_ok_augmented_json_response,
+    not_ok_backup_file_write_error_json_response,
+    not_ok_bad_repo_json_response,
+    not_ok_target_parent_dirs_create_error_json_response, not_ok_i18n_json_response,
+    ok_ok_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -41,7 +41,7 @@ pub async fn copy_ingredient(
         );
         // Src ingredient must exist
         if !std::path::Path::new(&full_src_path).is_file() {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "burrito",
@@ -60,7 +60,7 @@ pub async fn copy_ingredient(
         );
         // src and target must not be identical
         if full_src_path == full_target_path {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "burrito",
@@ -74,7 +74,7 @@ pub async fn copy_ingredient(
             match std::fs::create_dir_all(target_parent) {
                 Ok(_) => (),
                 Err(e) => {
-                    return not_ok_augmented_target_parent_dirs_create_error_json_response(
+                    return not_ok_target_parent_dirs_create_error_json_response(
                         state,
                         Status::InternalServerError,
                         vec![e.to_string()],
@@ -88,7 +88,7 @@ pub async fn copy_ingredient(
             match std::fs::rename(&full_target_path, &destination_backup_path) {
                 Ok(_) => (),
                 Err(e) => {
-                    return not_ok_augmented_backup_file_write_error_json_response(
+                    return not_ok_backup_file_write_error_json_response(
                         state,
                         Status::InternalServerError,
                         vec![e.to_string()],
@@ -100,7 +100,7 @@ pub async fn copy_ingredient(
         match std::fs::copy(full_src_path.clone(), full_target_path) {
             Ok(_) => {}
             Err(e) => {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "burrito",
@@ -114,7 +114,7 @@ pub async fn copy_ingredient(
             Some(true) => {
                 match std::fs::remove_file(full_src_path) {
                     Ok(_) => { },
-                    Err(e) => return not_ok_augmented_i18n_json_response(
+                    Err(e) => return not_ok_i18n_json_response(
                         state,
                         Status::BadRequest,
                         "burrito",
@@ -125,8 +125,8 @@ pub async fn copy_ingredient(
             },
             _ => {}
         }
-        ok_ok_augmented_json_response(state)
+        ok_ok_json_response(state)
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

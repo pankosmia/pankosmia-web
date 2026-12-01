@@ -1,10 +1,10 @@
 use crate::structs::{AppSettings, Upload};
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_backup_file_write_error_json_response,
-    not_ok_augmented_bad_repo_json_response,
-    not_ok_augmented_content_dirs_create_error_json_response, not_ok_augmented_i18n_json_response,
-    ok_ok_augmented_json_response,
+    not_ok_backup_file_write_error_json_response,
+    not_ok_bad_repo_json_response,
+    not_ok_content_dirs_create_error_json_response, not_ok_i18n_json_response,
+    ok_ok_json_response,
 };
 use crate::utils::burrito::{destination_parent};
 use rocket::form::Form;
@@ -43,7 +43,7 @@ pub async fn post_bytes_ingredient(
             match std::fs::create_dir_all(destination_parent) {
                 Ok(_) => (),
                 Err(e) => {
-                    return not_ok_augmented_content_dirs_create_error_json_response(
+                    return not_ok_content_dirs_create_error_json_response(
                         state,
                         Status::InternalServerError,
                         vec![e.to_string()],
@@ -57,7 +57,7 @@ pub async fn post_bytes_ingredient(
             match std::fs::rename(&destination, &destination_backup_path) {
                 Ok(_) => (),
                 Err(e) => {
-                    return not_ok_augmented_backup_file_write_error_json_response(
+                    return not_ok_backup_file_write_error_json_response(
                         state,
                         Status::InternalServerError,
                         vec![e.to_string()],
@@ -68,8 +68,8 @@ pub async fn post_bytes_ingredient(
 
         // Move uploaded file to specified location
         match form.file.move_copy_to(destination).await {
-            Ok(_) => ok_ok_augmented_json_response(state),
-            Err(e) => not_ok_augmented_i18n_json_response(
+            Ok(_) => ok_ok_json_response(state),
+            Err(e) => not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "burrito",
@@ -78,6 +78,6 @@ pub async fn post_bytes_ingredient(
             ),
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

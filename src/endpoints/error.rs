@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_augmented_i18n_json_response, not_ok_json_response};
+use crate::utils::response::{not_ok_i18n_json_response, not_ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::outcome::Outcome;
 use rocket::response::status;
@@ -9,7 +9,7 @@ use rocket::{catch, Request, State};
 #[catch(404)]
 pub(crate) async fn not_found_catcher(req: &Request<'_>) -> status::Custom<(ContentType, String)> {
     match req.guard::<&State<AppSettings>>().await {
-        Outcome::Success(state) => not_ok_augmented_i18n_json_response(
+        Outcome::Success(state) => not_ok_i18n_json_response(
             state,
             Status::NotFound,
             "general",
@@ -26,7 +26,7 @@ pub(crate) async fn not_found_catcher(req: &Request<'_>) -> status::Custom<(Cont
 #[catch(default)]
 pub(crate) async fn default_catcher(req: &Request<'_>) -> status::Custom<(ContentType, String)> {
     match req.guard::<&State<AppSettings>>().await {
-        Outcome::Success(state) => not_ok_augmented_i18n_json_response(
+        Outcome::Success(state) => not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "general",

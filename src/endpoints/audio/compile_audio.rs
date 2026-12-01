@@ -2,8 +2,8 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_repo_not_found_json_response,
-    not_ok_augmented_i18n_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_bad_repo_json_response, not_ok_repo_not_found_json_response,
+    not_ok_i18n_json_response, not_ok_json_response, ok_ok_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -77,7 +77,7 @@ pub fn compile_audio(
 
     let path_components: Components<'_> = repo_path.components();
     if !check_path_components(&mut path_components.clone()) {
-        return not_ok_augmented_bad_repo_json_response(&state);
+        return not_ok_bad_repo_json_response(&state);
     }
 
     let repo_dir = state.repo_dir.lock().unwrap().clone();
@@ -88,7 +88,7 @@ pub fn compile_audio(
         repo_path.display()
     );
     if !Path::new(&ingredients_dir).exists() {
-        return not_ok_augmented_repo_not_found_json_response(
+        return not_ok_repo_not_found_json_response(
             state,
             Status::NotFound,
             vec![ingredients_dir.to_string()],
@@ -107,7 +107,7 @@ pub fn compile_audio(
     let project_str = match std::fs::read_to_string(&project_path) {
         Ok(s) => s,
         Err(e) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::NotFound,
                 "audio",
@@ -119,7 +119,7 @@ pub fn compile_audio(
     let project: Value = match serde_json::from_str(&project_str) {
         Ok(v) => v,
         Err(e) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "audio",
@@ -132,7 +132,7 @@ pub fn compile_audio(
     let tracks = match project.get("tracks").and_then(|t| t.as_array()) {
         Some(t) => t,
         None => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "audio",
@@ -153,7 +153,7 @@ pub fn compile_audio(
     let track = match tracks.first() {
         Some(t) => t,
         None => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "audio",
@@ -165,7 +165,7 @@ pub fn compile_audio(
     let track_id = match track.get("id").and_then(|v| v.as_str()) {
         Some(s) => s,
         None => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "audio",
@@ -177,7 +177,7 @@ pub fn compile_audio(
     let edl = match track.get("edl").and_then(|v| v.as_array()) {
         Some(e) => e,
         None => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "audio",
@@ -223,7 +223,7 @@ pub fn compile_audio(
     
 
     if seg_labels.is_empty() {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "audio",
@@ -265,7 +265,7 @@ pub fn compile_audio(
     let mut child = match cmd.spawn() {
         Ok(c) => c,
         Err(e) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "audio",
@@ -277,7 +277,7 @@ pub fn compile_audio(
     let iter = match child.iter() {
         Ok(it) => it,
         Err(e) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "audio",
@@ -290,9 +290,9 @@ pub fn compile_audio(
     for _ in iter {}
 
     if Path::new(&output_path).exists() {
-        ok_ok_augmented_json_response(state)
+        ok_ok_json_response(state)
     } else {
-        not_ok_augmented_i18n_json_response(
+        not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "audio",

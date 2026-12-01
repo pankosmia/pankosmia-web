@@ -1,7 +1,7 @@
 use crate::structs::AppSettings;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
+    not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
 use crate::utils::zip::unpack_zip_file;
 use rocket::form::{Form, FromForm};
@@ -86,7 +86,7 @@ pub async fn post_zipped_repo(
                 .unwrap()
                 .to_string();
             if (path_n == 0) && (path_string != "_local_".to_string()) {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "burrito",
@@ -95,7 +95,7 @@ pub async fn post_zipped_repo(
                 );
             }
             if (path_n == 1) && (path_string != "_sideloaded_".to_string()) {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "burrito",
@@ -106,7 +106,7 @@ pub async fn post_zipped_repo(
             path_n += 1;
         }
         if Path::new(&full_repo_path).exists() {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "burrito",
@@ -121,7 +121,7 @@ pub async fn post_zipped_repo(
         // Check burrito
         let burrito_zip_depth = check_burrito_zip(&file_path);
         if burrito_zip_depth.is_none() {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "burrito",
@@ -133,7 +133,7 @@ pub async fn post_zipped_repo(
         match std::fs::create_dir_all(&full_repo_path) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "burrito",
@@ -145,8 +145,8 @@ pub async fn post_zipped_repo(
 
         // Unpack zip
         match unpack_zip_file(file_path, full_repo_path, burrito_zip_depth).await {
-            Ok(_) => ok_ok_augmented_json_response(state),
-            Err(e) => not_ok_augmented_i18n_json_response(
+            Ok(_) => ok_ok_json_response(state),
+            Err(e) => not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "burrito",
@@ -155,6 +155,6 @@ pub async fn post_zipped_repo(
             ),
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

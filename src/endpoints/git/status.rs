@@ -1,7 +1,7 @@
 use crate::structs::{AppSettings, GitStatusRecord};
 use crate::utils::response::{
-    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
-    not_ok_augmented_i18n_json_response, ok_json_response,
+    not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
+    not_ok_i18n_json_response, ok_json_response,
 };
 use git2::{Repository, StatusOptions};
 use rocket::http::{ContentType, Status};
@@ -37,7 +37,7 @@ pub async fn git_status(
     ) {
         Some(s) => s,
         None => {
-            return not_ok_augmented_repo_dir_not_git_json_response(
+            return not_ok_repo_dir_not_git_json_response(
                     state,
                     Status::BadRequest,
                     vec![repo_url_string.to_string()],
@@ -47,7 +47,7 @@ pub async fn git_status(
     match Repository::open(repo_path_string) {
         Ok(repo) => {
             if repo.is_bare() {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "git",
@@ -103,7 +103,7 @@ pub async fn git_status(
                     }
                     ok_json_response(serde_json::to_string_pretty(&status_changes).unwrap())
                 }
-                Err(e) => not_ok_augmented_i18n_json_response(
+                Err(e) => not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "git",
@@ -112,7 +112,7 @@ pub async fn git_status(
                 ),
             }
         }
-        Err(e) => not_ok_augmented_repo_open_error_json_response(
+        Err(e) => not_ok_repo_open_error_json_response(
             state,
             Status::InternalServerError,
             vec![e.to_string()],

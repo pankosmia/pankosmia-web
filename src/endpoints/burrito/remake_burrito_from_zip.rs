@@ -1,7 +1,7 @@
 use crate::structs::AppSettings;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
+    not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
 use crate::utils::zip::unpack_zip_file;
 use rocket::http::{ContentType, Status};
@@ -133,7 +133,7 @@ pub async fn remake_burrito_from_zip(
     );
     if check_path_components(&mut path_components.clone()) {
         if !Path::new(&full_repo_path).exists() {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "burrito",
@@ -150,7 +150,7 @@ pub async fn remake_burrito_from_zip(
         );
         let temp_path = Path::new(&temp_zip_path);
         if !temp_path.exists() {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "burrito",
@@ -173,7 +173,7 @@ pub async fn remake_burrito_from_zip(
         match unpack_zip_file(named_temp, unpack_path.to_string_lossy().to_string(), Some(1)).await {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "burrito",
@@ -185,7 +185,7 @@ pub async fn remake_burrito_from_zip(
 
         // 3. Check burrito in temp dir
         if !check_burrito_dir(&unpack_path) {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "burrito",
@@ -195,7 +195,7 @@ pub async fn remake_burrito_from_zip(
         }
         // 4. Remove git files from temp (important BEFORE copy)
         if let Err(e) = remove_git_files(&unpack_path) {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "burrito",
@@ -207,7 +207,7 @@ pub async fn remake_burrito_from_zip(
         // 5. Clear repo safely
         let repo_path = Path::new(&full_repo_path);
         if let Err(e) = clear_directory_keep_git(repo_path) {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "burrito",
@@ -218,7 +218,7 @@ pub async fn remake_burrito_from_zip(
 
         // 6. Copy temp → repo
         if let Err(e) = copy_dir_all(&unpack_path, repo_path) {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "burrito",
@@ -226,11 +226,11 @@ pub async fn remake_burrito_from_zip(
                 vec![e.to_string()],
             );
         }
-        ok_ok_augmented_json_response(state)
+        ok_ok_json_response(state)
         // Unpack zip
 
         // Check burrito
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

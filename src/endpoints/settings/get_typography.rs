@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_json_response};
+use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -22,7 +22,7 @@ pub(crate) fn get_typography(state: &State<AppSettings>) -> status::Custom<(Cont
     let typography = state.typography.lock().unwrap().clone();
     match serde_json::to_string(&typography) {
         Ok(v) => ok_json_response(v),
-        Err(e) => not_ok_augmented_i18n_json_response(
+        Err(e) => not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "settings",

@@ -5,7 +5,7 @@ use std::path::{Components, PathBuf};
 use crate::structs::{AppSettings, MetadataSummary};
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_json_response,
+    not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_json_response,
 };
 use crate::utils::burrito::summary_metadata_from_file;
 
@@ -59,7 +59,7 @@ pub async fn summary_metadata(
         });
         match serde_json::to_string(&summary) {
             Ok(v) => ok_json_response(v),
-            Err(e) => not_ok_augmented_i18n_json_response(
+            Err(e) => not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "burrito",
@@ -68,6 +68,6 @@ pub async fn summary_metadata(
             ),
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

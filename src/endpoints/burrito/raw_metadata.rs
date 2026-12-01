@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 use crate::utils::paths::{check_path_components, os_slash_str};
-use crate::utils::response::{not_ok_augmented_i18n_json_response, not_ok_augmented_bad_repo_json_response, ok_json_response};
+use crate::utils::response::{not_ok_i18n_json_response, not_ok_bad_repo_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -24,7 +24,7 @@ pub async fn raw_metadata(
             + "/metadata.json";
         match std::fs::read_to_string(path_to_serve) {
             Ok(v) => ok_json_response(v),
-            Err(e) => not_ok_augmented_i18n_json_response(
+            Err(e) => not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "burrito",
@@ -33,6 +33,6 @@ pub async fn raw_metadata(
             ),
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

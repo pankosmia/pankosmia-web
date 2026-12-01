@@ -2,8 +2,8 @@ use crate::static_vars::ALIGNMENT_UPDATE_COUNT;
 use crate::structs::{AppSettings, Bcv};
 use crate::utils::files::write_app_state;
 use crate::utils::response::{
-    not_ok_augmented_app_state_write_error_json_response, not_ok_augmented_i18n_json_response,
-    ok_json_response, ok_ok_augmented_json_response,
+    not_ok_app_state_write_error_json_response, not_ok_i18n_json_response,
+    ok_json_response, ok_ok_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -23,7 +23,7 @@ pub fn get_bcv(state: &State<AppSettings>) -> status::Custom<(ContentType, Strin
     let bcv = state.bcv.lock().unwrap().clone();
     match serde_json::to_string(&bcv) {
         Ok(v) => ok_json_response(v),
-        Err(e) => not_ok_augmented_i18n_json_response(
+        Err(e) => not_ok_i18n_json_response(
             state,
             Status::InternalServerError,
             "app_state",
@@ -63,7 +63,7 @@ pub fn post_bcv_range(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_augmented_app_state_write_error_json_response(
+            return not_ok_app_state_write_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -73,7 +73,7 @@ pub fn post_bcv_range(
     *state.bcv.lock().unwrap() = new_bcv;
     let current_alignment_count = ALIGNMENT_UPDATE_COUNT.load(Ordering::Relaxed);
     ALIGNMENT_UPDATE_COUNT.store(current_alignment_count + 1, Ordering::Relaxed);
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }
 
 /// *`POST /bcv/<book_code>/<chapter>/<verse>`*
@@ -105,7 +105,7 @@ pub fn post_bcv(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_augmented_app_state_write_error_json_response(
+            return not_ok_app_state_write_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -119,5 +119,5 @@ pub fn post_bcv(
     *word_inner = None;
     let current_alignment_count = ALIGNMENT_UPDATE_COUNT.load(Ordering::Relaxed);
     ALIGNMENT_UPDATE_COUNT.store(current_alignment_count + 1, Ordering::Relaxed);
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }

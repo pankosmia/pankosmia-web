@@ -1,7 +1,7 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::utils::response::{
-    not_ok_augmented_gitea_response_not_json_json_response,
-    not_ok_augmented_gitea_server_read_error_json_response, not_ok_augmented_offline_json_response,
+    not_ok_gitea_response_not_json_json_response,
+    not_ok_gitea_server_read_error_json_response, not_ok_offline_json_response,
     ok_json_response,
 };
 use rocket::{get, State};
@@ -24,7 +24,7 @@ pub fn gitea_remote_repo_branches(
     gitea_repo: &str
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_augmented_offline_json_response(state);
+        return not_ok_offline_json_response(state);
     }
     let gitea_path = format!("https://{}/api/v1/repos/{}/{}/branches", gitea_server, gitea_org, gitea_repo);
     match ureq::get(gitea_path.as_str()).call() {
@@ -37,13 +37,13 @@ pub fn gitea_remote_repo_branches(
                 }
                 ok_json_response(serde_json::to_string(&branches).unwrap())
             }
-            Err(e) => not_ok_augmented_gitea_response_not_json_json_response(
+            Err(e) => not_ok_gitea_response_not_json_json_response(
                 state,
                 Status::BadRequest,
                 vec![e.to_string()],
             ),
         },
-        Err(e) => not_ok_augmented_gitea_server_read_error_json_response(
+        Err(e) => not_ok_gitea_server_read_error_json_response(
             state,
             Status::BadGateway,
             vec![e.to_string()],

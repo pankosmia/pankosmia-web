@@ -3,9 +3,9 @@ use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_offline_json_response,
-    not_ok_augmented_i18n_json_response, ok_json_response,
+    not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
+    not_ok_bad_repo_json_response, not_ok_offline_json_response,
+    not_ok_i18n_json_response, ok_json_response,
 };
 use git2::{AutotagOption, FetchOptions, RemoteUpdateFlags, Repository};
 use regex::Regex;
@@ -88,7 +88,7 @@ pub async fn pull_repo(
         {
             Some(s) => s,
             None => {
-                return not_ok_augmented_repo_dir_not_git_json_response(
+                return not_ok_repo_dir_not_git_json_response(
                     state,
                     Status::BadRequest,
                     vec![repo_url_string.to_string()],
@@ -98,7 +98,7 @@ pub async fn pull_repo(
         let remote_transport_regex = Regex::new(r"^(https?|ssh)://|git@").unwrap();
         if remote_transport_regex.is_match(&remote_name) && !NET_IS_ENABLED.load(Ordering::Relaxed)
         {
-            return not_ok_augmented_offline_json_response(state);
+            return not_ok_offline_json_response(state);
         }
         match Repository::open(&repo_path_string) {
             Ok(repo) => {
@@ -110,7 +110,7 @@ pub async fn pull_repo(
                 match remote.download(&[] as &[&str], Some(&mut fo)) {
                     Ok(_) => {}
                     Err(e) => {
-                        return not_ok_augmented_i18n_json_response(
+                        return not_ok_i18n_json_response(
                             state,
                             Status::InternalServerError,
                             "git",
@@ -149,7 +149,7 @@ pub async fn pull_repo(
                                 .expect("Could not fast forward");
                         }
                         Err(e) => {
-                            return not_ok_augmented_i18n_json_response(
+                            return not_ok_i18n_json_response(
                                 state,
                                 Status::InternalServerError,
                                 "git",
@@ -179,13 +179,13 @@ pub async fn pull_repo(
                 let response_json = json!({"is_good":true, "reason":"ok", "merge_type": merge_type, "has_conflicts": has_conflicts});
                 ok_json_response(serde_json::to_string(&response_json).unwrap())
             }
-            Err(e) => not_ok_augmented_repo_open_error_json_response(
+            Err(e) => not_ok_repo_open_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
             ),
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

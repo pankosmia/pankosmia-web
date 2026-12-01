@@ -2,8 +2,8 @@ use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
-    json_payload_response, not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response,
+    not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
+    json_payload_response, not_ok_bad_repo_json_response, not_ok_i18n_json_response,
 };
 use git2::Repository;
 use rocket::http::{ContentType, Status};
@@ -30,7 +30,7 @@ pub async fn list_branches_for_repo(
         {
             Some(s) => s,
             None => {
-                return not_ok_augmented_repo_dir_not_git_json_response(
+                return not_ok_repo_dir_not_git_json_response(
                     state,
                     Status::BadRequest,
                     vec![repo_url_string.to_string()],
@@ -42,7 +42,7 @@ pub async fn list_branches_for_repo(
                 let branches = match repo.branches(None) {
                     Ok(v) => v,
                     Err(e) => {
-                        return not_ok_augmented_i18n_json_response(
+                        return not_ok_i18n_json_response(
                             state,
                             Status::InternalServerError,
                             "git",
@@ -69,13 +69,13 @@ pub async fn list_branches_for_repo(
                 let return_json = json!({ "branches": branch_vec });
                 json_payload_response(Status::Ok, return_json)
             }
-            Err(e) => not_ok_augmented_repo_open_error_json_response(
+            Err(e) => not_ok_repo_open_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
             ),
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }
