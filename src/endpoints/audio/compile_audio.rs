@@ -1,7 +1,7 @@
 use crate::structs::AppSettings;
 use crate::utils::files::load_json;
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, os_slash_str, repo_ingredients_dir};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_repo_not_found_json_response,
     not_ok_i18n_json_response, not_ok_json_response, ok_ok_json_response,
@@ -81,12 +81,7 @@ pub fn compile_audio(
     }
 
     let repo_dir = state.repo_dir.lock().unwrap().clone();
-    let ingredients_dir = format!(
-        "{}{}{}/ingredients",
-        repo_dir,
-        os_slash_str(),
-        repo_path.display()
-    );
+    let ingredients_dir = repo_ingredients_dir(&format!("{}{}{}", repo_dir, os_slash_str(), repo_path.display()));
     if !Path::new(&ingredients_dir).exists() {
         return not_ok_repo_not_found_json_response(
             state,

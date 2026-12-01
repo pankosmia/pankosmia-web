@@ -1,5 +1,5 @@
 use crate::structs::{AppSettings, Upload};
-use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
+use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str, repo_ingredient_path};
 use crate::utils::response::{
     not_ok_backup_file_write_error_json_response,
     not_ok_bad_repo_json_response,
@@ -36,7 +36,7 @@ pub async fn post_bytes_ingredient(
         && check_path_string_components(ipath.clone())
         && std::fs::metadata(&full_repo_path).is_ok()
     {
-        let destination = format!("{}{}ingredients{}{}", &full_repo_path, os_slash_str(), os_slash_str(), &ipath);
+        let destination = repo_ingredient_path(&full_repo_path, &ipath);
         let destination_parent = destination_parent(destination.clone());
         // Make subdirs if necessary
         if !std::path::Path::new(&destination_parent).exists() {

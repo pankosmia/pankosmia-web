@@ -1,6 +1,6 @@
 use crate::structs::{AppSettings, BurritoMetadata, EditMetadataRecord};
 use crate::utils::files::load_struct;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, os_slash_str, repo_metadata_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -52,7 +52,7 @@ pub async fn post_edit_metadata(
         && std::fs::metadata(&full_repo_path).is_ok()
     {
         // Get metadata as string
-        let path_to_repo_metadata = format!("{}{}metadata.json", &full_repo_path, os_slash_str(),);
+        let path_to_repo_metadata = repo_metadata_path(&full_repo_path);
         let mut metadata_struct: BurritoMetadata = match load_struct(&path_to_repo_metadata) {
             Ok(v) => v,
             Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {

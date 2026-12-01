@@ -1,6 +1,6 @@
 use crate::static_vars::I18N_UPDATE_COUNT;
 use crate::structs::AppSettings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::{i18n_path};
 use crate::utils::response::{not_ok_i18n_json_response, ok_ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -20,7 +20,7 @@ pub async fn post_i18n(
     payload: Json<Value>,
 ) -> status::Custom<(ContentType, String)> {
     let serialized = payload.to_string();
-    let save_path = state.working_dir.clone() + os_slash_str() + "i18n.json";
+    let save_path = i18n_path(&state.working_dir);
     match std::fs::write(save_path, serialized) {
         Ok(_) => {
             let current_i18n_count = I18N_UPDATE_COUNT.load(Ordering::Relaxed);

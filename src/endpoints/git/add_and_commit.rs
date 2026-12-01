@@ -2,7 +2,7 @@ use crate::structs::{AppSettings, BurritoMetadata};
 use crate::utils::files::load_struct;
 use crate::utils::burrito::ingredients_metadata_from_files;
 use crate::utils::git::add_and_commit_repo;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, repo_metadata_path};
 use crate::utils::response::{
     not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -53,7 +53,7 @@ pub async fn add_and_commit(
             }
         };
         // Read repo metadata
-        let path_to_repo_metadata = format!("{}{}metadata.json", repo_path_string, os_slash_str(),);
+        let path_to_repo_metadata = repo_metadata_path(&repo_path_string);
         let mut metadata_struct: BurritoMetadata = match load_struct(&path_to_repo_metadata) {
             Ok(v) => v,
             Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {

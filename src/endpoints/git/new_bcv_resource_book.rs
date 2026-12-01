@@ -1,7 +1,7 @@
 use crate::structs::{AppSettings, BurritoMetadata, NewBcvResourceBookForm};
 use crate::utils::files::load_struct;
 use crate::utils::burrito::{ingredients_metadata_from_files, ingredients_scopes_from_files};
-use crate::utils::paths::{check_local_path_components, os_slash_str};
+use crate::utils::paths::{check_local_path_components, os_slash_str, repo_metadata_path};
 use crate::utils::response::{
     not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -58,7 +58,7 @@ pub async fn new_bcv_resource_book(
             os_slash_str(),
             &repo_name
         );
-        let path_to_repo_metadata = format!("{}{}metadata.json", full_repo_dir, os_slash_str(),);
+        let path_to_repo_metadata = repo_metadata_path(&full_repo_dir);
         let mut metadata_struct: BurritoMetadata = match load_struct(&path_to_repo_metadata) {
             Ok(v) => v,
             Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {

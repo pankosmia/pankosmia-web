@@ -2,9 +2,7 @@ use crate::utils::client::Clients;
 use crate::utils::files::{copy_and_customize_webfont_css, customize_and_copy_template_file};
 use crate::utils::files::{load_and_substitute_json, load_json};
 use crate::utils::json::get_string_value_by_key;
-use crate::utils::paths::{
-    app_setup_path, app_state_path, maybe_os_quoted_path_str, os_slash_str, user_settings_path,
-};
+use crate::utils::paths::{app_setup_path, app_state_path, maybe_os_quoted_path_str, os_slash_str, user_settings_path, i18n_path};
 use copy_dir::copy_dir;
 use serde_json::{json, Map, Value};
 use std::io::Write;
@@ -473,7 +471,7 @@ pub(crate) fn build_clients_and_i18n(
 
     // Maybe write i18n
     i18n_json_map.insert("pages".to_string(), Value::Object(i18n_pages_map));
-    let i18n_target_path = format!("{}{}i18n.json", &working_dir_path, os_slash_str());
+    let i18n_target_path = i18n_path(&working_dir_path);
     let i18n_file_exists = Path::new(&i18n_target_path).is_file();
     if !i18n_file_exists {
         // Do not overwrite for now

@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::{i18n_path};
 use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -41,7 +41,7 @@ use std::fs;
 /// ```
 #[get("/raw")]
 pub async fn raw_i18n(state: &State<AppSettings>) -> status::Custom<(ContentType, String)> {
-    let path_to_serve = state.working_dir.clone() + os_slash_str() + "i18n.json";
+    let path_to_serve = i18n_path(&state.working_dir);
     match fs::read_to_string(path_to_serve) {
         Ok(v) => ok_json_response(v),
         Err(e) => not_ok_i18n_json_response(

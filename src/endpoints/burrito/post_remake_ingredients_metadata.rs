@@ -3,7 +3,7 @@ use crate::utils::files::{load_json, load_struct};
 use crate::utils::burrito::{
     ingredients_metadata_from_files, ingredients_scopes_from_files, scopes_from_plan,
 };
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, os_slash_str, repo_metadata_path, repo_plan_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -40,7 +40,7 @@ pub async fn remake_ingredients_metadata(
     {
         // Get metadata as struct
         let app_resources_dir = format!("{}", &state.app_resources_dir);
-        let path_to_repo_metadata = format!("{}{}metadata.json", &full_repo_path, os_slash_str(),);
+        let path_to_repo_metadata = repo_metadata_path(&full_repo_path);
         let mut metadata_struct: BurritoMetadata = match load_struct(&path_to_repo_metadata) {
             Ok(v) => v,
             Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
@@ -81,12 +81,7 @@ pub async fn remake_ingredients_metadata(
             let new_current_scope;
             if flavor_name == "x-translationplan" || flavor_name == "audiotranslation" {
                 // Read the plan as JSON
-                let path_to_repo_plan = format!(
-                    "{}{}ingredients{}plan.json",
-                    &full_repo_path,
-                    os_slash_str(),
-                    os_slash_str()
-                );
+                let path_to_repo_plan = repo_plan_path(&full_repo_path);
                 let plan_json = match load_json(&path_to_repo_plan) {
                     Ok(v) => v,
                     Err(e) => {

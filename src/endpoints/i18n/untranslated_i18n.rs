@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 use crate::utils::files::load_json;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::{i18n_path};
 use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -24,7 +24,7 @@ pub async fn untranslated_i18n(
     state: &State<AppSettings>,
     lang: String,
 ) -> status::Custom<(ContentType, String)> {
-    let path_to_serve = state.working_dir.clone() + os_slash_str() + "i18n.json";
+    let path_to_serve = i18n_path(&state.working_dir);
     match load_json(&path_to_serve) {
         Ok(sj) => {
             let mut untranslated: Vec<String> = Vec::new();
