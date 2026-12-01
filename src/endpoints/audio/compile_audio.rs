@@ -1,9 +1,9 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::{make_bad_json_data_response, make_augmented_bad_json_data_response};
+use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_bad_repo_json_response, not_ok_augmented_repo_not_found_json_response,
-    not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -107,21 +107,24 @@ pub fn compile_audio(
     let project_str = match std::fs::read_to_string(&project_path) {
         Ok(s) => s,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::NotFound,
-                make_bad_json_data_response(format!(
-                    "Project not found: {} ({})",
-                    project_path, e
-                )),
+                "audio",
+                "project_not_found",
+                vec![project_path.to_string(), e.to_string()],
             )
         }
     };
     let project: Value = match serde_json::from_str(&project_str) {
         Ok(v) => v,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("Invalid project json: {}", e)),
+                "audio",
+                "invalid_project_json",
+                vec![e.to_string()],
             )
         }
     };
@@ -129,9 +132,12 @@ pub fn compile_audio(
     let tracks = match project.get("tracks").and_then(|t| t.as_array()) {
         Some(t) => t,
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("Project has no tracks".to_string()),
+                "audio",
+                "project_no_tracks",
+                vec![],
             )
         }
     };
@@ -147,27 +153,36 @@ pub fn compile_audio(
     let track = match tracks.first() {
         Some(t) => t,
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("Project has no tracks".to_string()),
+                "audio",
+                "project_no_tracks",
+                vec![],
             )
         }
     };
     let track_id = match track.get("id").and_then(|v| v.as_str()) {
         Some(s) => s,
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("Main track has no id".to_string()),
+                "audio",
+                "main_track_no_id",
+                vec![],
             )
         }
     };
     let edl = match track.get("edl").and_then(|v| v.as_array()) {
         Some(e) => e,
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("Main track has no edl".to_string()),
+                "audio",
+                "main_track_no_edl",
+                vec![],
             )
         }
     };
@@ -208,9 +223,12 @@ pub fn compile_audio(
     
 
     if seg_labels.is_empty() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response("Nothing to compile (no audio segments)".to_string()),
+            "audio",
+            "nothing_to_compile",
+            vec![],
         );
     }
 
@@ -247,18 +265,24 @@ pub fn compile_audio(
     let mut child = match cmd.spawn() {
         Ok(c) => c,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("ffmpeg spawn error: {}", e)),
+                "audio",
+                "ffmpeg_spawn_error",
+                vec![e.to_string()],
             )
         }
     };
     let iter = match child.iter() {
         Ok(it) => it,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("ffmpeg iter error: {}", e)),
+                "audio",
+                "ffmpeg_iter_error",
+                vec![e.to_string()],
             )
         }
     };
@@ -268,9 +292,12 @@ pub fn compile_audio(
     if Path::new(&output_path).exists() {
         ok_ok_augmented_json_response(state)
     } else {
-        not_ok_json_response(
+        not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!("Failed to create mp3: {}", output_path)),
+            "audio",
+            "mp3_create_error",
+            vec![output_path.to_string()],
         )
     }
 }

@@ -1,6 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::not_ok_json_response;
+use crate::utils::response::not_ok_augmented_i18n_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -18,14 +17,20 @@ pub async fn raw_log(state: &State<AppSettings>) -> status::Custom<(ContentType,
                 Status::Ok,
                 (ContentType::new("application", "text/plain"), lc),
             ),
-            Err(e) => not_ok_json_response(
-            Status::InternalServerError,
-            make_bad_json_data_response(format!("Could not read log file at {}: {}", &lp, e)),
-        )
+            Err(e) => not_ok_augmented_i18n_json_response(
+                state,
+                Status::InternalServerError,
+                "system",
+                "log_read_error",
+                vec![lp.to_string(), e.to_string()],
+            ),
             },
-        None => not_ok_json_response(
+        None => not_ok_augmented_i18n_json_response(
+            state,
             Status::NotFound,
-            make_bad_json_data_response("No log file configured".to_string()),
+            "system",
+            "no_log_file",
+            vec![],
         ),
     }
 }

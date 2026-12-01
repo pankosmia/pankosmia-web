@@ -1,6 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -17,12 +16,12 @@ pub fn get_languages(state: &State<AppSettings>) -> status::Custom<(ContentType,
     let languages = state.languages.lock().unwrap().clone();
     match serde_json::to_string(&languages) {
         Ok(v) => ok_json_response(v),
-        Err(e) => not_ok_json_response(
+        Err(e) => not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!(
-                "Could not parse language settings as JSON array: {}",
-                e
-            )),
+            "settings",
+            "language_settings_parse_error",
+            vec![e.to_string()],
         ),
     }
 }

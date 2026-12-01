@@ -1,8 +1,7 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use crate::utils::zip::unpack_zip_file;
 use rocket::form::{Form, FromForm};
@@ -87,29 +86,32 @@ pub async fn post_zipped_repo(
                 .unwrap()
                 .to_string();
             if (path_n == 0) && (path_string != "_local_".to_string()) {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(format!(
-                        "First repo path component must be '_local_' not '{}'",
-                        &path_string
-                    )),
+                    "burrito",
+                    "local_component_error",
+                    vec![path_string.to_string()],
                 );
             }
             if (path_n == 1) && (path_string != "_sideloaded_".to_string()) {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(format!(
-                        "Second repo path component must be '_sideloaded_' not '{}'",
-                        &path_string
-                    )),
+                    "burrito",
+                    "sideloaded_component_error",
+                    vec![path_string.to_string()],
                 );
             }
             path_n += 1;
         }
         if Path::new(&full_repo_path).exists() {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("Repo already exists")),
+                "burrito",
+                "repo_already_exists",
+                vec![],
             );
         }
         // Copy upload to temp file we manage
@@ -119,18 +121,24 @@ pub async fn post_zipped_repo(
         // Check burrito
         let burrito_zip_depth = check_burrito_zip(&file_path);
         if burrito_zip_depth.is_none() {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("Zip does not look like a burrito".to_string()),
+                "burrito",
+                "zip_not_burrito",
+                vec![],
             );
         }
 
         match std::fs::create_dir_all(&full_repo_path) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not create repo dir: {}", e)),
+                    "burrito",
+                    "repo_dir_create_error",
+                    vec![e.to_string()],
                 )
             }
         }
@@ -138,9 +146,12 @@ pub async fn post_zipped_repo(
         // Unpack zip
         match unpack_zip_file(file_path, full_repo_path, burrito_zip_depth).await {
             Ok(_) => ok_ok_augmented_json_response(state),
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write zip archive: {}", e)),
+                "burrito",
+                "zip_write_error",
+                vec![e.to_string()],
             ),
         }
     } else {

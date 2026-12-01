@@ -1,7 +1,6 @@
 use crate::structs::{AppSettings, ContentOrRedirect};
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::response::{
-    not_ok_augmented_unknown_endpoint_name_json_response, not_ok_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_augmented_unknown_endpoint_name_json_response,
 };
 use rocket::http::{CookieJar, Status};
 use rocket::response::Redirect;
@@ -37,16 +36,22 @@ pub fn get_new_auth_token<'a>(
     }
     let mut auth_requests = state.auth_requests.lock().unwrap();
     if !auth_requests.contains_key(&token_key) {
-        return ContentOrRedirect::Content(not_ok_json_response(
+        return ContentOrRedirect::Content(not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("No record auth request found for {}", token_key)),
+            "settings",
+            "no_auth_request",
+            vec![token_key.to_string()],
         ));
     };
     let auth_request_record = auth_requests.get(&token_key).unwrap();
     if auth_request_record.code != client_code {
-        return ContentOrRedirect::Content(not_ok_json_response(
+        return ContentOrRedirect::Content(not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("Invalid client code for {}", token_key)),
+            "settings",
+            "invalid_client_code",
+            vec![token_key.to_string()],
         ));
     }
     let redirect_uri = format!("/{}", auth_request_record.redirect_uri.clone());

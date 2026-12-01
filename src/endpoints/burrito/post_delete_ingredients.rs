@@ -1,8 +1,7 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -29,17 +28,23 @@ pub async fn post_delete_ingredients(
     {
         let destination = full_repo_path + "/ingredients/" + ipath.clone().as_str();
         if !std::path::Path::new(&destination).is_dir() {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("No such dir: {}", destination)),
+                "burrito",
+                "no_such_dir",
+                vec![destination.to_string()],
             );
         }
         match std::fs::remove_dir_all(&destination) {
             Ok(_) => ok_ok_augmented_json_response(state),
             Err(e) => {
-                not_ok_json_response(
+                not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not delete directory: {}", e)),
+                    "burrito",
+                    "dir_delete_error",
+                    vec![e.to_string()],
                 )
             }
         }

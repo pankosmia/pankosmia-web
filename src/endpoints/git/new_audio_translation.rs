@@ -10,7 +10,7 @@ use crate::utils::response::{
     not_ok_augmented_language_name_not_found_json_response,
     not_ok_augmented_metadata_template_load_error_json_response,
     not_ok_augmented_metadata_template_write_error_json_response,
-    not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
     ok_ok_augmented_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
@@ -60,12 +60,12 @@ pub fn new_audio_translation_repo(
         os_slash_str(),
     );
     if !std::path::Path::new(&path_to_template).is_file() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(
-                "Metadata template audio_translation not found".to_string(),
-            )
-            .to_string(),
+            "git",
+            "metadata_template_not_found",
+            vec!["audio_translation".to_string()],
         );
     }
 

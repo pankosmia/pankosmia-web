@@ -8,7 +8,7 @@ use crate::utils::response::{
     not_ok_augmented_language_name_not_found_json_response,
     not_ok_augmented_metadata_template_load_error_json_response,
     not_ok_augmented_metadata_template_write_error_json_response,
-    not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
     ok_ok_augmented_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
@@ -56,12 +56,12 @@ pub fn new_obs_resource_repo(
         os_slash_str(),
     );
     if !std::path::Path::new(&path_to_template).is_file() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!(
-                "Metadata template {} not found",
-                path_to_template
-            )),
+            "git",
+            "metadata_template_not_found",
+            vec!["text_stories".to_string()],
         );
     }
 
@@ -131,12 +131,12 @@ pub fn new_obs_resource_repo(
     match copy_dir(&path_to_ingredients_template, &path_to_ingredients) {
         Ok(_) => (),
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Could not copy ingredients directory for repo: {}",
-                    e
-                )),
+                "git",
+                "ingredients_dir_copy_error",
+                vec![e.to_string()],
             )
         }
     }

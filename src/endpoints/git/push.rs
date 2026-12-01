@@ -1,13 +1,12 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::home_dir_string;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
     not_ok_augmented_bad_repo_json_response, not_ok_augmented_offline_json_response,
-    not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use git2::{Cred, RemoteCallbacks, Repository};
 use rocket::http::{ContentType, Status};
@@ -112,12 +111,12 @@ pub async fn push_repo(
                 let mut remote_object = match repo.find_remote(&json_form.remote.as_str()) {
                     Ok(ro) => ro,
                     Err(e) => {
-                        return not_ok_json_response(
+                        return not_ok_augmented_i18n_json_response(
+                            state,
                             Status::BadRequest,
-                            make_bad_json_data_response(format!(
-                                "Could not find remote {}: {}",
-                                &json_form.remote, e
-                            )),
+                            "git",
+                            "remote_not_found",
+                            vec![json_form.remote.to_string(), e.to_string()],
                         )
                     }
                 };
@@ -134,9 +133,12 @@ pub async fn push_repo(
                 push_options.remote_callbacks(remote_callbacks);
                 match remote_object.push::<&str>(&[head_branch_name], Some(&mut push_options)) {
                     Ok(_) => ok_ok_augmented_json_response(state),
-                    Err(e) => not_ok_json_response(
+                    Err(e) => not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!("Could not push repo: {}", e)),
+                        "git",
+                        "push_error",
+                        vec![e.to_string()],
                     ),
                 }
             }

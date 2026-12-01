@@ -2,13 +2,12 @@ use crate::structs::{AppSettings, BurritoMetadata};
 use crate::utils::burrito::{
     ingredients_metadata_from_files, ingredients_scopes_from_files, scopes_from_plan,
 };
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_bad_repo_json_response, not_ok_augmented_metadata_load_error_json_response,
     not_ok_augmented_metadata_parse_error_json_response,
     not_ok_augmented_metadata_to_json_error_json_response,
-    not_ok_augmented_metadata_write_error_json_response, not_ok_json_response,
+    not_ok_augmented_metadata_write_error_json_response, not_ok_augmented_i18n_json_response,
     ok_ok_augmented_json_response,
 };
 use rocket::http::{ContentType, Status};
@@ -94,12 +93,12 @@ pub async fn remake_ingredients_metadata(
                 let plan_string = match std::fs::read_to_string(&path_to_repo_plan) {
                     Ok(v) => v,
                     Err(e) => {
-                        return not_ok_json_response(
+                        return not_ok_augmented_i18n_json_response(
+                            state,
                             Status::InternalServerError,
-                            make_bad_json_data_response(format!(
-                                "Could not load translation plan as string: {}",
-                                e
-                            )),
+                            "burrito",
+                            "translation_plan_load_error",
+                            vec![e.to_string()],
                         )
                     }
                 };

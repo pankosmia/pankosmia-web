@@ -3,8 +3,8 @@ use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_bad_repo_json_response, not_ok_augmented_ffmpeg_not_found_json_response,
-    not_ok_augmented_repo_not_found_json_response, not_ok_json_response,
-    ok_ok_augmented_json_response,
+    not_ok_augmented_repo_not_found_json_response, not_ok_augmented_i18n_json_response,
+    not_ok_json_response, ok_ok_augmented_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -95,12 +95,12 @@ pub fn compile_chapter_audio(
     let entries = match std::fs::read_dir(&scan_dir) {
         Ok(e) => e,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::NotFound,
-                make_bad_json_data_response(format!(
-                    "Audio content not found: {} ({})",
-                    scan_dir, e
-                )),
+                "audio",
+                "audio_content_not_found",
+                vec![scan_dir.to_string(), e.to_string()],
             )
         }
     };
@@ -123,12 +123,12 @@ pub fn compile_chapter_audio(
     }
 
     if paragraphs.is_empty() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!(
-                "Nothing to compile: no paragraph mp3 found for chapter {} in {}",
-                cc, scan_dir
-            )),
+            "audio",
+            "no_paragraph_mp3",
+            vec![cc.to_string(), scan_dir.to_string()],
         );
     }
     paragraphs.sort_by_key(|(pp, _)| *pp);
@@ -143,9 +143,12 @@ pub fn compile_chapter_audio(
         std::process::id()
     ));
     if let Err(e) = std::fs::write(&list_path, list_body) {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!("Could not write concat list: {}", e)),
+            "audio",
+            "concat_list_write_error",
+            vec![e.to_string()],
         );
     }
     let list_path_str = list_path.to_string_lossy().to_string();
@@ -192,9 +195,12 @@ pub fn compile_chapter_audio(
     if Path::new(&output_path).exists() {
         ok_ok_augmented_json_response(state)
     } else {
-        not_ok_json_response(
+        not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!("Failed to create mp3: {}", output_path)),
+            "audio",
+            "mp3_create_error",
+            vec![output_path.to_string()],
         )
     }
 }

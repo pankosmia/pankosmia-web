@@ -1,7 +1,6 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -31,15 +30,12 @@ pub async fn versification(
 
     match std::fs::read_to_string(path_to_serve) {
         Ok(v) => ok_json_response(v),
-        Err(e) => not_ok_json_response(
+        Err(e) => not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(
-                format!(
-                    "could not read versification file for '{}': {}",
-                    versification_name, e
-                )
-                .to_string(),
-            ),
+            "content_utils",
+            "versification_read_error",
+            vec![versification_name.to_string(), e.to_string()],
         ),
     }
 }

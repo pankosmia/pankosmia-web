@@ -10,7 +10,7 @@ use crate::utils::response::{
     not_ok_augmented_language_name_not_found_json_response,
     not_ok_augmented_metadata_template_load_error_json_response,
     not_ok_augmented_metadata_template_write_error_json_response,
-    not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
     ok_ok_augmented_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
@@ -73,9 +73,12 @@ pub fn new_bcv_resource_repo(
     let tsv_catalog = match load_json(&path_to_tsv_catalog) {
         Ok(j) => j,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not load tsv template JSON: {}", e)),
+                "git",
+                "tsv_template_json_error",
+                vec![e.to_string()],
             )
         }
     };
@@ -83,24 +86,24 @@ pub fn new_bcv_resource_repo(
     let tsv_type_record = match tsv_catalog[json_form.tsv_type.clone()].as_object() {
         Some(o) => o,
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Could not find record for {} in tsv catalog JSON",
-                    json_form.tsv_type
-                )),
+                "git",
+                "tsv_record_not_found",
+                vec![json_form.tsv_type.to_string()],
             )
         }
     };
     let tsv_type_flavor = match tsv_type_record["flavor"].as_str() {
         Some(v) => v,
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Could not find flavor in record for {} in tsv catalog JSON",
-                    json_form.tsv_type
-                )),
+                "git",
+                "tsv_flavor_not_found",
+                vec![json_form.tsv_type.to_string()],
             )
         }
     };
@@ -115,12 +118,12 @@ pub fn new_bcv_resource_repo(
         os_slash_str(),
     );
     if !std::path::Path::new(&path_to_template).is_file() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!(
-                "Metadata template {} not found",
-                path_to_template
-            )),
+            "git",
+            "metadata_template_not_found",
+            vec![tsv_type_flavor.to_string()],
         );
     }
 
@@ -266,15 +269,12 @@ pub fn new_bcv_resource_repo(
         let tsv_string = match std::fs::read_to_string(&path_to_tsv_template) {
             Ok(v) => v,
             Err(e) => {
-                return status::Custom(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    (
-                        ContentType::JSON,
-                        make_bad_json_data_response(format!(
-                            "Could not load TSV template {} as string: {}",
-                            json_form.tsv_type, e
-                        )),
-                    ),
+                    "git",
+                    "tsv_template_load_error",
+                    vec![json_form.tsv_type.to_string(), e.to_string()],
                 )
             }
         };
@@ -316,9 +316,12 @@ pub fn new_bcv_resource_repo(
         match std::fs::write(path_to_tsv_destination, tsv_string) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not write tsv to repo: {}", e)),
+                    "git",
+                    "tsv_write_error",
+                    vec![e.to_string()],
                 )
             }
         }

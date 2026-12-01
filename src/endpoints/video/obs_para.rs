@@ -1,9 +1,8 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_bad_repo_json_response, not_ok_augmented_ffmpeg_not_found_json_response,
-    not_ok_augmented_repo_not_found_json_response, not_ok_json_response,
+    not_ok_augmented_repo_not_found_json_response, not_ok_augmented_i18n_json_response,
     ok_ok_augmented_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
@@ -107,9 +106,12 @@ pub fn obs_para_video(
         let audio_path = format!("{}/ingredients/{}", repo_path, rel_audio_path);
 
         if !Path::new(&audio_path).exists() {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::NotFound,
-                make_bad_json_data_response(format!("Audio file not found: {}", audio_path)),
+                "video",
+                "audio_file_not_found",
+                vec![audio_path.to_string()],
             );
         }
         let images_path = format!(
@@ -119,9 +121,12 @@ pub fn obs_para_video(
         // Vérifier si le fichier image existe
         if !Path::new(&images_path).exists() {
             println!("Image file not found: {}", &images_path);
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::NotFound,
-                make_bad_json_data_response(format!("Image file not found: {}", &images_path)),
+                "video",
+                "image_file_not_found",
+                vec![images_path.to_string()],
             );
         }
 
@@ -164,12 +169,12 @@ pub fn obs_para_video(
         if Path::new(&video_path).exists() {
             ok_ok_augmented_json_response(state)
         } else {
-            not_ok_json_response(
+            not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Échec de création de la vidéo: {}",
-                    video_path
-                )),
+                "video",
+                "video_create_error",
+                vec![video_path.to_string()],
             )
         }
     } else {

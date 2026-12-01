@@ -1,7 +1,6 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -33,16 +32,20 @@ pub async fn used_languages(state: &State<AppSettings>) -> status::Custom<(Conte
                 }
                 ok_json_response(serde_json::to_string(&used).unwrap())
             }
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(
-                    format!("could not parse for flat i18n: {}", e).to_string(),
-                ),
+                "i18n",
+                "flat_parse_error",
+                vec![e.to_string()],
             ),
         },
-        Err(e) => not_ok_json_response(
+        Err(e) => not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("could not read for flat i18n: {}", e).to_string()),
+            "i18n",
+            "flat_read_error",
+            vec![e.to_string()],
         ),
     }
 }

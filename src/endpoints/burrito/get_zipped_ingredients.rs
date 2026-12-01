@@ -1,6 +1,7 @@
 use crate::structs::AppSettings;
 use crate::structs::BytesOrError;
-use crate::utils::json_responses::make_bad_json_data_response;
+use crate::utils::json_responses::make_augmented_bad_json_data_response;
+use crate::utils::i18n::do_i18n;
 use crate::utils::paths::{check_path_components, check_dir_path_string_components, os_slash_str};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -36,9 +37,12 @@ pub async fn raw_zipped_ingredient(
                 (
                     ContentType::JSON,
                     BytesOrError::Error(
-                        make_bad_json_data_response(
-                            format!("could not locate repo or ingredient directory").to_string(),
-                        ),
+                        make_augmented_bad_json_data_response(do_i18n(
+                            state,
+                            "burrito",
+                            "repo_or_ingredient_dir_not_located",
+                            vec![],
+                        )),
                     ),
                 ),
             );
@@ -56,7 +60,12 @@ pub async fn raw_zipped_ingredient(
                 Status::InternalServerError,
                 (
                     ContentType::JSON,
-                    BytesOrError::Error(make_bad_json_data_response(format!("Could not read zip: {}", e))),
+                    BytesOrError::Error(make_augmented_bad_json_data_response(do_i18n(
+                        state,
+                        "burrito",
+                        "zip_read_error",
+                        vec![e.to_string()],
+                    ))),
                 ),
             )
         }

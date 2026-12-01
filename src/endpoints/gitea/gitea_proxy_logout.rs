@@ -1,9 +1,8 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::{AppSettings, ContentOrRedirect};
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::response::{
-    not_ok_augmented_offline_json_response, not_ok_augmented_unknown_endpoint_name_json_response,
-    not_ok_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_augmented_offline_json_response,
+    not_ok_augmented_unknown_endpoint_name_json_response,
 };
 use rocket::http::{CookieJar, Status};
 use rocket::response::Redirect;
@@ -51,9 +50,12 @@ pub fn gitea_proxy_logout(
             // Do redirect
             ContentOrRedirect::Redirect(Redirect::to("/"))
         }
-        Err(e) => ContentOrRedirect::Content(not_ok_json_response(
+        Err(e) => ContentOrRedirect::Content(not_ok_augmented_i18n_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!("Error on logout from proxy {}: {}", token_key, e)),
+            "gitea",
+            "proxy_logout_error",
+            vec![token_key.to_string(), e.to_string()],
         )),
     }
 }

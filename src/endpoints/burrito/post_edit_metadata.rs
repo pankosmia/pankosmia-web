@@ -1,11 +1,10 @@
 use crate::structs::{AppSettings, BurritoMetadata, EditMetadataRecord};
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_bad_repo_json_response, not_ok_augmented_metadata_load_error_json_response,
     not_ok_augmented_metadata_parse_error_json_response,
     not_ok_augmented_metadata_to_json_error_json_response,
-    not_ok_augmented_metadata_write_error_json_response, not_ok_json_response,
+    not_ok_augmented_metadata_write_error_json_response, not_ok_augmented_i18n_json_response,
     ok_ok_augmented_json_response,
 };
 use crate::utils::burrito::edit_metadata;
@@ -78,9 +77,12 @@ pub async fn post_edit_metadata(
         // Do the edits
         metadata_struct = match edit_metadata(state.app_resources_dir.clone(), metadata_struct, edits) {
             Ok(ms) => ms,
-            Err(e) => return not_ok_json_response(
+            Err(e) => return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!("Could not edit metadata: {}", e)),
+                    "general",
+                    "metadata_edit_error",
+                    vec![e.to_string()],
                 )
         };
 

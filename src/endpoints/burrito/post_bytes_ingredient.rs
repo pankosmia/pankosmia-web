@@ -1,10 +1,9 @@
 use crate::structs::{AppSettings, Upload};
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_backup_file_write_error_json_response,
     not_ok_augmented_bad_repo_json_response,
-    not_ok_augmented_content_dirs_create_error_json_response, not_ok_json_response,
+    not_ok_augmented_content_dirs_create_error_json_response, not_ok_augmented_i18n_json_response,
     ok_ok_augmented_json_response,
 };
 use crate::utils::burrito::{destination_parent};
@@ -70,9 +69,12 @@ pub async fn post_bytes_ingredient(
         // Move uploaded file to specified location
         match form.file.move_copy_to(destination).await {
             Ok(_) => ok_ok_augmented_json_response(state),
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write: {}", e)),
+                "burrito",
+                "write_error",
+                vec![e.to_string()],
             ),
         }
     } else {

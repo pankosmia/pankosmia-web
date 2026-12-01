@@ -13,7 +13,7 @@ use crate::utils::response::{
     not_ok_augmented_language_name_not_found_json_response,
     not_ok_augmented_metadata_template_load_error_json_response,
     not_ok_augmented_metadata_template_write_error_json_response,
-    not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
+    not_ok_augmented_i18n_json_response, not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
     ok_ok_augmented_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
@@ -72,9 +72,12 @@ pub fn new_translation_plan_resource_repo(
         os_slash_str(),
     );
     if !std::path::Path::new(&path_to_template).is_file() {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("Metadata template not found")),
+            "git",
+            "metadata_template_not_found",
+            vec!["x-translationplan".to_string()],
         );
     }
     let language_name = match language_name_from_code(
@@ -162,12 +165,12 @@ pub fn new_translation_plan_resource_repo(
             let plan_value: Value = match serde_json::from_str(&p) {
                 Ok(pv) => pv,
                 Err(e) => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!(
-                            "Could not read supplied plan as JSON: {}",
-                            e
-                        )),
+                        "git",
+                        "plan_read_error",
+                        vec![e.to_string()],
                     )
                 }
             };
@@ -175,11 +178,12 @@ pub fn new_translation_plan_resource_repo(
             {
                 Some(pvo) => pvo.clone(),
                 None => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(
-                            "Could not treat supplied plan as map".to_string(),
-                        ),
+                        "git",
+                        "plan_not_map",
+                        vec![],
                     )
                 }
             };
@@ -221,12 +225,12 @@ pub fn new_translation_plan_resource_repo(
             match std::fs::read_to_string(&path_to_plan_template) {
                 Ok(v) => v,
                 Err(e) => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!(
-                            "Could not load translation plan template as string: {}",
-                            e
-                        )),
+                        "git",
+                        "plan_template_load_error",
+                        vec![e.to_string()],
                     )
                 }
             }
@@ -257,12 +261,12 @@ pub fn new_translation_plan_resource_repo(
     match std::fs::write(path_to_repo_plan, &plan_template_string) {
         Ok(_) => (),
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Could not write translation plan template to repo: {}",
-                    e
-                )),
+                "git",
+                "plan_template_write_error",
+                vec![e.to_string()],
             )
         }
     }

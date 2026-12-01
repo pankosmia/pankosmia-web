@@ -1,9 +1,9 @@
-use crate::utils::json_responses::make_bad_json_data_response;
+use crate::structs::AppSettings;
 use crate::utils::paths::check_path_components1;
-use crate::utils::response::not_ok_json_response;
-use rocket::get;
+use crate::utils::response::not_ok_augmented_i18n_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
+use rocket::{get, State};
 use std::path::{Components, PathBuf};
 
 /// *`GET /framed/<top_margin>/<background_color>/<repo_path>`*
@@ -13,14 +13,18 @@ use std::path::{Components, PathBuf};
 /// Returns html with a padded iframe containing the specified same-origin path, with the specified top margin (int) and background color (6 hex).
 #[get("/framed/<top_margin>/<background_color>/<repo_path..>")]
 pub async fn framed_client(
+    state: &State<AppSettings>,
     top_margin: u8,
     background_color: &str,
     repo_path: PathBuf,
 ) -> status::Custom<(ContentType, String)> {
     if background_color.len() != 6 {
-        return not_ok_json_response(
+        return not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("BG is not 6 hex values: {}", background_color)),
+            "html",
+            "bg_not_hex",
+            vec![background_color.to_string()],
         );
     };
     let path_components: Components<'_> = repo_path.components();
@@ -41,9 +45,12 @@ pub async fn framed_client(
         );
         status::Custom(Status::Ok, (ContentType::HTML, framed_html))
     } else {
-        not_ok_json_response(
+        not_ok_augmented_i18n_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("Bad path: {:?}", repo_path)),
+            "html",
+            "bad_path",
+            vec![format!("{:?}", repo_path)],
         )
     }
 }

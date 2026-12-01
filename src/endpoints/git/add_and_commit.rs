@@ -1,12 +1,11 @@
 use crate::structs::{AppSettings, BurritoMetadata};
 use crate::utils::burrito::ingredients_metadata_from_files;
 use crate::utils::git::add_and_commit_repo;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
     not_ok_augmented_metadata_load_error_json_response,
     not_ok_augmented_metadata_parse_error_json_response,
-    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
 use git2::Repository;
@@ -146,12 +145,12 @@ pub async fn add_and_commit(
         match std::fs::write(path_to_repo_metadata, new_metadata_string) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!(
-                        "Could not write updated metadata to repo: {}",
-                        e
-                    )),
+                    "git",
+                    "updated_metadata_write_error",
+                    vec![e.to_string()],
                 )
             }
         };
@@ -160,9 +159,12 @@ pub async fn add_and_commit(
             Ok(repo) => match add_and_commit_repo(repo, &json_form.commit_message) {
                 Ok(_) => ok_ok_augmented_json_response(state),
                 Err(e) => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_i18n_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!("could not commit: {}", e).to_string()),
+                        "git",
+                        "commit_error",
+                        vec![e.to_string()],
                     )
                 }
             },

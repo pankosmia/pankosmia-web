@@ -1,8 +1,9 @@
 use crate::structs::{AppSettings, Client};
 use crate::utils::client::{public_serialize_clients, Clients};
-use crate::utils::json_responses::{make_bad_json_data_response, make_good_json_data_response};
 use crate::utils::paths::{client_settings_dir_path, os_slash_str};
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{
+    not_ok_augmented_i18n_json_response, ok_augmented_i18n_json_response, ok_json_response,
+};
 use rocket::http::{ContentType, Status};
 use rocket::response::{status, Redirect};
 use rocket::serde::json::Json;
@@ -61,12 +62,12 @@ pub fn client_interfaces(state: &State<AppSettings>, clients: &State<Clients>) -
         let metadata_string = match std::fs::read_to_string(&client_md_path) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!(
-                        "Could not load pankosmia metadata as string for {}: {}",
-                        client_path, e
-                    )),
+                    "clients",
+                    "metadata_load_error",
+                    vec![client_path.to_string(), e.to_string()],
                 )
             }
         };
@@ -74,12 +75,12 @@ pub fn client_interfaces(state: &State<AppSettings>, clients: &State<Clients>) -
         let metadata_json: Value = match serde_json::from_str(metadata_str) {
             Ok(j) => j,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_i18n_json_response(
+                    state,
                     Status::InternalServerError,
-                    make_bad_json_data_response(format!(
-                        "Could not parse pankosmia metadata as json for {}: {}",
-                        client_path, e
-                    )),
+                    "clients",
+                    "metadata_parse_error",
+                    vec![client_path.to_string(), e.to_string()],
                 )
             }
         };
@@ -185,9 +186,12 @@ pub fn get_client_settings(
             ok_json_response(fs::read_to_string(&client_settings_path).unwrap_or("{}".to_string()))
         }
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("No client found with this storage id".to_string()),
+                "clients",
+                "no_client_for_storage_id",
+                vec![],
             )
         }
     }
@@ -214,9 +218,12 @@ pub async fn post_client_settings(
             let settings_json = match json_form["settings"].as_object() {
             Some(j) => j,
                 None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("JSON form does not have settings key or the settings value is not an object".to_string()),
+                "clients",
+                "settings_not_object",
+                vec![],
             )
         }
             };
@@ -229,12 +236,15 @@ pub async fn post_client_settings(
                 format!("{}{}{}.json", &settings_dir, os_slash_str(), c.id.clone());
             let file_handle = fs::File::create(&client_settings_path).expect("create file handle");
             serde_json::to_writer_pretty(file_handle, &settings_json).expect("write json");
-            ok_json_response(make_good_json_data_response("Settings written".to_string()))
+            ok_augmented_i18n_json_response(state, "clients", "settings_written", vec![])
         }
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_i18n_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response("No client found with this storage id".to_string()),
+                "clients",
+                "no_client_for_storage_id",
+                vec![],
             )
         }
     }
