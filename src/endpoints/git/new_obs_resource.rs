@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::burrito::{copy_gitignore_template, language_name_from_code};
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::{os_slash_str, repo_metadata_path, repo_ingredients_dir};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_language_name_not_found_json_response,
@@ -127,7 +127,7 @@ pub fn new_obs_resource_repo(
         os_slash_str(),
         os_slash_str(),
     );
-    let path_to_ingredients = format!("{}{}ingredients", path_to_new_repo, os_slash_str(),);
+    let path_to_ingredients = repo_ingredients_dir(&path_to_new_repo);
     match copy_dir(&path_to_ingredients_template, &path_to_ingredients) {
         Ok(_) => (),
         Err(e) => {
@@ -182,7 +182,7 @@ pub fn new_obs_resource_repo(
         );
 
     // Write metadata
-    let path_to_repo_metadata = format!("{}{}metadata.json", &path_to_new_repo, os_slash_str());
+    let path_to_repo_metadata = repo_metadata_path(&path_to_new_repo);
     match std::fs::write(path_to_repo_metadata, metadata_string) {
         Ok(_) => (),
         Err(e) => {

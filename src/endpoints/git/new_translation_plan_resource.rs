@@ -6,7 +6,7 @@ use crate::utils::burrito::{
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::git::{add_and_commit_repo, init_repo};
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::{os_slash_str, repo_metadata_path, repo_ingredients_dir, repo_plan_path};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
@@ -131,7 +131,7 @@ pub fn new_translation_plan_resource_repo(
         }
     };
     // Make ingredients dir
-    let path_to_ingredients = format!("{}{}ingredients", path_to_new_repo, os_slash_str(),);
+    let path_to_ingredients = repo_ingredients_dir(&path_to_new_repo);
     match std::fs::create_dir(&path_to_ingredients) {
         Ok(_) => (),
         Err(e) => {
@@ -154,12 +154,7 @@ pub fn new_translation_plan_resource_repo(
     };
 
     // Use default plan template or make supplied plan into a template
-    let path_to_repo_plan = format!(
-        "{}{}ingredients{}plan.json",
-        path_to_new_repo,
-        os_slash_str(),
-        os_slash_str()
-    );
+    let path_to_repo_plan = repo_plan_path(&path_to_new_repo);
     let mut plan_template_string = match json_form.plan.clone() {
         Some(p) => {
             let plan_value: Value = match serde_json::from_str(&p) {
@@ -342,7 +337,7 @@ pub fn new_translation_plan_resource_repo(
     );
 
     // Write metadata
-    let path_to_repo_metadata = format!("{}{}metadata.json", &path_to_new_repo, os_slash_str());
+    let path_to_repo_metadata = repo_metadata_path(&path_to_new_repo);
     match std::fs::write(path_to_repo_metadata, metadata_string) {
         Ok(_) => (),
         Err(e) => {

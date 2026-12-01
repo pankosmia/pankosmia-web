@@ -168,33 +168,68 @@ pub(crate) fn home_dir_string() -> String {
 }
 
 pub(crate) fn app_setup_path (working_dir: &String) -> String {
-    format!("{}/app_setup.json", working_dir)
+    format!("{}{}app_setup.json", working_dir, os_slash_str())
 }
 
 pub(crate) fn source_local_setup_path (app_resources_dir: &String) -> String {
-    format!("{}/setup/local_setup.json", app_resources_dir)
+    format!("{}{}setup{}local_setup.json", app_resources_dir, os_slash_str(), os_slash_str())
 }
 
 pub(crate) fn app_state_path (working_dir: &String) -> String {
-    format!("{}/app_state.json", working_dir)
+    format!("{}{}app_state.json", working_dir, os_slash_str())
 }
 
 pub(crate) fn client_settings_dir_path (working_dir: &String) -> String {
-    format!("{}/client_settings", working_dir)
+    format!("{}{}client_settings", working_dir, os_slash_str())
 }
 
 pub(crate) fn user_settings_path (working_dir: &String) -> String {
-    format!("{}/user_settings.json", working_dir)
+    format!("{}{}user_settings.json", working_dir, os_slash_str())
 }
 
 pub(crate) fn webfonts_path (working_dir: &String) -> String {
-    format!("{}/webfonts", working_dir)
+    format!("{}{}webfonts", working_dir, os_slash_str())
 }
 
 pub(crate) fn source_webfonts_path(app_resources_dir: &String) -> String {
-    format!("{}/webfonts", app_resources_dir)
+    format!("{}{}webfonts", app_resources_dir, os_slash_str())
 }
 
 pub(crate) fn source_app_resources_path(app_resources_dir: &String) -> String {
-    format!("{}/app_resources/", app_resources_dir)
+    format!("{}{}app_resources{}", app_resources_dir, os_slash_str(), os_slash_str())
+}
+
+pub(crate) fn i18n_path(working_dir: &str) -> String {
+    format!("{}{}i18n.json", working_dir, os_slash_str())
+}
+
+pub(crate) fn repo_metadata_path(repo_path: &str) -> String {
+    format!("{}{}metadata.json", repo_path, os_slash_str())
+}
+
+pub(crate) fn repo_ingredients_dir(repo_path: &str) -> String {
+    format!("{}{}ingredients", repo_path, os_slash_str())
+}
+
+pub(crate) fn repo_ingredient_path(repo_path: &str, ingredient_path: &str) -> String {
+    format!("{}{}{}", repo_ingredients_dir(repo_path), os_slash_str(), ingredient_path)
+}
+
+pub(crate) fn repo_plan_path(repo_path: &str) -> String {
+    repo_ingredient_path(repo_path, "plan.json")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repo_path_helpers_join_with_os_slash() {
+        let s = os_slash_str();
+        assert_eq!(repo_metadata_path("r"), format!("r{}metadata.json", s));
+        assert_eq!(repo_ingredients_dir("r"), format!("r{}ingredients", s));
+        assert_eq!(repo_ingredient_path("r", "a.usfm"), format!("r{}ingredients{}a.usfm", s, s));
+        assert_eq!(repo_ingredient_path("r", ""), format!("r{}ingredients{}", s, s));
+        assert_eq!(repo_plan_path("r"), format!("r{}ingredients{}plan.json", s, s));
+    }
 }

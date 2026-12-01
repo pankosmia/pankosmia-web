@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
+use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str, repo_ingredient_path};
 use crate::utils::response::{
     not_ok_backup_file_write_error_json_response,
     not_ok_bad_repo_json_response,
@@ -30,14 +30,9 @@ pub async fn copy_ingredient(
         && check_path_string_components(src_path.clone())
         && check_path_string_components(target_path.clone())
     {
-        let full_src_path = format!(
-            "{}{}{}{}ingredients{}{}",
-            &state.repo_dir.lock().unwrap(),
-            os_slash_str(),
-            &repo_path.display().to_string(),
-            os_slash_str(),
-            os_slash_str(),
-            &src_path
+        let full_src_path = repo_ingredient_path(
+            &format!("{}{}{}", &state.repo_dir.lock().unwrap(), os_slash_str(), repo_path.display()),
+            &src_path,
         );
         // Src ingredient must exist
         if !std::path::Path::new(&full_src_path).is_file() {
@@ -49,14 +44,9 @@ pub async fn copy_ingredient(
                 vec![],
             );
         }
-        let full_target_path = format!(
-            "{}{}{}{}ingredients{}{}",
-            &state.repo_dir.lock().unwrap(),
-            os_slash_str(),
-            &repo_path.display().to_string(),
-            os_slash_str(),
-            os_slash_str(),
-            &target_path
+        let full_target_path = repo_ingredient_path(
+            &format!("{}{}{}", &state.repo_dir.lock().unwrap(), os_slash_str(), repo_path.display()),
+            &target_path,
         );
         // src and target must not be identical
         if full_src_path == full_target_path {
