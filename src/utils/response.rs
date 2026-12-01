@@ -50,31 +50,6 @@ pub(crate) fn not_ok_json_response(
     string_response(status_code, ContentType::JSON, content)
 }
 
-pub(crate) fn not_ok_augmented_bad_repo_json_response(state: &State<AppSettings>) -> status::Custom<(ContentType, String)> {
-    not_ok_json_response(
-        Status::BadRequest,
-        make_augmented_bad_json_data_response(do_i18n(
-        state,
-        "general",
-        "bad_repo_or_ingredient_path",
-        vec![],
-    )),
-    )
-}
-
-pub(crate) fn not_ok_augmented_offline_json_response(state: &State<AppSettings>) -> status::Custom<(ContentType, String)> {
-    not_ok_json_response(
-        Status::BadRequest,
-        make_augmented_bad_json_data_response(do_i18n(
-        state,
-        "general",
-        "offline_mode",
-        vec![],
-    )),
-    )
-}
-
-
 pub(crate) fn not_ok_augmented_i18n_json_response(
     state: &State<AppSettings>,
     status_code: Status,
@@ -88,6 +63,7 @@ pub(crate) fn not_ok_augmented_i18n_json_response(
     )
 }
 
+// Helper taking (state, status_code, values) for messages with placeholders
 macro_rules! augmented_i18n_helper {
     ($name:ident, $category:literal, $key:literal) => {
         pub(crate) fn $name(
@@ -99,6 +75,20 @@ macro_rules! augmented_i18n_helper {
         }
     };
 }
+
+// Helper taking only state, for messages with no placeholders and a fixed status
+macro_rules! augmented_i18n_fixed_helper {
+    ($name:ident, $status:expr, $category:literal, $key:literal) => {
+        pub(crate) fn $name(state: &State<AppSettings>) -> status::Custom<(ContentType, String)> {
+            not_ok_augmented_i18n_json_response(state, $status, $category, $key, vec![])
+        }
+    };
+}
+
+augmented_i18n_fixed_helper!(not_ok_augmented_bad_repo_json_response, Status::BadRequest, "general", "bad_repo_or_ingredient_path");
+augmented_i18n_fixed_helper!(not_ok_augmented_offline_json_response, Status::BadRequest, "general", "offline_mode");
+augmented_i18n_fixed_helper!(not_ok_augmented_ffmpeg_not_found_json_response, Status::InternalServerError, "audio", "ffmpeg_not_found");
+
 
 augmented_i18n_helper!(not_ok_augmented_user_settings_write_error_json_response, "settings", "user_settings_write_error");
 augmented_i18n_helper!(not_ok_augmented_repo_dir_not_git_json_response, "git", "repo_dir_not_git");
@@ -121,15 +111,3 @@ augmented_i18n_helper!(not_ok_augmented_metadata_parse_error_json_response, "gen
 augmented_i18n_helper!(not_ok_augmented_metadata_load_error_json_response, "general", "metadata_load_error");
 augmented_i18n_helper!(not_ok_augmented_metadata_to_json_error_json_response, "general", "metadata_to_json_error");
 augmented_i18n_helper!(not_ok_augmented_metadata_write_error_json_response, "general", "metadata_write_error");
-
-pub(crate) fn not_ok_augmented_ffmpeg_not_found_json_response(
-    state: &State<AppSettings>,
-) -> status::Custom<(ContentType, String)> {
-    not_ok_augmented_i18n_json_response(
-        state,
-        Status::InternalServerError,
-        "audio",
-        "ffmpeg_not_found",
-        vec![],
-    )
-}
