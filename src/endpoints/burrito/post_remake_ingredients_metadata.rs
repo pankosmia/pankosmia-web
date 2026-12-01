@@ -1,5 +1,5 @@
 use crate::structs::{AppSettings, BurritoMetadata};
-use crate::utils::files::load_json;
+use crate::utils::files::{load_json, load_struct};
 use crate::utils::burrito::{
     ingredients_metadata_from_files, ingredients_scopes_from_files, scopes_from_plan,
 };
@@ -41,25 +41,21 @@ pub async fn remake_ingredients_metadata(
         // Get metadata as struct
         let app_resources_dir = format!("{}", &state.app_resources_dir);
         let path_to_repo_metadata = format!("{}{}metadata.json", &full_repo_path, os_slash_str(),);
-        let metadata_string = match std::fs::read_to_string(&path_to_repo_metadata) {
+        let mut metadata_struct: BurritoMetadata = match load_struct(&path_to_repo_metadata) {
             Ok(v) => v,
+            Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+                return not_ok_metadata_parse_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec![e.to_string()],
+                );
+            }
             Err(e) => {
                 return not_ok_metadata_load_error_json_response(
                     state,
                     Status::InternalServerError,
                     vec![e.to_string()],
                 )
-            }
-        };
-        // Make struct from metadata
-        let mut metadata_struct: BurritoMetadata = match serde_json::from_str(&metadata_string) {
-            Ok(v) => v,
-            Err(e) => {
-                return not_ok_metadata_parse_error_json_response(
-                    state,
-                    Status::InternalServerError,
-                    vec![e.to_string()],
-                );
             }
         };
         // Add ingredient record and currentScope value for USFM
