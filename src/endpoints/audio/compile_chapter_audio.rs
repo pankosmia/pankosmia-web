@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::{check_path_components, os_slash_str, repo_ingredients_dir};
+use crate::utils::paths::{check_path_components, repo_ingredients_dir, join_path, repo_full_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_ffmpeg_not_found_json_response,
     not_ok_repo_not_found_json_response, not_ok_i18n_json_response,
@@ -70,7 +70,7 @@ pub fn compile_chapter_audio(
     }
 
     let repo_dir = state.repo_dir.lock().unwrap().clone();
-    let ingredients_dir = repo_ingredients_dir(&format!("{}{}{}", repo_dir, os_slash_str(), repo_path.display()));
+    let ingredients_dir = repo_ingredients_dir(&repo_full_path(&repo_dir, &repo_path));
     if !Path::new(&ingredients_dir).exists() {
         return not_ok_repo_not_found_json_response(
             state,
@@ -80,10 +80,10 @@ pub fn compile_chapter_audio(
     }
 
     let cc = format!("{:02}", json_form.chapter);
-    let audio_content_dir = format!("{}/audio_content", ingredients_dir);
+    let audio_content_dir = join_path(&[&ingredients_dir, "audio_content"]);
 
     let scan_dir = match &json_form.book {
-        Some(b) if !b.is_empty() => format!("{}/{}", audio_content_dir, b),
+        Some(b) if !b.is_empty() => join_path(&[&audio_content_dir, b]),
         _ => audio_content_dir.clone(),
     };
 
@@ -111,7 +111,7 @@ pub fn compile_chapter_audio(
             Some(pp) => pp,
             None => continue,
         };
-        let mp3 = format!("{}/{}/{}.mp3", scan_dir, name, name);
+        let mp3 = join_path(&[&scan_dir, &name, &format!("{}.mp3", name)]);
         if Path::new(&mp3).exists() {
             paragraphs.push((pp, mp3));
         }
@@ -159,7 +159,7 @@ pub fn compile_chapter_audio(
     } else {
         format!("{}_{:03}", book_name.trim(), cc_num)
     };
-    let output_path = format!("{}/{}.mp3", scan_dir, output_name);
+    let output_path = join_path(&[&scan_dir, &format!("{}.mp3", output_name)]);
 
     cmd.overwrite()
         .args(&["-f", "concat", "-safe", "0"])

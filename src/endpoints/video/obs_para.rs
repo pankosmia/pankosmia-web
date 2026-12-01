@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, join_path, repo_full_path, repo_ingredient_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_ffmpeg_not_found_json_response,
     not_ok_repo_not_found_json_response, not_ok_i18n_json_response,
@@ -63,12 +63,7 @@ pub fn obs_para_video(
     let path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
         let repo_dir = state.repo_dir.lock().unwrap().clone();
-        let repo_path = format!(
-            "{}{}{}",
-            &repo_dir,
-            os_slash_str(),
-            &repo_path.display().to_string()
-        );
+        let repo_path = repo_full_path(&repo_dir, &repo_path);
 
         // Verifier si le chemin est valide
         if !Path::new(&repo_path).exists() {
@@ -97,13 +92,13 @@ pub fn obs_para_video(
                 let dir_name = format!("{}-{}", story_string, para_string);
                 match &json_form.book {
                     Some(b) if !b.is_empty() => {
-                        format!("audio_content/{}/{}/{}.mp3", b, dir_name, dir_name)
+                        join_path(&["audio_content", b, &dir_name, &format!("{}.mp3", dir_name)])
                     }
-                    _ => format!("audio_content/{}/{}.mp3", dir_name, dir_name),
+                    _ => join_path(&["audio_content", &dir_name, &format!("{}.mp3", dir_name)]),
                 }
             }
         };
-        let audio_path = format!("{}/ingredients/{}", repo_path, rel_audio_path);
+        let audio_path = repo_ingredient_path(&repo_path, &rel_audio_path);
 
         if !Path::new(&audio_path).exists() {
             return not_ok_i18n_json_response(
@@ -114,10 +109,15 @@ pub fn obs_para_video(
                 vec![audio_path.to_string()],
             );
         }
-        let images_path = format!(
-            "{}/git.door43.org/uW/obs_images_360/ingredients/360px/obs-en-{}-{}.jpg",
-            repo_dir, story_string, para_string
-        );
+        let images_path = join_path(&[
+            &repo_dir,
+            "git.door43.org",
+            "uW",
+            "obs_images_360",
+            "ingredients",
+            "360px",
+            &format!("obs-en-{}-{}.jpg", story_string, para_string),
+        ]);
         // Vérifier si le fichier image existe
         if !Path::new(&images_path).exists() {
             println!("Image file not found: {}", &images_path);
@@ -132,7 +132,7 @@ pub fn obs_para_video(
 
         // Création de la vidéo
 
-        let video_content_path = format!("{}/ingredients/video_content", repo_path);
+        let video_content_path = repo_ingredient_path(&repo_path, "video_content");
         if !Path::new(&video_content_path).exists() {
             std::fs::create_dir_all(&video_content_path).unwrap();
         }

@@ -1,3 +1,4 @@
+use crate::utils::paths::{repo_metadata_path};
 use boon::{Compiler, Schemas};
 use crate::utils::files::load_json;
 use crate::utils::burrito_api::checks::report_helpers::{ok_check_report, CheckReport};
@@ -13,7 +14,7 @@ pub(crate) fn check_metadata_validation(burrito_path: String) -> Vec<CheckReport
     let mut schemas = Schemas::new();
     let mut compiler = Compiler::new();
     let sch_index = compiler.compile(schema_path_str, &mut schemas).expect("Cannot comple schema");
-    let metadata_path = format!("{}/metadata.json", burrito_path);
+    let metadata_path = repo_metadata_path(&burrito_path);
     let metadata_json = load_json(&metadata_path)
         .expect(format!("Unable to load metadata from {}", metadata_path).as_str());
     match schemas.validate(&metadata_json, sch_index) {

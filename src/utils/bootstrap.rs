@@ -2,7 +2,7 @@ use crate::utils::client::Clients;
 use crate::utils::files::{copy_and_customize_webfont_css, customize_and_copy_template_file};
 use crate::utils::files::{load_and_substitute_json, load_json};
 use crate::utils::json::get_string_value_by_key;
-use crate::utils::paths::{app_setup_path, app_state_path, maybe_os_quoted_path_str, os_slash_str, user_settings_path, i18n_path};
+use crate::utils::paths::{app_setup_path, app_state_path, maybe_os_quoted_path_str, os_slash_str, user_settings_path, i18n_path, client_build_path};
 use copy_dir::copy_dir;
 use serde_json::{json, Map, Value};
 use std::io::Write;
@@ -46,7 +46,7 @@ pub(crate) fn initialize_working_dir(
     };
     // Copy user_settings file to working dir
     let user_settings_template_path =
-        format!("{}/templates/user_settings.json", &app_resources_dir_path);
+        format!("{}templates{}user_settings.json", &app_resources_dir_path, os_slash_str());
     let user_settings = user_settings_path(working_dir_path);
     match customize_and_copy_template_file(
         &user_settings_template_path,
@@ -438,7 +438,7 @@ pub(crate) fn build_clients_and_i18n(
                 app_setup_path(&working_dir_path)
             );
         }
-        let build_path = format!("{}/build", client_record.path.clone());
+        let build_path = client_build_path(&client_record.path);
         if !Path::new(&build_path.clone()).is_dir() {
             panic!(
                 "Client build path within {} from app_setup file {} does not exist or is not a directory. Do you need to build the client {}?",

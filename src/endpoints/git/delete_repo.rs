@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, repo_full_path};
 use crate::utils::response::{not_ok_i18n_json_response, not_ok_bad_repo_json_response, ok_ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -18,9 +18,7 @@ pub async fn delete_repo(
 ) -> status::Custom<(ContentType, String)> {
     let path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
-        let path_to_delete = state.repo_dir.lock().unwrap().clone()
-            + os_slash_str()
-            + &repo_path.display().to_string();
+        let path_to_delete = repo_full_path(&state.repo_dir.lock().unwrap(), &repo_path);
         match std::fs::remove_dir_all(path_to_delete) {
             Ok(_) => ok_ok_json_response(state),
             Err(e) => not_ok_i18n_json_response(

@@ -3,7 +3,7 @@ use crate::structs::{
 };
 use crate::utils::bcv_ref::canonical_book_codes;
 use crate::utils::files::load_json;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::{os_slash_str, versification_template_path, repo_ingredient_path};
 use crate::utils::time::utc_now_timestamp_string;
 use chksum_md5::chksum;
 use jiff::{self, Timestamp};
@@ -25,15 +25,7 @@ pub(crate) fn copy_vrs_template(
     versification: &String,
 ) -> Result<Value, PankosmiaError> {
     // Get versification file as JSON
-    let path_to_versification = format!(
-        "{}{}templates{}content_templates{}vrs{}{}.json",
-        app_resources_dir,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        &versification,
-    );
+    let path_to_versification = versification_template_path(app_resources_dir, versification);
     let versification_schema = match load_json(&path_to_versification) {
         Ok(j) => j,
         Err(e) => {
@@ -44,7 +36,7 @@ pub(crate) fn copy_vrs_template(
         }
     };
     // Write it out to new repo
-    let path_to_repo_versification = format!("{}{}ingredients/vrs.json", repo_dir, os_slash_str(),);
+    let path_to_repo_versification = repo_ingredient_path(repo_dir, "vrs.json");
     let versification_string = serde_json::to_string(&versification_schema).unwrap();
     match std::fs::write(path_to_repo_versification, &versification_string) {
         Ok(_) => Ok(versification_schema),

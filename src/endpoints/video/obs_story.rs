@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, join_path, repo_full_path, repo_ingredient_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_ffmpeg_not_found_json_response,
     not_ok_repo_not_found_json_response, ok_ok_json_response,
@@ -54,12 +54,7 @@ pub fn obs_story_video(
     let path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
         let repo_dir = state.repo_dir.lock().unwrap().clone();
-        let repo_path = format!(
-            "{}{}{}",
-            &repo_dir,
-            os_slash_str(),
-            &repo_path.display().to_string()
-        );
+        let repo_path = repo_full_path(&repo_dir, &repo_path);
 
         // Verifier si le chemin est valide
         if !Path::new(&repo_path).exists() {
@@ -80,7 +75,7 @@ pub fn obs_story_video(
         // println!("Story {}, para(s) {}-{}", json_form.story_n, first_para, last_para);
 
         // Récupérer toutes les vidéos et filtrer
-        let video_content_path = format!("{}/ingredients/video_content", repo_path);
+        let video_content_path = repo_ingredient_path(&repo_path, "video_content");
         // Créer un objet du type: {para_n: path}
         let mut video_map = BTreeMap::new();
         for entry in std::fs::read_dir(&video_content_path).unwrap() {
@@ -129,7 +124,7 @@ pub fn obs_story_video(
 		println!("Args: {:?}", args);
 
         // // Créer la vidéo finale
-        let video_path = format!("{}/obs-story-{}.mp4", video_content_path, json_form.story_n);
+        let video_path = join_path(&[&video_content_path, &format!("obs-story-{}.mp4", json_form.story_n)]);
         let video_writer = cmd
             .overwrite()
 			.args(args_refs)

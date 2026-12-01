@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::{versification_template_path};
 use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -15,18 +15,7 @@ pub async fn versification(
     state: &State<AppSettings>,
     versification_name: String,
 ) -> status::Custom<(ContentType, String)> {
-    let path_to_serve = format!(
-        "{}{}{}{}{}{}{}{}{}",
-        &state.app_resources_dir,
-        os_slash_str(),
-        "templates",
-        os_slash_str(),
-        "content_templates",
-        os_slash_str(),
-        "vrs",
-        os_slash_str(),
-        versification_name.clone() + ".json"
-    );
+    let path_to_serve = versification_template_path(&state.app_resources_dir, &versification_name);
 
     match std::fs::read_to_string(path_to_serve) {
         Ok(v) => ok_json_response(v),
