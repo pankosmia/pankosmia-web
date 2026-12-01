@@ -1,4 +1,5 @@
 use crate::structs::AppSettings;
+use crate::utils::files::load_json;
 use crate::utils::paths::os_slash_str;
 use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
@@ -70,76 +71,66 @@ pub async fn negotiated_i18n(
             subtype_filter = Some(filter_items[1].clone());
         }
     }
-    match std::fs::read_to_string(path_to_serve) {
-        Ok(v) => {
-            match serde_json::from_str::<Value>(v.as_str()) {
-                Ok(sj) => {
-                    let languages = state.languages.lock().unwrap().clone();
-                    let mut negotiated = Map::new();
-                    for (i18n_type, subtypes) in sj.as_object().unwrap() {
-                        // println!("{}", i18n_type);
-                        match type_filter.clone() {
-                            Some(v) => {
-                                if v != *i18n_type {
-                                    continue;
-                                }
-                            }
-                            None => {}
+    match load_json(&path_to_serve) {
+        Ok(sj) => {
+            let languages = state.languages.lock().unwrap().clone();
+            let mut negotiated = Map::new();
+            for (i18n_type, subtypes) in sj.as_object().unwrap() {
+                // println!("{}", i18n_type);
+                match type_filter.clone() {
+                    Some(v) => {
+                        if v != *i18n_type {
+                            continue;
                         }
-                        let mut negotiated_types = Map::new();
-                        for (i18n_subtype, terms) in subtypes.as_object().unwrap() {
-                            // println!("   {}", i18n_subtype);
-                            match subtype_filter.clone() {
-                                Some(v) => {
-                                    if v != *i18n_subtype {
-                                        continue;
-                                    }
-                                }
-                                None => {}
-                            }
-                            let mut negotiated_terms = Map::new();
-                            for (i18n_term, term_languages) in terms.as_object().unwrap() {
-                                // println!("      {}", i18n_term);
-                                let mut negotiated_translations = Map::new();
-                                'user_lang: for user_language in languages.clone() {
-                                    for (i18n_language, translation) in
-                                        term_languages.as_object().unwrap()
-                                    {
-                                        // println!("{} {}", i18n_language, languages[0]);
-                                        if *i18n_language == user_language {
-                                            negotiated_translations.insert(
-                                                "language".to_string(),
-                                                Value::String(i18n_language.clone()),
-                                            );
-                                            negotiated_translations.insert(
-                                                "translation".to_string(),
-                                                translation.clone(),
-                                            );
-                                            break 'user_lang;
-                                        }
-                                    }
-                                }
-                                negotiated_terms.insert(
-                                    i18n_term.clone(),
-                                    Value::Object(negotiated_translations),
-                                );
-                            }
-                            negotiated_types
-                                .insert(i18n_subtype.clone(), Value::Object(negotiated_terms));
-                        }
-                        negotiated.insert(i18n_type.clone(), Value::Object(negotiated_types));
                     }
-                    ok_json_response(serde_json::to_string(&negotiated).unwrap())
+                    None => {}
                 }
-                Err(e) => not_ok_i18n_json_response(
-                    state,
-                    Status::BadRequest,
-                    "i18n",
-                    "negotiated_parse_error",
-                    vec![e.to_string()],
-                ),
+                let mut negotiated_types = Map::new();
+                for (i18n_subtype, terms) in subtypes.as_object().unwrap() {
+                    // println!("   {}", i18n_subtype);
+                    match subtype_filter.clone() {
+                        Some(v) => {
+                            if v != *i18n_subtype {
+                                continue;
+                            }
+                        }
+                        None => {}
+                    }
+                    let mut negotiated_terms = Map::new();
+                    for (i18n_term, term_languages) in terms.as_object().unwrap() {
+                        // println!("      {}", i18n_term);
+                        let mut negotiated_translations = Map::new();
+                        'user_lang: for user_language in languages.clone() {
+                            for (i18n_language, translation) in term_languages.as_object().unwrap()
+                            {
+                                // println!("{} {}", i18n_language, languages[0]);
+                                if *i18n_language == user_language {
+                                    negotiated_translations.insert(
+                                        "language".to_string(),
+                                        Value::String(i18n_language.clone()),
+                                    );
+                                    negotiated_translations
+                                        .insert("translation".to_string(), translation.clone());
+                                    break 'user_lang;
+                                }
+                            }
+                        }
+                        negotiated_terms
+                            .insert(i18n_term.clone(), Value::Object(negotiated_translations));
+                    }
+                    negotiated_types.insert(i18n_subtype.clone(), Value::Object(negotiated_terms));
+                }
+                negotiated.insert(i18n_type.clone(), Value::Object(negotiated_types));
             }
+            ok_json_response(serde_json::to_string(&negotiated).unwrap())
         }
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => not_ok_i18n_json_response(
+            state,
+            Status::BadRequest,
+            "i18n",
+            "negotiated_parse_error",
+            vec![e.to_string()],
+        ),
         Err(e) => not_ok_i18n_json_response(
             state,
             Status::BadRequest,

@@ -1,4 +1,4 @@
-use serde_json::Value;
+use crate::utils::files::load_json;
 use crate::utils::burrito_api::checks::report_helpers::{CheckReport, ok_check_report};
 
 pub(crate) fn check_basic_shape(burrito_path: String) -> Vec<CheckReport> {
@@ -50,24 +50,18 @@ pub(crate) fn check_basic_shape(burrito_path: String) -> Vec<CheckReport> {
             data: None,
         })
     }
-    match std::fs::read_to_string(metadata_path) {
-        Ok(metadata_string) => match serde_json::from_str::<Value>(&metadata_string) {
-            Ok(_) => {
-                reports.push(ok_check_report(
-                    "BurritoShape:Metadata".to_string(),
-                    burrito_path.clone(),
-                ))
-            }
-            Err(e) => {
-                reports.push(CheckReport {
-                    name: "BurritoShape:Metadata:IsJson".to_string(),
-                    path: burrito_path.clone(),
-                    success: false,
-                    comment: Some("Metadata exists but cannot be parsed as JSON".to_string()),
-                    data: Some(vec![e.to_string()]),
-                })
-            }
-        },
+    match load_json(&metadata_path) {
+        Ok(_) => reports.push(ok_check_report(
+            "BurritoShape:Metadata".to_string(),
+            burrito_path.clone(),
+        )),
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => reports.push(CheckReport {
+            name: "BurritoShape:Metadata:IsJson".to_string(),
+            path: burrito_path.clone(),
+            success: false,
+            comment: Some("Metadata exists but cannot be parsed as JSON".to_string()),
+            data: Some(vec![e.to_string()]),
+        }),
         Err(e) => reports.push(CheckReport {
             name: "BurritoShape:Metadata:IsReadable".to_string(),
             path: burrito_path.clone(),

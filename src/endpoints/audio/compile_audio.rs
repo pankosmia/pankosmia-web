@@ -1,4 +1,5 @@
 use crate::structs::AppSettings;
+use crate::utils::files::load_json;
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
@@ -12,7 +13,6 @@ use rocket::response::status;
 use rocket::serde::json::Json;
 use rocket::{post, State};
 use serde::Deserialize;
-use serde_json::Value;
 use std::collections::HashMap;
 use std::path::Path;
 use std::path::{Components, PathBuf};
@@ -104,8 +104,17 @@ pub fn compile_audio(
     let dir = format!("{}/{}", ingredients_dir, rel_dir);
     let project_path = format!("{}/{}-{}_project.json", dir, cc, pp);
 
-    let project_str = match std::fs::read_to_string(&project_path) {
-        Ok(s) => s,
+    let project = match load_json(&project_path) {
+        Ok(v) => v,
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+            return not_ok_i18n_json_response(
+                state,
+                Status::BadRequest,
+                "audio",
+                "invalid_project_json",
+                vec![e.to_string()],
+            )
+        }
         Err(e) => {
             return not_ok_i18n_json_response(
                 state,
@@ -113,18 +122,6 @@ pub fn compile_audio(
                 "audio",
                 "project_not_found",
                 vec![project_path.to_string(), e.to_string()],
-            )
-        }
-    };
-    let project: Value = match serde_json::from_str(&project_str) {
-        Ok(v) => v,
-        Err(e) => {
-            return not_ok_i18n_json_response(
-                state,
-                Status::BadRequest,
-                "audio",
-                "invalid_project_json",
-                vec![e.to_string()],
             )
         }
     };
