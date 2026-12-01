@@ -1,7 +1,7 @@
 use crate::structs::AppSettings;
 use crate::utils::files::load_json;
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
-use crate::utils::paths::{check_path_components, os_slash_str, repo_ingredients_dir};
+use crate::utils::paths::{check_path_components, repo_ingredients_dir, join_path, repo_full_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_repo_not_found_json_response,
     not_ok_i18n_json_response, not_ok_json_response, ok_ok_json_response,
@@ -81,7 +81,7 @@ pub fn compile_audio(
     }
 
     let repo_dir = state.repo_dir.lock().unwrap().clone();
-    let ingredients_dir = repo_ingredients_dir(&format!("{}{}{}", repo_dir, os_slash_str(), repo_path.display()));
+    let ingredients_dir = repo_ingredients_dir(&repo_full_path(&repo_dir, &repo_path));
     if !Path::new(&ingredients_dir).exists() {
         return not_ok_repo_not_found_json_response(
             state,
@@ -93,11 +93,11 @@ pub fn compile_audio(
     let cc = format!("{:02}", json_form.chapter);
     let pp = format!("{:02}", json_form.paragraph);
     let rel_dir = match &json_form.book {
-        Some(b) if !b.is_empty() => format!("audio_content/{}/{}-{}", b, cc, pp),
-        _ => format!("audio_content/{}-{}", cc, pp),
+        Some(b) if !b.is_empty() => join_path(&["audio_content", b, &format!("{}-{}", cc, pp)]),
+        _ => join_path(&["audio_content", &format!("{}-{}", cc, pp)]),
     };
-    let dir = format!("{}/{}", ingredients_dir, rel_dir);
-    let project_path = format!("{}/{}-{}_project.json", dir, cc, pp);
+    let dir = join_path(&[&ingredients_dir, &rel_dir]);
+    let project_path = join_path(&[&dir, &format!("{}-{}_project.json", cc, pp)]);
 
     let project = match load_json(&project_path) {
         Ok(v) => v,
@@ -140,7 +140,7 @@ pub fn compile_audio(
     let mut filters: Vec<String> = Vec::new();
     let mut seg_labels: Vec<String> = Vec::new();
 
-    let webm_path = |id: &str| format!("{}/{}-{}_{}.webm", dir, cc, pp, id);
+    let webm_path = |id: &str| join_path(&[&dir, &format!("{}-{}_{}.webm", cc, pp, id)]);
 
     let track = match tracks.first() {
         Some(t) => t,
@@ -241,7 +241,7 @@ pub fn compile_audio(
     let sample_rate = OUTPUT_SAMPLE_RATE.to_string();
     let channels = OUTPUT_CHANNELS.to_string();
 
-    let output_path = format!("{}/{}-{}.mp3", dir, cc, pp);
+    let output_path = join_path(&[&dir, &format!("{}-{}.mp3", cc, pp)]);
 
     cmd.overwrite();
     for p in &input_paths {

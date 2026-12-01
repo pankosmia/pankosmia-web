@@ -2,7 +2,7 @@ use crate::structs::{AppSettings, BytesOrError};
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::i18n::do_i18n;
 use crate::utils::mime::mime_types;
-use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str, repo_ingredient_path};
+use crate::utils::paths::{check_path_components, check_path_string_components, repo_ingredient_path, repo_full_path};
 use crate::utils::response::not_ok_bad_repo_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -24,9 +24,7 @@ pub async fn raw_bytes_ingredient(
     if check_path_components(&mut path_components.clone())
         && check_path_string_components(ipath.clone())
     {
-        let full_repo_path = state.repo_dir.lock().unwrap().clone()
-            + os_slash_str()
-            + &repo_path.display().to_string();
+        let full_repo_path = repo_full_path(&state.repo_dir.lock().unwrap(), &repo_path);
         let path_to_serve = repo_ingredient_path(&full_repo_path, &ipath);
         match std::fs::read(path_to_serve) {
             Ok(v) => {

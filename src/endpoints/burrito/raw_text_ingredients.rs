@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 use crate::structs::AppSettings;
-use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str, repo_ingredient_path};
+use crate::utils::paths::{check_path_components, check_path_string_components, repo_ingredient_path, repo_full_path};
 use crate::utils::response::{not_ok_i18n_json_response, not_ok_bad_repo_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -22,9 +22,7 @@ pub async fn raw_text_ingredients(
     if check_path_components(&mut path_components.clone())
         && check_path_string_components(ipath.clone())
     {
-        let full_repo_path = state.repo_dir.lock().unwrap().clone()
-            + os_slash_str()
-            + &repo_path.display().to_string();
+        let full_repo_path = repo_full_path(&state.repo_dir.lock().unwrap(), &repo_path);
         let dir_to_serve = repo_ingredient_path(&full_repo_path, &ipath);
         let mut files = BTreeMap::new();
         let response = match std::fs::read_dir(dir_to_serve) {

@@ -1,5 +1,5 @@
 use std::env;
-use std::path::{Components};
+use std::path::{Components, Path};
 use home::home_dir;
 use regex::Regex;
 
@@ -219,6 +219,28 @@ pub(crate) fn repo_plan_path(repo_path: &str) -> String {
     repo_ingredient_path(repo_path, "plan.json")
 }
 
+pub(crate) fn join_path(parts: &[&str]) -> String {
+    parts.join(os_slash_str())
+}
+
+pub(crate) fn repo_full_path(repo_dir: &str, repo_path: &Path) -> String {
+    join_path(&[repo_dir, &repo_path.display().to_string()])
+}
+
+pub(crate) fn client_build_path(client_path: &str) -> String {
+    join_path(&[client_path, "build"])
+}
+
+pub(crate) fn versification_template_path(app_resources_dir: &str, versification_name: &str) -> String {
+    join_path(&[
+        app_resources_dir,
+        "templates",
+        "content_templates",
+        "vrs",
+        &format!("{}.json", versification_name),
+    ])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -231,5 +253,12 @@ mod tests {
         assert_eq!(repo_ingredient_path("r", "a.usfm"), format!("r{}ingredients{}a.usfm", s, s));
         assert_eq!(repo_ingredient_path("r", ""), format!("r{}ingredients{}", s, s));
         assert_eq!(repo_plan_path("r"), format!("r{}ingredients{}plan.json", s, s));
+        assert_eq!(join_path(&["a", "b", "c"]), format!("a{}b{}c", s, s));
+        assert_eq!(repo_full_path("d", Path::new("x/y/z")), format!("d{}x/y/z", s));
+        assert_eq!(client_build_path("c"), format!("c{}build", s));
+        assert_eq!(
+            versification_template_path("a", "eng"),
+            format!("a{}templates{}content_templates{}vrs{}eng.json", s, s, s, s)
+        );
     }
 }

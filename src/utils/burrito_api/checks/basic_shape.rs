@@ -1,3 +1,4 @@
+use crate::utils::paths::{repo_metadata_path, repo_ingredients_dir};
 use crate::utils::files::load_json;
 use crate::utils::burrito_api::checks::report_helpers::{CheckReport, ok_check_report};
 
@@ -31,7 +32,7 @@ pub(crate) fn check_basic_shape(burrito_path: String) -> Vec<CheckReport> {
     }
 
     // Metadata exists and is JSON
-    let metadata_path = format!("{}/metadata.json", burrito_path);
+    let metadata_path = repo_metadata_path(&burrito_path);
     let metadata_path_path = std::path::Path::new(&metadata_path);
     if !&metadata_path_path.exists() {
         reports.push(CheckReport {
@@ -71,7 +72,7 @@ pub(crate) fn check_basic_shape(burrito_path: String) -> Vec<CheckReport> {
         }),
     };
     // Ingredients exists and is directory
-    let ingredients_path = format!("{}/ingredients", burrito_path);
+    let ingredients_path = repo_ingredients_dir(&burrito_path);
     let ingredients_path_path = std::path::Path::new(&ingredients_path);
     if !&ingredients_path_path.exists() {
         reports.push(CheckReport {

@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::structs::BytesOrError;
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::i18n::do_i18n;
-use crate::utils::paths::{check_path_components, check_dir_path_string_components, os_slash_str, repo_ingredient_path};
+use crate::utils::paths::{check_path_components, check_dir_path_string_components, repo_ingredient_path, repo_full_path};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -26,9 +26,7 @@ pub async fn raw_zipped_ingredient(
         && check_dir_path_string_components(ipath.clone())
     {
         // Find directory
-        let full_repo_path = state.repo_dir.lock().unwrap().clone()
-            + os_slash_str()
-            + &repo_path.display().to_string();
+        let full_repo_path = repo_full_path(&state.repo_dir.lock().unwrap(), &repo_path);
         let path_to_serve = repo_ingredient_path(&full_repo_path, &ipath);
         if !std::path::Path::new(&path_to_serve).is_dir() {
             return status::Custom(

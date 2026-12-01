@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str, repo_ingredient_path};
+use crate::utils::paths::{check_path_components, check_path_string_components, repo_ingredient_path, repo_full_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
@@ -22,7 +22,7 @@ pub async fn post_delete_ingredient(
     let path_components: Components<'_> = repo_path.components();
     let repo_dir = state.repo_dir.lock().expect("lock for repo dir");
     let full_repo_path =
-        repo_dir.clone() + os_slash_str() + &repo_path.display().to_string();
+        repo_full_path(&repo_dir, &repo_path);
     if check_path_components(&mut path_components.clone())
         && check_path_string_components(ipath.clone())
         && std::fs::metadata(&full_repo_path).is_ok()

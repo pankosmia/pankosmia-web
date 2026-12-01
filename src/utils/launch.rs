@@ -2,7 +2,7 @@ use crate::endpoints;
 use crate::structs::{
     AppSettings, Client, ClientConfigSection, ProductSpec, ProjectIdentifier, SelectedWord,
 };
-use crate::utils::paths::{os_slash_str, source_app_resources_path};
+use crate::utils::paths::{source_app_resources_path, client_build_path};
 use rocket::fs::FileServer;
 use rocket::{catchers, routes, Build, Rocket};
 use rocket_slogger::{o, Drain, Logger, Slogger};
@@ -333,7 +333,7 @@ pub(crate) fn add_static_routes(
     for client_record in client_vec {
         my_rocket = my_rocket.mount(
             client_record.url.clone(),
-            FileServer::from(client_record.path.clone() + os_slash_str() + "build"),
+            FileServer::from(client_build_path(&client_record.path)),
         );
     }
     my_rocket
