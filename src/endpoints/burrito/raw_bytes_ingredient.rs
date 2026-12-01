@@ -2,6 +2,7 @@ use crate::structs::{AppSettings, BytesOrError};
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::mime::mime_types;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
+use crate::utils::response::not_ok_augmented_bad_repo_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -58,12 +59,8 @@ pub async fn raw_bytes_ingredient(
             ),
         }
     } else {
-        status::Custom(
-            Status::BadRequest,
-            (
-                ContentType::JSON,
-                BytesOrError::Error(make_bad_json_data_response("bad repo path".to_string())),
-            ),
-        )
+        let status::Custom(status, (content_type, body)) =
+            not_ok_augmented_bad_repo_json_response(state);
+        status::Custom(status, (content_type, BytesOrError::Error(body)))
     }
 }

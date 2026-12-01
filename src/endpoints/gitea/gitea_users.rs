@@ -1,8 +1,9 @@
 use crate::static_vars::NET_IS_ENABLED;
-use crate::utils::json_responses::make_bad_json_data_response;
 use crate::structs::AppSettings;
 use crate::utils::response::{
-    not_ok_augmented_offline_json_response, not_ok_json_response, ok_json_response,
+    not_ok_augmented_gitea_response_not_json_json_response,
+    not_ok_augmented_gitea_server_read_error_json_response, not_ok_augmented_offline_json_response,
+    ok_json_response,
 };
 use rocket::{get, State};
 use rocket::http::{ContentType, Status};
@@ -57,19 +58,16 @@ pub fn gitea_users(
                     .collect();
                 ok_json_response(serde_json::to_string(&return_data).unwrap())
             }
-            Err(e) => not_ok_json_response(
+            Err(e) => not_ok_augmented_gitea_response_not_json_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!(
-                    "could not serve GITEA server response as JSON string: {}",
-                    e
-                )),
+                vec![e.to_string()],
             ),
         },
-        Err(e) => not_ok_json_response(
+        Err(e) => not_ok_augmented_gitea_server_read_error_json_response(
+            state,
             Status::BadGateway,
-            make_bad_json_data_response(
-                format!("could not read from GITEA server: {}", e).to_string(),
-            ),
+            vec![e.to_string()],
         ),
     }
 }

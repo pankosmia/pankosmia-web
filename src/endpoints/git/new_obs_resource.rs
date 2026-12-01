@@ -3,7 +3,14 @@ use crate::utils::burrito::{copy_gitignore_template, language_name_from_code};
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{
+    not_ok_augmented_content_dirs_create_error_json_response,
+    not_ok_augmented_language_name_not_found_json_response,
+    not_ok_augmented_metadata_template_load_error_json_response,
+    not_ok_augmented_metadata_template_write_error_json_response,
+    not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
+    ok_ok_augmented_json_response,
+};
 use crate::utils::time::utc_now_timestamp_string;
 use crate::utils::git::{init_repo, add_and_commit_repo};
 use copy_dir::copy_dir;
@@ -65,12 +72,10 @@ pub fn new_obs_resource_repo(
     ) {
         Ok(v) => v,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_language_name_not_found_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!(
-                    "Unable to find language name: {}: {}",
-                    &json_form.content_language_code, e
-                )),
+                vec![json_form.content_language_code.to_string(), e.to_string()],
             );
         }
     };
@@ -79,9 +84,10 @@ pub fn new_obs_resource_repo(
         match paths_to_new_burrito(&state.repo_dir.lock().unwrap(), &json_form.content_abbr) {
             Ok(tup) => tup,
             Err(e) => {
-                return not_ok_json_response(
+                return not_ok_augmented_new_repo_paths_error_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(format!("Could not get new repo paths: {}", e)),
+                    vec![e.to_string()],
                 )
             }
         };
@@ -90,12 +96,10 @@ pub fn new_obs_resource_repo(
     match std::fs::create_dir_all(path_to_new_repo_parent) {
         Ok(_) => (),
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_content_dirs_create_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Could not create local content directories: {}",
-                    e
-                )),
+                vec![e.to_string()],
             )
         }
     }
@@ -149,12 +153,10 @@ pub fn new_obs_resource_repo(
     let mut metadata_string = match std::fs::read_to_string(&path_to_template) {
         Ok(v) => v,
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_metadata_template_load_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Could not load metadata template as string: {}",
-                    e
-                )),
+                vec![e.to_string()],
             )
         }
     };
@@ -184,12 +186,10 @@ pub fn new_obs_resource_repo(
     match std::fs::write(path_to_repo_metadata, metadata_string) {
         Ok(_) => (),
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_metadata_template_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Could not write metadata template to repo: {}",
-                    e
-                )),
+                vec![e.to_string()],
             )
         }
     }

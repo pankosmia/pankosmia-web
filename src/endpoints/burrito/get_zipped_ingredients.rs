@@ -6,6 +6,7 @@ use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
 use std::path::{Components, PathBuf};
+use crate::utils::response::not_ok_augmented_bad_repo_json_response;
 use crate::utils::zip::{make_zip_file};
 
 /// *`GET /ingredient/zipped/<repo_path>?ipath=my_burrito_path`*
@@ -60,12 +61,8 @@ pub async fn raw_zipped_ingredient(
             )
         }
     } else {
-        status::Custom(
-            Status::BadRequest,
-            (
-                ContentType::JSON,
-                BytesOrError::Error(make_bad_json_data_response("bad repo path".to_string())),
-            ),
-        )
+        let status::Custom(status, (content_type, body)) =
+            not_ok_augmented_bad_repo_json_response(state);
+        status::Custom(status, (content_type, BytesOrError::Error(body)))
     }
 }

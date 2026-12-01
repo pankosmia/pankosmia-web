@@ -1,7 +1,9 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{
+    not_ok_augmented_unknown_endpoint_name_json_response, not_ok_json_response, ok_json_response,
+};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -30,9 +32,10 @@ pub fn get_my_collaborators(
     }
     // Proxy must exist
     if !state.gitea_endpoints.contains_key(&proxy) {
-        return not_ok_json_response(
+        return not_ok_augmented_unknown_endpoint_name_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("Unknown GITEA endpoint name: {}", proxy)),
+            vec![proxy.to_string()],
         );
     }
     // There must be a code for the proxy

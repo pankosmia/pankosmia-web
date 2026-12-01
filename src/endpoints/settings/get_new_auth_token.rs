@@ -1,6 +1,8 @@
 use crate::structs::{AppSettings, ContentOrRedirect};
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::not_ok_json_response;
+use crate::utils::response::{
+    not_ok_augmented_unknown_endpoint_name_json_response, not_ok_json_response,
+};
 use rocket::http::{CookieJar, Status};
 use rocket::response::Redirect;
 use rocket::{get, State};
@@ -27,9 +29,10 @@ pub fn get_new_auth_token<'a>(
     cj: &CookieJar<'_>,
 ) -> ContentOrRedirect {
     if !state.gitea_endpoints.contains_key(&token_key) {
-        return ContentOrRedirect::Content(not_ok_json_response(
+        return ContentOrRedirect::Content(not_ok_augmented_unknown_endpoint_name_json_response(
+            state,
             Status::BadRequest,
-            make_bad_json_data_response(format!("Unknown GITEA endpoint name: {}", token_key)),
+            vec![token_key.to_string()],
         ));
     }
     let mut auth_requests = state.auth_requests.lock().unwrap();

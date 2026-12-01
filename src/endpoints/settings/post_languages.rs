@@ -3,7 +3,10 @@ use crate::utils::client::Clients;
 use crate::utils::files::write_user_settings;
 use crate::utils::json_responses::{make_bad_json_data_response};
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{
+    not_ok_augmented_user_settings_write_error_json_response, not_ok_json_response,
+    ok_ok_augmented_json_response,
+};
 use regex::Regex;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -49,9 +52,10 @@ pub fn post_languages(
     match write_user_settings(&state, &clients) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_user_settings_write_error_json_response(
+                state,
                 Status::BadRequest,
-                make_bad_json_data_response(format!("Could not write out user settings: {}", e)),
+                vec![e.to_string()],
             )
         }
     }

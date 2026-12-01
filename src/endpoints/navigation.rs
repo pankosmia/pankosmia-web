@@ -2,7 +2,10 @@ use crate::static_vars::ALIGNMENT_UPDATE_COUNT;
 use crate::structs::{AppSettings, Bcv};
 use crate::utils::files::write_app_state;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_json_response, ok_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{
+    not_ok_augmented_app_state_write_error_json_response, not_ok_json_response, ok_json_response,
+    ok_ok_augmented_json_response,
+};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, post, State};
@@ -58,9 +61,10 @@ pub fn post_bcv_range(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_app_state_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write app state: '{}'", &e)),
+                vec![e.to_string()],
             )
         }
     }
@@ -99,9 +103,10 @@ pub fn post_bcv(
     match write_app_state(state, new_state_json) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_app_state_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write app state: '{}'", &e)),
+                vec![e.to_string()],
             )
         }
     }

@@ -2,7 +2,9 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_ffmpeg_not_found_json_response,
+    not_ok_augmented_repo_not_found_json_response, not_ok_json_response,
+    ok_ok_augmented_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -59,10 +61,7 @@ pub fn compile_chapter_audio(
     } else if !ffmpeg_path.is_empty() {
         FfmpegCommand::new_with_path(ffmpeg_path)
     } else {
-        return not_ok_json_response(
-            Status::InternalServerError,
-            make_bad_json_data_response("ffmpeg not found".to_string()),
-        );
+        return not_ok_augmented_ffmpeg_not_found_json_response(state);
     };
 
     let path_components: Components<'_> = repo_path.components();
@@ -78,9 +77,10 @@ pub fn compile_chapter_audio(
         repo_path.display()
     );
     if !Path::new(&ingredients_dir).exists() {
-        return not_ok_json_response(
+        return not_ok_augmented_repo_not_found_json_response(
+            state,
             Status::NotFound,
-            make_bad_json_data_response(format!("Repo not found: {}", ingredients_dir)),
+            vec![ingredients_dir.to_string()],
         );
     }
 

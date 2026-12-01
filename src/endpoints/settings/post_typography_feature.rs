@@ -3,7 +3,10 @@ use crate::utils::client::Clients;
 use crate::utils::files::{copy_and_customize_webfont_css2, write_user_settings};
 use crate::utils::json_responses::{make_bad_json_data_response};
 use crate::utils::paths::{source_webfonts_path, webfonts_path};
-use crate::utils::response::{not_ok_json_response, ok_ok_augmented_json_response};
+use crate::utils::response::{
+    not_ok_augmented_user_settings_write_error_json_response, not_ok_json_response,
+    ok_ok_augmented_json_response,
+};
 use crate::MsgQueue;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -80,9 +83,10 @@ pub fn post_typography_feature(
     match write_user_settings(&state, &clients) {
         Ok(_) => {}
         Err(e) => {
-            return not_ok_json_response(
+            return not_ok_augmented_user_settings_write_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!("Could not write out user settings: {}", e)),
+                vec![e.to_string()],
             )
         }
     }

@@ -1,8 +1,9 @@
 use crate::structs::AppSettings;
-use crate::utils::json_responses::make_bad_json_data_response;
+
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
+    not_ok_augmented_bad_repo_json_response, not_ok_augmented_ffmpeg_not_found_json_response,
+    not_ok_augmented_repo_not_found_json_response, ok_ok_augmented_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -48,10 +49,7 @@ pub fn obs_story_video(
     } else if !ffmpeg_path.is_empty() {
         FfmpegCommand::new_with_path(ffmpeg_path)
     } else {
-        return not_ok_json_response(
-            Status::InternalServerError,
-            make_bad_json_data_response("ffmpeg not found".to_string()),
-        );
+        return not_ok_augmented_ffmpeg_not_found_json_response(state);
     };
     let path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
@@ -65,9 +63,10 @@ pub fn obs_story_video(
 
         // Verifier si le chemin est valide
         if !Path::new(&repo_path).exists() {
-            return not_ok_json_response(
+            return not_ok_augmented_repo_not_found_json_response(
+                state,
                 Status::NotFound,
-                make_bad_json_data_response(format!("Repo not found: {}", repo_path)),
+                vec![repo_path.to_string()],
             );
         }
         let first_para = match json_form.from_para_n {

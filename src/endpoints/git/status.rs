@@ -1,6 +1,9 @@
 use crate::structs::{AppSettings, GitStatusRecord};
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{
+    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,
+    not_ok_json_response, ok_json_response,
+};
 use git2::{Repository, StatusOptions};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -35,9 +38,10 @@ pub async fn git_status(
     ) {
         Some(s) => s,
         None => {
-            return not_ok_json_response(
+            return not_ok_augmented_repo_dir_not_git_json_response(
+                    state,
                     Status::BadRequest,
-                    make_bad_json_data_response(format!("repo directory '{}' does not exist or does not contain a .git directory", &repo_url_string)),
+                    vec![repo_url_string.to_string()],
                 );
             }
     };
@@ -105,9 +109,10 @@ pub async fn git_status(
                 ),
             }
         }
-        Err(e) => not_ok_json_response(
+        Err(e) => not_ok_augmented_repo_open_error_json_response(
+            state,
             Status::InternalServerError,
-            make_bad_json_data_response(format!("could not open repo: {}", e).to_string()),
+            vec![e.to_string()],
         ),
     }
 }

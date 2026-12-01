@@ -2,6 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
+    not_ok_augmented_target_parent_dirs_create_error_json_response,
     not_ok_augmented_bad_repo_json_response, not_ok_json_response, ok_ok_augmented_json_response,
 };
 use copy_dir::copy_dir;
@@ -60,12 +61,10 @@ pub async fn copy_repo(
             match std::fs::create_dir_all(target_parent) {
                 Ok(_) => (),
                 Err(e) => {
-                    return not_ok_json_response(
+                    return not_ok_augmented_target_parent_dirs_create_error_json_response(
+                        state,
                         Status::InternalServerError,
-                        make_bad_json_data_response(format!(
-                            "Could not create target parent directories: {}",
-                            e
-                        )),
+                        vec![e.to_string()],
                     )
                 }
             }

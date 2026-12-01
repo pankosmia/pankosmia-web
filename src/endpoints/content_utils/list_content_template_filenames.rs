@@ -1,7 +1,9 @@
 use crate::structs::AppSettings;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_json_response, ok_json_response};
+use crate::utils::response::{
+    not_ok_augmented_directory_read_error_json_response, not_ok_json_response, ok_json_response,
+};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -32,12 +34,10 @@ pub fn list_content_template_filenames(
     let filename_paths = match std::fs::read_dir(&template_dir) {
         Ok(paths) => paths,
         Err(err) => {
-            return not_ok_json_response(
+            return not_ok_augmented_directory_read_error_json_response(
+                state,
                 Status::InternalServerError,
-                make_bad_json_data_response(format!(
-                    "Could not read directory {} : {}",
-                    template_dir, err
-                )),
+                vec![template_dir.to_string(), err.to_string()],
             )
         }
     };
