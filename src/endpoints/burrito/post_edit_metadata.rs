@@ -1,11 +1,11 @@
 use crate::structs::{AppSettings, BurritoMetadata, EditMetadataRecord};
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_metadata_load_error_json_response,
-    not_ok_augmented_metadata_parse_error_json_response,
-    not_ok_augmented_metadata_to_json_error_json_response,
-    not_ok_augmented_metadata_write_error_json_response, not_ok_augmented_i18n_json_response,
-    ok_ok_augmented_json_response,
+    not_ok_bad_repo_json_response, not_ok_metadata_load_error_json_response,
+    not_ok_metadata_parse_error_json_response,
+    not_ok_metadata_to_json_error_json_response,
+    not_ok_metadata_write_error_json_response, not_ok_i18n_json_response,
+    ok_ok_json_response,
 };
 use crate::utils::burrito::edit_metadata;
 use rocket::http::{ContentType, Status};
@@ -55,7 +55,7 @@ pub async fn post_edit_metadata(
         let metadata_string = match std::fs::read_to_string(&path_to_repo_metadata) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_augmented_metadata_load_error_json_response(
+                return not_ok_metadata_load_error_json_response(
                     state,
                     Status::InternalServerError,
                     vec![e.to_string()],
@@ -66,7 +66,7 @@ pub async fn post_edit_metadata(
         let mut metadata_struct: BurritoMetadata = match serde_json::from_str(&metadata_string) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_augmented_metadata_parse_error_json_response(
+                return not_ok_metadata_parse_error_json_response(
                     state,
                     Status::InternalServerError,
                     vec![e.to_string()],
@@ -77,7 +77,7 @@ pub async fn post_edit_metadata(
         // Do the edits
         metadata_struct = match edit_metadata(state.app_resources_dir.clone(), metadata_struct, edits) {
             Ok(ms) => ms,
-            Err(e) => return not_ok_augmented_i18n_json_response(
+            Err(e) => return not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "general",
@@ -90,7 +90,7 @@ pub async fn post_edit_metadata(
         let metadata_output_string = match serde_json::to_string(&metadata_struct) {
             Ok(s) => s,
             Err(e) => {
-                return not_ok_augmented_metadata_to_json_error_json_response(
+                return not_ok_metadata_to_json_error_json_response(
                     state,
                     Status::InternalServerError,
                     vec![e.to_string()],
@@ -100,15 +100,15 @@ pub async fn post_edit_metadata(
         match std::fs::write(path_to_repo_metadata, &metadata_output_string) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_augmented_metadata_write_error_json_response(
+                return not_ok_metadata_write_error_json_response(
                     state,
                     Status::InternalServerError,
                     vec![e.to_string()],
                 )
             }
         }
-        ok_ok_augmented_json_response(state)
+        ok_ok_json_response(state)
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

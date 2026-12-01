@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 use crate::utils::paths::os_slash_str;
-use crate::utils::response::{not_ok_augmented_i18n_json_response, ok_json_response};
+use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -54,7 +54,7 @@ pub async fn negotiated_i18n(
         .map(String::from)
         .collect();
     if filter_items.len() > 2 {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "i18n",
@@ -131,7 +131,7 @@ pub async fn negotiated_i18n(
                     }
                     ok_json_response(serde_json::to_string(&negotiated).unwrap())
                 }
-                Err(e) => not_ok_augmented_i18n_json_response(
+                Err(e) => not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "i18n",
@@ -140,7 +140,7 @@ pub async fn negotiated_i18n(
                 ),
             }
         }
-        Err(e) => not_ok_augmented_i18n_json_response(
+        Err(e) => not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "i18n",

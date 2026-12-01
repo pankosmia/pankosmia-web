@@ -2,7 +2,7 @@ use crate::structs::{AppSettings, Client};
 use crate::utils::client::{public_serialize_clients, Clients};
 use crate::utils::paths::{client_settings_dir_path, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_i18n_json_response, ok_augmented_i18n_json_response, ok_json_response,
+    not_ok_i18n_json_response, ok_i18n_json_response, ok_json_response,
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::{status, Redirect};
@@ -62,7 +62,7 @@ pub fn client_interfaces(state: &State<AppSettings>, clients: &State<Clients>) -
         let metadata_string = match std::fs::read_to_string(&client_md_path) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "clients",
@@ -75,7 +75,7 @@ pub fn client_interfaces(state: &State<AppSettings>, clients: &State<Clients>) -
         let metadata_json: Value = match serde_json::from_str(metadata_str) {
             Ok(j) => j,
             Err(e) => {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "clients",
@@ -186,7 +186,7 @@ pub fn get_client_settings(
             ok_json_response(fs::read_to_string(&client_settings_path).unwrap_or("{}".to_string()))
         }
         None => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "clients",
@@ -218,7 +218,7 @@ pub async fn post_client_settings(
             let settings_json = match json_form["settings"].as_object() {
             Some(j) => j,
                 None => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "clients",
@@ -236,10 +236,10 @@ pub async fn post_client_settings(
                 format!("{}{}{}.json", &settings_dir, os_slash_str(), c.id.clone());
             let file_handle = fs::File::create(&client_settings_path).expect("create file handle");
             serde_json::to_writer_pretty(file_handle, &settings_json).expect("write json");
-            ok_augmented_i18n_json_response(state, "clients", "settings_written", vec![])
+            ok_i18n_json_response(state, "clients", "settings_written", vec![])
         }
         None => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "clients",

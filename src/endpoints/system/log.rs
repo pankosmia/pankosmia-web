@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::response::not_ok_augmented_i18n_json_response;
+use crate::utils::response::not_ok_i18n_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -17,7 +17,7 @@ pub async fn raw_log(state: &State<AppSettings>) -> status::Custom<(ContentType,
                 Status::Ok,
                 (ContentType::new("application", "text/plain"), lc),
             ),
-            Err(e) => not_ok_augmented_i18n_json_response(
+            Err(e) => not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "system",
@@ -25,7 +25,7 @@ pub async fn raw_log(state: &State<AppSettings>) -> status::Custom<(ContentType,
                 vec![lp.to_string(), e.to_string()],
             ),
             },
-        None => not_ok_augmented_i18n_json_response(
+        None => not_ok_i18n_json_response(
             state,
             Status::NotFound,
             "system",

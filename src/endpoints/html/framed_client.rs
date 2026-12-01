@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 use crate::utils::paths::check_path_components1;
-use crate::utils::response::not_ok_augmented_i18n_json_response;
+use crate::utils::response::not_ok_i18n_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -19,7 +19,7 @@ pub async fn framed_client(
     repo_path: PathBuf,
 ) -> status::Custom<(ContentType, String)> {
     if background_color.len() != 6 {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "html",
@@ -45,7 +45,7 @@ pub async fn framed_client(
         );
         status::Custom(Status::Ok, (ContentType::HTML, framed_html))
     } else {
-        not_ok_augmented_i18n_json_response(
+        not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "html",

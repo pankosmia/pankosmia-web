@@ -3,9 +3,9 @@ use crate::utils::burrito::ingredients_metadata_from_files;
 use crate::utils::git::add_and_commit_repo;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_metadata_load_error_json_response,
-    not_ok_augmented_metadata_parse_error_json_response,
-    not_ok_augmented_repo_dir_not_git_json_response, not_ok_augmented_repo_open_error_json_response,    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
+    not_ok_metadata_load_error_json_response,
+    not_ok_metadata_parse_error_json_response,
+    not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,    not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
 use git2::Repository;
@@ -44,7 +44,7 @@ pub async fn add_and_commit(
         {
             Some(s) => s,
             None => {
-                return not_ok_augmented_repo_dir_not_git_json_response(
+                return not_ok_repo_dir_not_git_json_response(
                     state,
                     Status::BadRequest,
                     vec![repo_url_string.to_string()],
@@ -56,7 +56,7 @@ pub async fn add_and_commit(
         let metadata_string = match std::fs::read_to_string(&path_to_repo_metadata) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_augmented_metadata_load_error_json_response(
+                return not_ok_metadata_load_error_json_response(
                     state,
                     Status::InternalServerError,
                     vec![e.to_string()],
@@ -67,7 +67,7 @@ pub async fn add_and_commit(
         let mut metadata_struct: BurritoMetadata = match serde_json::from_str(&metadata_string) {
             Ok(v) => v,
             Err(e) => {
-                return not_ok_augmented_metadata_parse_error_json_response(
+                return not_ok_metadata_parse_error_json_response(
                     state,
                     Status::InternalServerError,
                     vec![e.to_string()],
@@ -145,7 +145,7 @@ pub async fn add_and_commit(
         match std::fs::write(path_to_repo_metadata, new_metadata_string) {
             Ok(_) => (),
             Err(e) => {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "git",
@@ -157,9 +157,9 @@ pub async fn add_and_commit(
         // Git - open, add and commit repo
         let result = match Repository::open(repo_path_string) {
             Ok(repo) => match add_and_commit_repo(repo, &json_form.commit_message) {
-                Ok(_) => ok_ok_augmented_json_response(state),
+                Ok(_) => ok_ok_json_response(state),
                 Err(e) => {
-                    return not_ok_augmented_i18n_json_response(
+                    return not_ok_i18n_json_response(
                         state,
                         Status::InternalServerError,
                         "git",
@@ -168,7 +168,7 @@ pub async fn add_and_commit(
                     )
                 }
             },
-            Err(e) => not_ok_augmented_repo_open_error_json_response(
+            Err(e) => not_ok_repo_open_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -176,6 +176,6 @@ pub async fn add_and_commit(
         };
         result
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

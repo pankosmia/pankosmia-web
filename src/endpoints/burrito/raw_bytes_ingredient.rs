@@ -3,7 +3,7 @@ use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::i18n::do_i18n;
 use crate::utils::mime::mime_types;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
-use crate::utils::response::not_ok_augmented_bad_repo_json_response;
+use crate::utils::response::not_ok_bad_repo_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -64,7 +64,7 @@ pub async fn raw_bytes_ingredient(
         }
     } else {
         let status::Custom(status, (content_type, body)) =
-            not_ok_augmented_bad_repo_json_response(state);
+            not_ok_bad_repo_json_response(state);
         status::Custom(status, (content_type, BytesOrError::Error(body)))
     }
 }

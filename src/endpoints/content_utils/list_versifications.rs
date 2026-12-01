@@ -1,7 +1,7 @@
 use crate::structs::AppSettings;
 use crate::utils::paths::os_slash_str;
 use crate::utils::response::{
-    not_ok_augmented_directory_read_error_json_response, not_ok_augmented_i18n_json_response,
+    not_ok_directory_read_error_json_response, not_ok_i18n_json_response,
     ok_json_response,
 };
 use rocket::http::{ContentType, Status};
@@ -31,7 +31,7 @@ pub fn list_versifications(state: &State<AppSettings>) -> status::Custom<(Conten
     let versification_paths = match std::fs::read_dir(&versification_dir) {
         Ok(paths) => paths,
         Err(err) => {
-            return not_ok_augmented_directory_read_error_json_response(
+            return not_ok_directory_read_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![versification_dir.to_string(), err.to_string()],
@@ -56,7 +56,7 @@ pub fn list_versifications(state: &State<AppSettings>) -> status::Custom<(Conten
     let content_json_string = match serde_json::to_string_pretty(&versifications) {
         Ok(json_string) => json_string,
         Err(err) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "content_utils",

@@ -2,8 +2,8 @@ use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_repo_dir_not_git_json_response,
-    not_ok_augmented_repo_open_error_json_response, ok_json_response,
+    not_ok_bad_repo_json_response, not_ok_repo_dir_not_git_json_response,
+    not_ok_repo_open_error_json_response, ok_json_response,
 };
 use git2::{ObjectType, Repository, Time};
 use rocket::http::{ContentType, Status};
@@ -49,7 +49,7 @@ pub async fn log_repo(
         {
             Some(s) => s,
             None => {
-                return not_ok_augmented_repo_dir_not_git_json_response(
+                return not_ok_repo_dir_not_git_json_response(
                     state,
                     Status::BadRequest,
                     vec![repo_url_string.to_string()],
@@ -97,13 +97,13 @@ pub async fn log_repo(
                 }
                 ok_json_response(serde_json::to_string(&return_json).unwrap())
             }
-            Err(e) => not_ok_augmented_repo_open_error_json_response(
+            Err(e) => not_ok_repo_open_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
             ),
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

@@ -7,7 +7,7 @@ use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
 use std::path::{Components, PathBuf};
-use crate::utils::response::not_ok_augmented_bad_repo_json_response;
+use crate::utils::response::not_ok_bad_repo_json_response;
 use crate::utils::zip::{make_zip_file};
 
 /// *`GET /zipped/<repo_path>`*
@@ -70,7 +70,7 @@ pub async fn get_zipped_repo(
         }
     } else {
         let status::Custom(status, (content_type, body)) =
-            not_ok_augmented_bad_repo_json_response(state);
+            not_ok_bad_repo_json_response(state);
         status::Custom(status, (content_type, BytesOrError::Error(body)))
     }
 }

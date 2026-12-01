@@ -4,13 +4,13 @@ use crate::utils::files::paths_to_new_burrito;
 use crate::utils::json_responses::make_bad_json_data_response;
 use crate::utils::paths::os_slash_str;
 use crate::utils::response::{
-    not_ok_augmented_content_dirs_create_error_json_response,
-    not_ok_augmented_ingredients_dir_create_error_json_response,
-    not_ok_augmented_language_name_not_found_json_response,
-    not_ok_augmented_metadata_template_load_error_json_response,
-    not_ok_augmented_metadata_template_write_error_json_response,
-    not_ok_augmented_i18n_json_response, not_ok_augmented_new_repo_paths_error_json_response, not_ok_json_response,
-    ok_ok_augmented_json_response,
+    not_ok_content_dirs_create_error_json_response,
+    not_ok_ingredients_dir_create_error_json_response,
+    not_ok_language_name_not_found_json_response,
+    not_ok_metadata_template_load_error_json_response,
+    not_ok_metadata_template_write_error_json_response,
+    not_ok_i18n_json_response, not_ok_new_repo_paths_error_json_response, not_ok_json_response,
+    ok_ok_json_response,
 };
 use crate::utils::time::utc_now_timestamp_string;
 use crate::utils::git::{init_repo, add_and_commit_repo};
@@ -64,7 +64,7 @@ pub fn new_print_spec_resource_repo(
         os_slash_str(),
     );
     if !std::path::Path::new(&path_to_template).is_file() {
-        return not_ok_augmented_i18n_json_response(
+        return not_ok_i18n_json_response(
             state,
             Status::BadRequest,
             "git",
@@ -80,7 +80,7 @@ pub fn new_print_spec_resource_repo(
     ) {
         Ok(v) => v,
         Err(e) => {
-            return not_ok_augmented_language_name_not_found_json_response(
+            return not_ok_language_name_not_found_json_response(
                 state,
                 Status::BadRequest,
                 vec![json_form.content_language_code.to_string(), e.to_string()],
@@ -92,7 +92,7 @@ pub fn new_print_spec_resource_repo(
         match paths_to_new_burrito(&state.repo_dir.lock().unwrap(), &json_form.content_abbr) {
             Ok(tup) => tup,
             Err(e) => {
-                return not_ok_augmented_new_repo_paths_error_json_response(
+                return not_ok_new_repo_paths_error_json_response(
                     state,
                     Status::BadRequest,
                     vec![e.to_string()],
@@ -104,7 +104,7 @@ pub fn new_print_spec_resource_repo(
     match std::fs::create_dir_all(path_to_new_repo_parent) {
         Ok(_) => (),
         Err(e) => {
-            return not_ok_augmented_content_dirs_create_error_json_response(
+            return not_ok_content_dirs_create_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -131,7 +131,7 @@ pub fn new_print_spec_resource_repo(
     match std::fs::create_dir(&path_to_ingredients) {
         Ok(_) => (),
         Err(e) => {
-            return not_ok_augmented_ingredients_dir_create_error_json_response(
+            return not_ok_ingredients_dir_create_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -158,7 +158,7 @@ pub fn new_print_spec_resource_repo(
         Some(s) => match serde_json::from_str(&s) {
             Ok(sv) => sv,
             Err(e) => {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::InternalServerError,
                     "git",
@@ -179,7 +179,7 @@ pub fn new_print_spec_resource_repo(
             match std::fs::read_to_string(&path_to_spec_template) {
                 Ok(v) => v,
                 Err(e) => {
-                    return not_ok_augmented_i18n_json_response(
+                    return not_ok_i18n_json_response(
                         state,
                         Status::InternalServerError,
                         "git",
@@ -194,7 +194,7 @@ pub fn new_print_spec_resource_repo(
     match std::fs::write(path_to_repo_spec, &spec_string) {
         Ok(_) => (),
         Err(e) => {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::InternalServerError,
                 "git",
@@ -208,7 +208,7 @@ pub fn new_print_spec_resource_repo(
     let mut metadata_string = match std::fs::read_to_string(&path_to_template) {
         Ok(v) => v,
         Err(e) => {
-            return not_ok_augmented_metadata_template_load_error_json_response(
+            return not_ok_metadata_template_load_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -258,7 +258,7 @@ pub fn new_print_spec_resource_repo(
     match std::fs::write(path_to_repo_metadata, metadata_string) {
         Ok(_) => (),
         Err(e) => {
-            return not_ok_augmented_metadata_template_write_error_json_response(
+            return not_ok_metadata_template_write_error_json_response(
                 state,
                 Status::InternalServerError,
                 vec![e.to_string()],
@@ -277,5 +277,5 @@ pub fn new_print_spec_resource_repo(
             )
         }
     };
-    ok_ok_augmented_json_response(state)
+    ok_ok_json_response(state)
 }

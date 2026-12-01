@@ -1,8 +1,8 @@
 use crate::structs::AppSettings;
 use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_target_parent_dirs_create_error_json_response,
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
+    not_ok_target_parent_dirs_create_error_json_response,
+    not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
 use copy_dir::copy_dir;
 use rocket::http::{ContentType, Status};
@@ -36,7 +36,7 @@ pub async fn copy_repo(
         );
         // Src repo must exist
         if !std::path::Path::new(&full_src_path).is_dir() {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "git",
@@ -52,7 +52,7 @@ pub async fn copy_repo(
         );
         // Target repo dir must not exist
         if std::path::Path::new(&full_target_path).is_dir() {
-            return not_ok_augmented_i18n_json_response(
+            return not_ok_i18n_json_response(
                 state,
                 Status::BadRequest,
                 "git",
@@ -66,7 +66,7 @@ pub async fn copy_repo(
             match std::fs::create_dir_all(target_parent) {
                 Ok(_) => (),
                 Err(e) => {
-                    return not_ok_augmented_target_parent_dirs_create_error_json_response(
+                    return not_ok_target_parent_dirs_create_error_json_response(
                         state,
                         Status::InternalServerError,
                         vec![e.to_string()],
@@ -78,7 +78,7 @@ pub async fn copy_repo(
         match copy_dir(full_src_path.clone(), full_target_path.clone()) {
             Ok(_) => {}
             Err(e) => {
-                return not_ok_augmented_i18n_json_response(
+                return not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "git",
@@ -99,7 +99,7 @@ pub async fn copy_repo(
             let gitignore_string = match std::fs::read_to_string(&path_to_gitignore_template) {
                 Ok(v) => v,
                 Err(e) => {
-                    return not_ok_augmented_i18n_json_response(
+                    return not_ok_i18n_json_response(
                         state,
                         Status::InternalServerError,
                         "git",
@@ -113,7 +113,7 @@ pub async fn copy_repo(
             match std::fs::write(path_to_repo_gitignore, &gitignore_string) {
                 Ok(_) => (),
                 Err(e) => {
-                    return not_ok_augmented_i18n_json_response(
+                    return not_ok_i18n_json_response(
                         state,
                         Status::InternalServerError,
                         "git",
@@ -128,7 +128,7 @@ pub async fn copy_repo(
             Some(true) => {
                 match std::fs::remove_dir_all(full_src_path) {
                     Ok(_) => { },
-                    Err(e) => return not_ok_augmented_i18n_json_response(
+                    Err(e) => return not_ok_i18n_json_response(
                         state,
                         Status::BadRequest,
                         "git",
@@ -139,8 +139,8 @@ pub async fn copy_repo(
             },
             _ => {}
         }
-        ok_ok_augmented_json_response(state)
+        ok_ok_json_response(state)
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::burrito_api::checks::basic_shape::check_basic_shape;
 use crate::utils::burrito_api::checks::metadata_validation::check_metadata_validation;
 use crate::utils::paths::{check_path_components, os_slash_str};
-use crate::utils::response::{not_ok_augmented_bad_repo_json_response, ok_json_response};
+use crate::utils::response::{not_ok_bad_repo_json_response, ok_json_response};
 use rocket::http::ContentType;
 use rocket::response::status;
 use rocket::{get, State};
@@ -27,6 +27,6 @@ pub async fn audit(
         report.extend(check_metadata_validation(burrito_path).iter().cloned());
         ok_json_response(serde_json::to_string(&report).unwrap())
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }

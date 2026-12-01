@@ -2,8 +2,8 @@ use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
 use crate::utils::paths::{check_path_components, os_slash_str};
 use crate::utils::response::{
-    not_ok_augmented_bad_repo_json_response, not_ok_augmented_offline_json_response,
-    not_ok_augmented_i18n_json_response, ok_ok_augmented_json_response,
+    not_ok_bad_repo_json_response, not_ok_offline_json_response,
+    not_ok_i18n_json_response, ok_ok_json_response,
 };
 use git2::{build::RepoBuilder, AutotagOption, FetchOptions, Repository};
 use rocket::http::{ContentType, Status};
@@ -27,7 +27,7 @@ pub async fn clone_repo(
     branch: Option<String>,
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_augmented_offline_json_response(state);
+        return not_ok_offline_json_response(state);
     }
     let mut path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
@@ -91,9 +91,9 @@ pub async fn clone_repo(
                         )
                         .unwrap();
 
-                    ok_ok_augmented_json_response(state)
+                    ok_ok_json_response(state)
                 }
-                Err(e) => not_ok_augmented_i18n_json_response(
+                Err(e) => not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "git",
@@ -116,9 +116,9 @@ pub async fn clone_repo(
                         )
                         .unwrap();
 
-                    ok_ok_augmented_json_response(state)
+                    ok_ok_json_response(state)
                 }
-                Err(e) => not_ok_augmented_i18n_json_response(
+                Err(e) => not_ok_i18n_json_response(
                     state,
                     Status::BadRequest,
                     "git",
@@ -128,6 +128,6 @@ pub async fn clone_repo(
             }
         }
     } else {
-        not_ok_augmented_bad_repo_json_response(state)
+        not_ok_bad_repo_json_response(state)
     }
 }
