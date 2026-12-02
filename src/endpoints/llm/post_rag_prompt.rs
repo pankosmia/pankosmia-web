@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use crate::structs::AppSettings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use pankosmia_rag_chat::{do_one_iteration, generator_from_model, VerseContext};
 use regex::Regex;
@@ -138,9 +138,9 @@ pub async fn post_rag_prompt(
     let model_dir_path = format!(
         "{}{}blobs{}llm_models{}{}",
         &working_path,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
         &safe_model_name
     );
     let model_suffix;
@@ -152,10 +152,10 @@ pub async fn post_rag_prompt(
     let model_path = format!(
         "{}{}model{}.onnx",
         &model_dir_path,
-        os_slash_str(),
+        OS_SLASH,
         &model_suffix
     );
-    let tokenizer_path = format!("{}{}tokenizer.json", &model_dir_path, os_slash_str(),);
+    let tokenizer_path = format!("{}{}tokenizer.json", &model_dir_path, OS_SLASH,);
     if !Path::new(&model_path).exists() {
         return not_ok_i18n_json_response(
             state,

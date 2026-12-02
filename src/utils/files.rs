@@ -4,7 +4,7 @@ use std::io::{Write};
 use std::fs;
 use std::path::Path;
 use rocket::State;
-use crate::utils::paths::{home_dir_string, maybe_os_quoted_path_str, os_slash_str, user_settings_path, app_state_path};
+use crate::utils::paths::{home_dir_string, maybe_os_quoted_path_str, OS_SLASH, user_settings_path, app_state_path};
 use crate::structs::{PankosmiaError, AppSettings, UserSettings, TypographyFeature};
 use crate::utils::client::Clients;
 
@@ -74,8 +74,8 @@ pub(crate) fn copy_and_customize_webfont_css(template_path: &String, target_path
         Value::Array(f) => f,
         _ => return Err(PankosmiaError(format!("No feature data in user_settings for font {}", font_name)))
     };
-    let source_font_file_path = format!("{}{}pankosmia-{}.css", &template_path, os_slash_str(), &font_name);
-    let target_font_file_path = format!("{}{}pankosmia-{}.css", &target_path, os_slash_str(), &font_name);
+    let source_font_file_path = format!("{}{}pankosmia-{}.css", &template_path, OS_SLASH, &font_name);
+    let target_font_file_path = format!("{}{}pankosmia-{}.css", &target_path, OS_SLASH, &font_name);
     if Path::new(&source_font_file_path).is_file() {
         let mut css_string = match fs::read_to_string(&source_font_file_path) {
             Ok(css_string) => css_string,
@@ -100,8 +100,8 @@ pub(crate) fn copy_and_customize_webfont_css(template_path: &String, target_path
 }
 
 pub(crate) fn copy_and_customize_webfont_css2(template_path: &String, target_path: &String, font_features: &Vec<TypographyFeature>, font_name: &String) -> Result<(), PankosmiaError> {
-    let source_font_file_path = format!("{}{}pankosmia-{}.css", &template_path, os_slash_str(), &font_name);
-    let target_font_file_path = format!("{}{}pankosmia-{}.css", &target_path, os_slash_str(), &font_name);
+    let source_font_file_path = format!("{}{}pankosmia-{}.css", &template_path, OS_SLASH, &font_name);
+    let target_font_file_path = format!("{}{}pankosmia-{}.css", &target_path, OS_SLASH, &font_name);
     if Path::new(&source_font_file_path).is_file() {
         let mut css_string = match fs::read_to_string(&source_font_file_path) {
             Ok(css_string) => css_string,
@@ -130,13 +130,13 @@ pub(crate) fn paths_to_new_burrito(repo_dir: &String, repo_name: &String) -> Res
     let path_to_new_repo_parent = format!(
         "{}{}_local_{}_local_",
         repo_dir,
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
     );
     let path_to_new_repo = format!(
         "{}{}{}",
         path_to_new_repo_parent.clone(),
-        os_slash_str(),
+        OS_SLASH,
         repo_name
     );
     // Check path doesn't already exist

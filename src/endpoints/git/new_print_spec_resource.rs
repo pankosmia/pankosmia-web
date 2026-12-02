@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::burrito::{copy_gitignore_template, language_name_from_code};
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::{os_slash_str, repo_metadata_path, repo_ingredients_dir, repo_plan_path};
+use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir, repo_plan_path};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
@@ -58,10 +58,10 @@ pub fn new_print_spec_resource_repo(
     let path_to_template = format!(
         "{}{}templates{}content_templates{}x-printspec{}metadata.json",
         &state.app_resources_dir,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     if !std::path::Path::new(&path_to_template).is_file() {
         return not_ok_i18n_json_response(
@@ -166,10 +166,10 @@ pub fn new_print_spec_resource_repo(
             let path_to_spec_template = format!(
                 "{}{}templates{}content_templates{}x-printspec{}spec.json",
                 &state.app_resources_dir,
-                os_slash_str(),
-                os_slash_str(),
-                os_slash_str(),
-                os_slash_str(),
+                OS_SLASH,
+                OS_SLASH,
+                OS_SLASH,
+                OS_SLASH,
             );
             match std::fs::read_to_string(&path_to_spec_template) {
                 Ok(v) => v,

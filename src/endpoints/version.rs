@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use crate::structs::AppSettings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use crate::utils::response::ok_json_response;
 use rocket::http::ContentType;
 use rocket::response::status;
@@ -26,11 +26,11 @@ pub fn get_version(state: &State<AppSettings>) -> status::Custom<(ContentType, S
     let path_to_walk = format!(
         "{}{}{}{}{}{}{}",
         &state.app_resources_dir,
-        os_slash_str(),
+        OS_SLASH,
         "app_resources",
-        os_slash_str(),
+        OS_SLASH,
         "product",
-        os_slash_str(),
+        OS_SLASH,
         "product_resources"
     );
     if Path::new(&path_to_walk).exists() {

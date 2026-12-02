@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use crate::utils::response::{not_ok_i18n_json_response, ok_json_response};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -19,13 +19,13 @@ pub async fn content_template(
     let path_to_serve = format!(
         "{}{}{}{}{}{}{}{}{}",
         &state.app_resources_dir,
-        os_slash_str(),
+        OS_SLASH,
         "templates",
-        os_slash_str(),
+        OS_SLASH,
         "content_templates",
-        os_slash_str(),
+        OS_SLASH,
         template_name.clone(),
-        os_slash_str(),
+        OS_SLASH,
         filename.clone()
     );
 

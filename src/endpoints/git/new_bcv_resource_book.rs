@@ -1,7 +1,7 @@
 use crate::structs::{AppSettings, BurritoMetadata, NewBcvResourceBookForm};
 use crate::utils::files::load_struct;
 use crate::utils::burrito::{ingredients_metadata_from_files, ingredients_scopes_from_files};
-use crate::utils::paths::{check_local_path_components, os_slash_str, repo_metadata_path};
+use crate::utils::paths::{check_local_path_components, OS_SLASH, repo_metadata_path};
 use crate::utils::response::{
     not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -53,9 +53,9 @@ pub async fn new_bcv_resource_book(
         let full_repo_dir = format!(
             "{}{}_local_{}_local_{}{}",
             repo_dir_path,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
             &repo_name
         );
         let path_to_repo_metadata = repo_metadata_path(&full_repo_dir);
@@ -107,20 +107,20 @@ pub async fn new_bcv_resource_book(
         let path_to_tsv_template = format!(
             "{}{}app_resources{}tsv{}{}.tsv",
             &state.app_resources_dir,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
             flavor_abbreviation
         );
         let path_to_new_book = format!(
             "{}{}_local_{}_local_{}{}{}ingredients{}{}.tsv",
             repo_dir_path,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
             &repo_name,
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
             &json_form.book_code
         );
         match copy_dir(&path_to_tsv_template, &path_to_new_book) {
@@ -139,12 +139,12 @@ pub async fn new_bcv_resource_book(
         let path_to_repo_vrs = format!(
             "{}{}_local_{}_local_{}{}{}ingredients{}vrs.json",
             repo_dir_path,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
             &repo_name,
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
         );
         // Does that repo VRS file exist?
         let repo_vrs_found = Path::new(&path_to_repo_vrs).is_file();
@@ -167,10 +167,10 @@ pub async fn new_bcv_resource_book(
             let path_to_template_vrs = format!(
                 "{}{}templates{}content_templates{}vrs{}{}.json",
                 &state.app_resources_dir,
-                os_slash_str(),
-                os_slash_str(),
-                os_slash_str(),
-                os_slash_str(),
+                OS_SLASH,
+                OS_SLASH,
+                OS_SLASH,
+                OS_SLASH,
                 json_form.vrs_name.clone().unwrap(),
             );
             // -- is there a template file for that vrs_name? If not die

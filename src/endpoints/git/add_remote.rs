@@ -1,6 +1,6 @@
 use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
-use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str};
+use crate::utils::paths::{check_path_components, check_path_string_components, OS_SLASH};
 use crate::utils::response::{
     not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
     not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
@@ -60,7 +60,7 @@ pub async fn add_remote_to_repo(
                 repo_dir_string = format!("{}{}", "/", repo_dir_string);
             }
 
-            let path = format!("{}{}{}", &repo_dir_string, os_slash_str(), &remote_url);
+            let path = format!("{}{}{}", &repo_dir_string, OS_SLASH, &remote_url);
 
             remote_url = format!("file://{}", path.replace('\\', "/"));
         }

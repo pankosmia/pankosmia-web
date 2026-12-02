@@ -1,6 +1,6 @@
 use crate::structs::{AppSettings, Upload};
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use crate::utils::response::{not_ok_json_response, ok_json_response};
 use rocket::form::Form;
 use rocket::http::{ContentType, Status};
@@ -26,8 +26,8 @@ pub async fn write_temp_file(
     let destination = format!(
         "{}{}temp{}{}",
         state.working_dir.clone(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
         &temp_id
     );
     // Move uploaded file to specified location

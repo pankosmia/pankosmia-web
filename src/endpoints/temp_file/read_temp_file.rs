@@ -1,7 +1,7 @@
 use crate::structs::{AppSettings, BytesOrError};
 use crate::utils::i18n::do_i18n;
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -19,8 +19,8 @@ pub async fn read_temp_file(
     let path_to_serve = format!(
         "{}{}temp{}{}",
         state.working_dir.clone(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
         &temp_id
     );
     match std::fs::read(path_to_serve) {
@@ -56,8 +56,8 @@ pub async fn read_temp_file_as_html(
     let path_to_serve = format!(
         "{}{}temp{}{}",
         state.working_dir.clone(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
         &temp_id
     );
     match std::fs::read(path_to_serve) {

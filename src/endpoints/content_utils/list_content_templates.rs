@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use crate::utils::response::{
     not_ok_directory_read_error_json_response, not_ok_i18n_json_response,
     ok_json_response,
@@ -21,9 +21,9 @@ pub fn list_content_templates(state: &State<AppSettings>) -> status::Custom<(Con
     let templates_dir = format!(
         "{}{}{}{}{}",
         root_path,
-        os_slash_str(),
+        OS_SLASH,
         "templates",
-        os_slash_str(),
+        OS_SLASH,
         "content_templates"
     );
     let template_paths = match std::fs::read_dir(&templates_dir) {

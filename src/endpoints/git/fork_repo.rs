@@ -1,6 +1,6 @@
 use crate::structs::{AppSettings, BurritoMetadata, EditMetadataRecord};
 use crate::utils::files::load_struct;
-use crate::utils::paths::{check_path_components, check_path_string_components, os_slash_str, repo_metadata_path};
+use crate::utils::paths::{check_path_components, check_path_string_components, OS_SLASH, repo_metadata_path};
 use crate::utils::response::{
     not_ok_metadata_parse_error_json_response,
     not_ok_metadata_to_json_error_json_response,
@@ -51,7 +51,7 @@ pub async fn fork_repo(
         let full_src_path = format!(
             "{}{}{}",
             &state.repo_dir.lock().unwrap(),
-            os_slash_str(),
+            OS_SLASH,
             &repo_path.display().to_string()
         );
         // Src repo must exist
@@ -67,7 +67,7 @@ pub async fn fork_repo(
         let full_target_path = format!(
             "{}{}{}",
             &state.repo_dir.lock().unwrap(),
-            os_slash_str(),
+            OS_SLASH,
             &target_path
         );
         // Target repo dir must not exist
@@ -168,9 +168,9 @@ pub async fn fork_repo(
             let path_to_gitignore_template = format!(
                 "{}{}templates{}content_templates{}gitignore.txt",
                 &state.app_resources_dir,
-                os_slash_str(),
-                os_slash_str(),
-                os_slash_str(),
+                OS_SLASH,
+                OS_SLASH,
+                OS_SLASH,
             );
             let gitignore_string = match std::fs::read_to_string(&path_to_gitignore_template) {
                 Ok(v) => v,
@@ -185,7 +185,7 @@ pub async fn fork_repo(
                 }
             };
             let path_to_repo_gitignore =
-                format!("{}{}.gitignore", full_target_path, os_slash_str(), );
+                format!("{}{}.gitignore", full_target_path, OS_SLASH, );
             match std::fs::write(path_to_repo_gitignore, &gitignore_string) {
                 Ok(_) => (),
                 Err(e) => {

@@ -1,6 +1,6 @@
 use crate::structs::{AppSettings, BytesOrError};
 use crate::utils::mime::mime_types;
-use crate::utils::paths::{check_path_string_components, os_slash_str};
+use crate::utils::paths::{check_path_string_components, OS_SLASH};
 use crate::utils::response::not_ok_i18n_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
@@ -21,13 +21,13 @@ pub async fn product_content_catalog(
         let path_to_serve = format!(
             "{}{}{}{}{}{}{}{}{}",
             &state.app_resources_dir,
-            os_slash_str(),
+            OS_SLASH,
             "app_resources",
-            os_slash_str(),
+            OS_SLASH,
             "product",
-            os_slash_str(),
+            OS_SLASH,
             "product_resources",
-            os_slash_str(),
+            OS_SLASH,
             &resource_path
         );
         match std::fs::read(&path_to_serve) {

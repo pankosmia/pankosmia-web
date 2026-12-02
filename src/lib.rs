@@ -16,7 +16,7 @@ use crate::utils::bootstrap::{
 use crate::utils::files::load_json;
 use crate::utils::json::get_string_value_by_key;
 use crate::utils::launch::{add_app_settings, add_catchers, add_routes, add_static_routes, add_logging};
-use crate::utils::paths::{check_sys_path_string_components, home_dir_string, os_slash_str, source_local_setup_path, webfonts_path};
+use crate::utils::paths::{check_sys_path_string_components, home_dir_string, OS_SLASH, source_local_setup_path, webfonts_path};
 pub mod endpoints;
 mod static_vars;
 #[allow(unused_imports)]
@@ -42,18 +42,18 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     let mut product_path = format!(
         "{}{}lib{}app_resources{}product{}product.json",
         binary_parent_dir_path,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     if !std::fs::exists(&product_path).expect("product exists") {
         let app_resources_path = get_string_value_by_key(&launch_config, "app_resources_path");
         product_path = format!(
             "{}{}product{}product.json",
             app_resources_path,
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
         );
     };
     let product_json = match load_json(product_path.as_str()) {
@@ -83,10 +83,10 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     let client_config_path = format!(
         "{}{}lib{}app_resources{}product{}client_config.json",
         binary_parent_dir_path,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     let client_config_json = match load_json(client_config_path.as_str()) {
         Ok(j) => j,
@@ -106,11 +106,11 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     }
 
     // Default workspace path
-    let root_path = home_dir_string() + os_slash_str();
+    let root_path = home_dir_string() + OS_SLASH;
     let mut working_dir_path = format!(
         "{}pankosmia{}{}",
         root_path.clone(),
-        os_slash_str(),
+        OS_SLASH,
         &product_short_name
     );
 
@@ -135,7 +135,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
             &working_dir_path,
         );
     } else {
-        let temp_dir_path = format!("{}{}temp", &working_dir_path, os_slash_str());
+        let temp_dir_path = format!("{}{}temp", &working_dir_path, OS_SLASH);
         if Path::new(&temp_dir_path).exists() {
             match std::fs::remove_dir_all(&temp_dir_path) {
                 Ok(_) => (),
@@ -190,10 +190,10 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     let mut i18n_overrides_path = format!(
         "{}{}lib{}app_resources{}product{}i18n-overrides.json",
         binary_parent_dir_path,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     let i18n_overrides_json: Value;
     if !std::fs::exists(&i18n_overrides_path).expect("i18n_overrides_path exists test") {
@@ -201,9 +201,9 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         i18n_overrides_path = format!(
             "{}{}app_resources{}product{}i18n-overrides.json",
             app_resources_path,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
         );
     }
     i18n_overrides_json = match load_json(i18n_overrides_path.as_str()) {

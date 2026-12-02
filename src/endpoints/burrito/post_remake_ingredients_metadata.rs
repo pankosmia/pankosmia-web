@@ -3,7 +3,7 @@ use crate::utils::files::{load_json, load_struct};
 use crate::utils::burrito::{
     ingredients_metadata_from_files, ingredients_scopes_from_files, scopes_from_plan,
 };
-use crate::utils::paths::{check_path_components, os_slash_str, repo_metadata_path, repo_plan_path};
+use crate::utils::paths::{check_path_components, OS_SLASH, repo_metadata_path, repo_plan_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -32,7 +32,7 @@ pub async fn remake_ingredients_metadata(
     let full_repo_path = format!(
         "{}{}{}",
         state.repo_dir.lock().expect("repo dir lock"),
-        os_slash_str(),
+        OS_SLASH,
         &repo_path.display().to_string()
     );
     if check_path_components(&mut path_components.clone())

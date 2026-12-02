@@ -3,7 +3,7 @@ use crate::utils::burrito::{copy_gitignore_template, copy_vrs_template, language
 use crate::utils::files::{load_json, paths_to_new_burrito};
 use crate::utils::git::{add_and_commit_repo, init_repo};
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::{os_slash_str, repo_metadata_path, repo_ingredients_dir};
+use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
@@ -65,9 +65,9 @@ pub fn new_bcv_resource_repo(
     let path_to_tsv_catalog = format!(
         "{}{}app_resources{}tsv{}templates.json",
         &state.app_resources_dir,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     // Load tsv catalog
     let tsv_catalog = match load_json(&path_to_tsv_catalog) {
@@ -111,11 +111,11 @@ pub fn new_bcv_resource_repo(
     let path_to_template = format!(
         "{}{}templates{}content_templates{}{}{}metadata.json",
         &state.app_resources_dir,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
         tsv_type_flavor,
-        os_slash_str(),
+        OS_SLASH,
     );
     if !std::path::Path::new(&path_to_template).is_file() {
         return not_ok_i18n_json_response(
@@ -261,9 +261,9 @@ pub fn new_bcv_resource_repo(
         let path_to_tsv_template = format!(
             "{}{}app_resources{}tsv{}{}.tsv",
             &state.app_resources_dir,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
             json_form.tsv_type
         );
         let tsv_string = match std::fs::read_to_string(&path_to_tsv_template) {
@@ -309,8 +309,8 @@ pub fn new_bcv_resource_repo(
         let path_to_tsv_destination = format!(
             "{}{}ingredients{}{}.tsv",
             &path_to_new_repo,
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
             json_form.book_code.clone().unwrap(),
         );
         match std::fs::write(path_to_tsv_destination, tsv_string) {

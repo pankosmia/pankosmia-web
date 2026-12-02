@@ -4,7 +4,7 @@ use crate::utils::response::ok_json_response;
 use rocket::http::{ContentType};
 use rocket::response::status;
 use rocket::{get, State};
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 
 /// *`GET /model`*
 ///
@@ -19,8 +19,8 @@ pub fn list_llm_models(state: &State<AppSettings>) -> status::Custom<(ContentTyp
     let llm_models_path = format!(
         "{}{}blobs{}llm_models",
         &working_path,
-        os_slash_str(),
-        os_slash_str()
+        OS_SLASH,
+        OS_SLASH
     );
     let llm_paths = match std::fs::read_dir(llm_models_path) {
         Ok(sp) => sp,
@@ -45,7 +45,7 @@ pub fn list_llm_models(state: &State<AppSettings>) -> status::Custom<(ContentTyp
         let non_quantized_path = format!(
             "{}{}model.onnx",
             &llm_path_string,
-            os_slash_str()
+            OS_SLASH
         );
         if Path::new(&non_quantized_path).exists() {
             repos.push((format!("{}", &llm_leaf_string), false))
@@ -53,7 +53,7 @@ pub fn list_llm_models(state: &State<AppSettings>) -> status::Custom<(ContentTyp
         let quantized_path = format!(
             "{}{}model.quant.onnx",
             &llm_path_string,
-            os_slash_str()
+            OS_SLASH
         );
         if Path::new(&quantized_path).exists() {
             repos.push((format!("{}", &llm_leaf_string), true))

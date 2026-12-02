@@ -5,7 +5,7 @@ use walkdir::WalkDir;
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 use std::io::{Read, Write};
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 
 /// Make a zip archive as a temporary file, from ingredients under the specified path, and return the temporary file path.
 pub fn make_zip_file(path_to_zip: &String) -> NamedTempFile {
@@ -76,7 +76,7 @@ pub async fn unpack_zip_file(archive_path: NamedTempFile, destination: String,on
         let full_out_path = format!(
             "{}{}{}",
             destination,
-            os_slash_str(),
+            OS_SLASH,
             trimmed_path.display().to_string()
         );
         let out_path_parent = std::path::Path::new(&full_out_path).parent().expect("parent");

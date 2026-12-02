@@ -1,17 +1,17 @@
 use crate::utils::files::load_json;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 
 pub fn canonical_book_codes(app_resources_dir: String) -> Vec<String> {
     let versification_path = format!(
         "{}{}{}{}{}{}{}{}eng.json",
         app_resources_dir,
-        os_slash_str(),
+        OS_SLASH,
         "templates",
-        os_slash_str(),
+        OS_SLASH,
         "content_templates",
-        os_slash_str(),
+        OS_SLASH,
         "vrs",
-        os_slash_str(),
+        OS_SLASH,
     );
 
     let mut books = Vec::new();

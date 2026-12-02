@@ -1,6 +1,6 @@
 use crate::structs::{AppSettings, BurritoMetadata, EditMetadataRecord};
 use crate::utils::files::load_struct;
-use crate::utils::paths::{check_path_components, os_slash_str, repo_metadata_path};
+use crate::utils::paths::{check_path_components, OS_SLASH, repo_metadata_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -45,7 +45,7 @@ pub async fn post_edit_metadata(
     let full_repo_path = format!(
         "{}{}{}",
         state.repo_dir.lock().expect("repo dir lock"),
-        os_slash_str(),
+        OS_SLASH,
         &repo_path.display().to_string()
     );
     if check_path_components(&mut path_components.clone())
