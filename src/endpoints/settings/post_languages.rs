@@ -1,7 +1,7 @@
 use crate::structs::AppSettings;
 use crate::utils::client::Clients;
 use crate::utils::files::write_user_settings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use crate::utils::response::{
     not_ok_i18n_json_response,
     not_ok_user_settings_write_error_json_response,
@@ -27,7 +27,7 @@ pub fn post_languages(
     let language_vec: Vec<String> = languages
         .display()
         .to_string()
-        .split(os_slash_str())
+        .split(OS_SLASH)
         .map(|s| s.to_string())
         .collect();
     if language_vec.len() == 0 {

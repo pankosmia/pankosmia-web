@@ -2,7 +2,7 @@ use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
 use crate::utils::paths::home_dir_string;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, OS_SLASH};
 use crate::utils::response::{
     not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
     not_ok_bad_repo_json_response, not_ok_offline_json_response,
@@ -52,15 +52,15 @@ pub async fn push_repo(
             Some(std::path::Path::new(&format!(
                 "{}{}.ssh{}id_{}.pub",
                 home_dir_string(),
-                os_slash_str(),
-                os_slash_str(),
+                OS_SLASH,
+                OS_SLASH,
                 &json_form.cred_type
             ))),
             std::path::Path::new(&format!(
                 "{}{}.ssh{}id_{}",
                 home_dir_string(),
-                os_slash_str(),
-                os_slash_str(),
+                OS_SLASH,
+                OS_SLASH,
                 &json_form.cred_type
             )),
             match &json_form.pass_key {

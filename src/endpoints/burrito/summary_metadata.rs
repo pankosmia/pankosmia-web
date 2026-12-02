@@ -3,7 +3,7 @@ use rocket::response::status;
 use rocket::{get, State};
 use std::path::{Components, PathBuf};
 use crate::structs::{AppSettings, MetadataSummary};
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, OS_SLASH};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_json_response,
 };
@@ -39,9 +39,9 @@ pub async fn summary_metadata(
         let path_to_serve = format!(
             "{}{}{}{}metadata.json",
             state.repo_dir.lock().unwrap().clone(),
-            os_slash_str(),
+            OS_SLASH,
             &repo_path.display().to_string(),
-            os_slash_str()
+            OS_SLASH
         );
         let summary = summary_metadata_from_file(path_to_serve).unwrap_or_else(|_| MetadataSummary {
             name: "? Bad Metadata JSON ?".to_string(),

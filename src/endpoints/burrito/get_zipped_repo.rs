@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::structs::BytesOrError;
 use crate::utils::json_responses::make_augmented_bad_json_data_response;
 use crate::utils::i18n::do_i18n;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, OS_SLASH};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{get, State};
@@ -27,7 +27,7 @@ pub async fn get_zipped_repo(
         let path_to_repo = format!(
             "{}{}{}",
             state.repo_dir.lock().unwrap().clone(),
-            os_slash_str(),
+            OS_SLASH,
             &repo_path.display().to_string()
         );
         if !std::path::Path::new(&path_to_repo).is_dir() {

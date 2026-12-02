@@ -3,7 +3,7 @@ use crate::structs::{
 };
 use crate::utils::bcv_ref::canonical_book_codes;
 use crate::utils::files::load_json;
-use crate::utils::paths::{os_slash_str, versification_template_path, repo_ingredient_path};
+use crate::utils::paths::{OS_SLASH, versification_template_path, repo_ingredient_path};
 use crate::utils::time::utc_now_timestamp_string;
 use chksum_md5::chksum;
 use jiff::{self, Timestamp};
@@ -55,9 +55,9 @@ pub(crate) fn copy_gitignore_template(
     let path_to_gitignore_template = format!(
         "{}{}templates{}content_templates{}gitignore.txt",
         app_resources_dir,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     let gitignore_string = match std::fs::read_to_string(&path_to_gitignore_template) {
         Ok(v) => v,
@@ -68,7 +68,7 @@ pub(crate) fn copy_gitignore_template(
             )))
         }
     };
-    let path_to_repo_gitignore = format!("{}{}.gitignore", repo_dir, os_slash_str(),);
+    let path_to_repo_gitignore = format!("{}{}.gitignore", repo_dir, OS_SLASH,);
     match std::fs::write(path_to_repo_gitignore, &gitignore_string) {
         Ok(_) => Ok(()),
         Err(e) => Err(PankosmiaError(format!(
@@ -107,9 +107,9 @@ pub(crate) fn language_name_from_code(
         let path_to_language_lookup = format!(
             "{}{}app_resources{}lookups{}bcp47-language_codes.json",
             app_resources_dir,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
         );
 
         let language_lookup_json = match load_json(&path_to_language_lookup) {
@@ -250,11 +250,11 @@ pub fn ingredients_metadata_from_files(
         if Path::new(&entry_string).is_file() {
             let truncated_entry_string = entry_string.replace(&repo_path, "");
             if !truncated_entry_string.starts_with(".")
-                && !truncated_entry_string.contains(format!("{}.", os_slash_str()).as_str())
+                && !truncated_entry_string.contains(format!("{}.", OS_SLASH).as_str())
             {
                 let mut ingredient_scope: Option<Value> = None;
                 let entry_copy = truncated_entry_string.clone();
-                let file_path_parts: Vec<_> = entry_copy.split(os_slash_str()).collect();
+                let file_path_parts: Vec<_> = entry_copy.split(OS_SLASH).collect();
                 let file_name_parts: Vec<_> = file_path_parts.last().unwrap().split(".").collect();
                 if file_name_parts.len() < 2 {
                     continue;

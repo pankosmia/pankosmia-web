@@ -2,7 +2,7 @@ use crate::utils::client::Clients;
 use crate::utils::files::{copy_and_customize_webfont_css, customize_and_copy_template_file};
 use crate::utils::files::{load_and_substitute_json, load_json};
 use crate::utils::json::get_string_value_by_key;
-use crate::utils::paths::{app_setup_path, app_state_path, maybe_os_quoted_path_str, os_slash_str, user_settings_path, i18n_path, client_build_path};
+use crate::utils::paths::{app_setup_path, app_state_path, maybe_os_quoted_path_str, OS_SLASH, user_settings_path, i18n_path, client_build_path};
 use copy_dir::copy_dir;
 use serde_json::{json, Map, Value};
 use std::io::Write;
@@ -23,7 +23,7 @@ pub(crate) fn initialize_working_dir(
         }
     };
     // Make temp dir
-    let temp_dir_path = format!("{}{}temp", &working_dir_path, os_slash_str());
+    let temp_dir_path = format!("{}{}temp", &working_dir_path, OS_SLASH);
     match fs::create_dir_all(temp_dir_path) {
         Ok(_) => {}
         Err(e) => {
@@ -34,7 +34,7 @@ pub(crate) fn initialize_working_dir(
         }
     };
     // Make blob dir
-    let blob_dir_path = format!("{}{}blobs", &working_dir_path, os_slash_str());
+    let blob_dir_path = format!("{}{}blobs", &working_dir_path, OS_SLASH);
     match fs::create_dir_all(blob_dir_path) {
         Ok(_) => {}
         Err(e) => {
@@ -46,7 +46,7 @@ pub(crate) fn initialize_working_dir(
     };
     // Copy user_settings file to working dir
     let user_settings_template_path =
-        format!("{}templates{}user_settings.json", &app_resources_dir_path, os_slash_str());
+        format!("{}templates{}user_settings.json", &app_resources_dir_path, OS_SLASH);
     let user_settings = user_settings_path(working_dir_path);
     match customize_and_copy_template_file(
         &user_settings_template_path,
@@ -186,7 +186,7 @@ pub(crate) fn copy_and_customize_webfonts(
             let font_filename = format!(
                 "{}{}pankosmia-{}.css",
                 &target_path,
-                os_slash_str(),
+                OS_SLASH,
                 font_name
             );
             if Path::new(&font_filename).is_file() {
@@ -293,12 +293,12 @@ pub(crate) fn build_client_record(app_resources_path: &String, client_record: &V
         client_path = format!(
                 "{}{}clients{}{}",
                 app_resources_path,
-                os_slash_str(),
-                os_slash_str(),
+                OS_SLASH,
+                OS_SLASH,
                 client_path
             );
     };
-    let client_metadata_path = format!("{}{}pankosmia_metadata.json", client_path, os_slash_str());
+    let client_metadata_path = format!("{}{}pankosmia_metadata.json", client_path, OS_SLASH);
     let metadata_json = match load_json(client_metadata_path.as_str()) {
         Ok(json) => json,
         Err(e) => {
@@ -309,7 +309,7 @@ pub(crate) fn build_client_record(app_resources_path: &String, client_record: &V
                 )}
             };
     // Get storage_id
-    let client_storage_id_path = format!("{}{}storage_id.json", client_path, os_slash_str());
+    let client_storage_id_path = format!("{}{}storage_id.json", client_path, OS_SLASH);
     let storage_id_string = match load_json(client_storage_id_path.as_str()) {
         Ok(json) => {
             let storage_id = json["id"].as_str().expect("storage_id as str");
@@ -376,7 +376,7 @@ pub(crate) fn build_client_record(app_resources_path: &String, client_record: &V
     let package_json_path = format!(
         "{}{}package.json",
         &client_path,
-        os_slash_str()
+        OS_SLASH
     );
     let package_json = match load_json(package_json_path.as_str()) {
         Ok(json) => json,
@@ -450,7 +450,7 @@ pub(crate) fn build_clients_and_i18n(
         let client_metadata_path = format!(
             "{}{}pankosmia_metadata.json",
             &client_record.path,
-            os_slash_str()
+            OS_SLASH
         );
         let metadata_json = match load_json(client_metadata_path.as_str()) {
             Ok(json) => json,

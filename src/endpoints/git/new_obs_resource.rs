@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::burrito::{copy_gitignore_template, language_name_from_code};
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::{os_slash_str, repo_metadata_path, repo_ingredients_dir};
+use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_language_name_not_found_json_response,
@@ -50,10 +50,10 @@ pub fn new_obs_resource_repo(
     let path_to_template = format!(
         "{}{}templates{}content_templates{}text_stories{}metadata.json",
         &state.app_resources_dir,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     if !std::path::Path::new(&path_to_template).is_file() {
         return not_ok_i18n_json_response(
@@ -122,10 +122,10 @@ pub fn new_obs_resource_repo(
     let path_to_ingredients_template = format!(
         "{}{}templates{}content_templates{}text_stories{}ingredients",
         &state.app_resources_dir,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     let path_to_ingredients = repo_ingredients_dir(&path_to_new_repo);
     match copy_dir(&path_to_ingredients_template, &path_to_ingredients) {

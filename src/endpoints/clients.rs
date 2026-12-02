@@ -1,7 +1,7 @@
 use crate::structs::{AppSettings, Client};
 use crate::utils::files::load_json;
 use crate::utils::client::{public_serialize_clients, Clients};
-use crate::utils::paths::{client_settings_dir_path, os_slash_str};
+use crate::utils::paths::{client_settings_dir_path, OS_SLASH};
 use crate::utils::response::{
     not_ok_i18n_json_response, ok_i18n_json_response, ok_json_response,
 };
@@ -59,7 +59,7 @@ pub fn client_interfaces(state: &State<AppSettings>, clients: &State<Clients>) -
         let mut endpoints_map = BTreeMap::new();
         // Get pankosmia_metadata json
         let client_path = client_record.path;
-        let client_md_path = format!("{}{}pankosmia_metadata.json", &client_path, os_slash_str());
+        let client_md_path = format!("{}{}pankosmia_metadata.json", &client_path, OS_SLASH);
         let metadata_json = match load_json(&client_md_path) {
             Ok(j) => j,
             Err(e) => {
@@ -173,7 +173,7 @@ pub fn get_client_settings(
             let client_settings_path = format!(
                 "{}{}{}.json",
                 client_settings_dir_path(&working_dir),
-                os_slash_str(),
+                OS_SLASH,
                 c.id.clone()
             );
             ok_json_response(fs::read_to_string(&client_settings_path).unwrap_or("{}".to_string()))
@@ -226,7 +226,7 @@ pub async fn post_client_settings(
                 fs::create_dir_all(&settings_dir).expect("mkdir client settings");
             }
             let client_settings_path =
-                format!("{}{}{}.json", &settings_dir, os_slash_str(), c.id.clone());
+                format!("{}{}{}.json", &settings_dir, OS_SLASH, c.id.clone());
             let file_handle = fs::File::create(&client_settings_path).expect("create file handle");
             serde_json::to_writer_pretty(file_handle, &settings_json).expect("write json");
             ok_i18n_json_response(state, "clients", "settings_written", vec![])

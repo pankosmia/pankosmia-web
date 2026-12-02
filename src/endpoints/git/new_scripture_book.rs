@@ -3,7 +3,7 @@ use crate::structs::{
 };
 use crate::utils::burrito::{ingredients_metadata_from_files, ingredients_scopes_from_files};
 use crate::utils::files::{load_json, load_struct};
-use crate::utils::paths::{check_local_path_components, os_slash_str};
+use crate::utils::paths::{check_local_path_components, OS_SLASH};
 use crate::utils::response::{
     not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -56,15 +56,15 @@ pub async fn new_scripture_book(
         let full_repo_dir = format!(
             "{}{}_local_{}_local_{}{}",
             repo_dir_path,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
             &repo_name
         );
         let path_to_repo_metadata = format!(
             "{}{}metadata.json",
             full_repo_dir,
-            os_slash_str(),
+            OS_SLASH,
         );
         let mut metadata_struct: BurritoMetadata = match load_struct(&path_to_repo_metadata) {
             Ok(v) => v,
@@ -100,10 +100,10 @@ pub async fn new_scripture_book(
         let path_to_usfm_template = format!(
             "{}{}templates{}content_templates{}text_translation{}book.usfm",
             &state.app_resources_dir,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
         );
         let mut usfm_string = match std::fs::read_to_string(&path_to_usfm_template) {
             Ok(v) => v,
@@ -128,12 +128,12 @@ pub async fn new_scripture_book(
             let path_to_repo_vrs = format!(
                 "{}{}_local_{}_local_{}{}{}ingredients{}vrs.json",
                 repo_dir_path,
-                os_slash_str(),
-                os_slash_str(),
-                os_slash_str(),
+                OS_SLASH,
+                OS_SLASH,
+                OS_SLASH,
                 &repo_name,
-                os_slash_str(),
-                os_slash_str(),
+                OS_SLASH,
+                OS_SLASH,
             );
             // Does that repo VRS file exist?
             let repo_vrs_found = Path::new(&path_to_repo_vrs).is_file();
@@ -156,10 +156,10 @@ pub async fn new_scripture_book(
                 let path_to_template_vrs = format!(
                     "{}{}templates{}content_templates{}vrs{}{}.json",
                     &state.app_resources_dir,
-                    os_slash_str(),
-                    os_slash_str(),
-                    os_slash_str(),
-                    os_slash_str(),
+                    OS_SLASH,
+                    OS_SLASH,
+                    OS_SLASH,
+                    OS_SLASH,
                     json_form.vrs_name.clone().unwrap(),
                 );
                 // -- is there a template file for that vrs_name? If not die
@@ -245,12 +245,12 @@ pub async fn new_scripture_book(
         let path_to_new_book = format!(
             "{}{}_local_{}_local_{}{}{}ingredients{}{}.usfm",
             repo_dir_path,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
             &repo_name,
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
             &json_form.book_code
         );
         match std::fs::write(path_to_new_book, &usfm_string) {

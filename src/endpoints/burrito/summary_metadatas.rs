@@ -1,7 +1,7 @@
 use crate::structs::AppSettings;
 use crate::structs::MetadataSummary;
 use crate::utils::burrito::summary_metadata_from_file;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use crate::utils::response::ok_json_response;
 use rocket::http::ContentType;
 use rocket::response::status;
@@ -85,9 +85,9 @@ pub fn summary_metadatas(
                 let metadata_path = format!(
                     "{}{}{}{}metadata.json",
                     state.repo_dir.lock().unwrap().clone(),
-                    os_slash_str(),
+                    OS_SLASH,
                     &repo_url_string,
-                    os_slash_str()
+                    OS_SLASH
                 );
                 let summary =
                     summary_metadata_from_file(metadata_path).unwrap_or_else(|_| MetadataSummary {

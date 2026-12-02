@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::os_slash_str;
+use crate::utils::paths::OS_SLASH;
 use crate::utils::response::{
     not_ok_directory_read_error_json_response, not_ok_i18n_json_response,
     ok_json_response,
@@ -24,11 +24,11 @@ pub fn list_content_template_filenames(
     let template_dir = format!(
         "{}{}{}{}{}{}{}",
         root_path,
-        os_slash_str(),
+        OS_SLASH,
         "templates",
-        os_slash_str(),
+        OS_SLASH,
         "content_templates",
-        os_slash_str(),
+        OS_SLASH,
         template.clone()
     );
     let filename_paths = match std::fs::read_dir(&template_dir) {

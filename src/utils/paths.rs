@@ -5,12 +5,7 @@ use std::sync::LazyLock;
 use home::home_dir;
 use regex::Regex;
 
-pub(crate) fn os_slash_str() -> &'static str {
-    match env::consts::OS {
-        "windows" => "\\",
-        _ => "/",
-    }
-}
+pub(crate) const OS_SLASH: &str = if cfg!(windows) { "\\" } else { "/" };
 
 pub(crate) fn maybe_os_quoted_path_str(s: String) -> String {
     match env::consts::OS {
@@ -113,7 +108,7 @@ pub(crate) fn check_sys_path_string_components(path_string: String) -> bool {
     }
     let re = Regex::new(r"^[A-Z]:[\\]+").unwrap();
     let truncated_path_string = re.replace(&path_string, "");
-    let path_string_parts = truncated_path_string.split(os_slash_str());
+    let path_string_parts = truncated_path_string.split(OS_SLASH);
     let mut ret = true;
     for path_string_part in path_string_parts {
         if path_string_part.len() < 1 {
@@ -136,51 +131,51 @@ pub(crate) fn home_dir_string() -> String {
 }
 
 pub(crate) fn app_setup_path (working_dir: &String) -> String {
-    format!("{}{}app_setup.json", working_dir, os_slash_str())
+    format!("{}{}app_setup.json", working_dir, OS_SLASH)
 }
 
 pub(crate) fn source_local_setup_path (app_resources_dir: &String) -> String {
-    format!("{}{}setup{}local_setup.json", app_resources_dir, os_slash_str(), os_slash_str())
+    format!("{}{}setup{}local_setup.json", app_resources_dir, OS_SLASH, OS_SLASH)
 }
 
 pub(crate) fn app_state_path (working_dir: &String) -> String {
-    format!("{}{}app_state.json", working_dir, os_slash_str())
+    format!("{}{}app_state.json", working_dir, OS_SLASH)
 }
 
 pub(crate) fn client_settings_dir_path (working_dir: &String) -> String {
-    format!("{}{}client_settings", working_dir, os_slash_str())
+    format!("{}{}client_settings", working_dir, OS_SLASH)
 }
 
 pub(crate) fn user_settings_path (working_dir: &String) -> String {
-    format!("{}{}user_settings.json", working_dir, os_slash_str())
+    format!("{}{}user_settings.json", working_dir, OS_SLASH)
 }
 
 pub(crate) fn webfonts_path (working_dir: &String) -> String {
-    format!("{}{}webfonts", working_dir, os_slash_str())
+    format!("{}{}webfonts", working_dir, OS_SLASH)
 }
 
 pub(crate) fn source_webfonts_path(app_resources_dir: &String) -> String {
-    format!("{}{}webfonts", app_resources_dir, os_slash_str())
+    format!("{}{}webfonts", app_resources_dir, OS_SLASH)
 }
 
 pub(crate) fn source_app_resources_path(app_resources_dir: &String) -> String {
-    format!("{}{}app_resources{}", app_resources_dir, os_slash_str(), os_slash_str())
+    format!("{}{}app_resources{}", app_resources_dir, OS_SLASH, OS_SLASH)
 }
 
 pub(crate) fn i18n_path(working_dir: &str) -> String {
-    format!("{}{}i18n.json", working_dir, os_slash_str())
+    format!("{}{}i18n.json", working_dir, OS_SLASH)
 }
 
 pub(crate) fn repo_metadata_path(repo_path: &str) -> String {
-    format!("{}{}metadata.json", repo_path, os_slash_str())
+    format!("{}{}metadata.json", repo_path, OS_SLASH)
 }
 
 pub(crate) fn repo_ingredients_dir(repo_path: &str) -> String {
-    format!("{}{}ingredients", repo_path, os_slash_str())
+    format!("{}{}ingredients", repo_path, OS_SLASH)
 }
 
 pub(crate) fn repo_ingredient_path(repo_path: &str, ingredient_path: &str) -> String {
-    format!("{}{}{}", repo_ingredients_dir(repo_path), os_slash_str(), ingredient_path)
+    format!("{}{}{}", repo_ingredients_dir(repo_path), OS_SLASH, ingredient_path)
 }
 
 pub(crate) fn repo_plan_path(repo_path: &str) -> String {
@@ -188,7 +183,7 @@ pub(crate) fn repo_plan_path(repo_path: &str) -> String {
 }
 
 pub(crate) fn join_path(parts: &[&str]) -> String {
-    parts.join(os_slash_str())
+    parts.join(OS_SLASH)
 }
 
 pub(crate) fn repo_full_path(repo_dir: &str, repo_path: &Path) -> String {
@@ -215,7 +210,7 @@ mod tests {
 
     #[test]
     fn repo_path_helpers_join_with_os_slash() {
-        let s = os_slash_str();
+        let s = OS_SLASH;
         assert_eq!(repo_metadata_path("r"), format!("r{}metadata.json", s));
         assert_eq!(repo_ingredients_dir("r"), format!("r{}ingredients", s));
         assert_eq!(repo_ingredient_path("r", "a.usfm"), format!("r{}ingredients{}a.usfm", s, s));

@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, OS_SLASH};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
@@ -73,7 +73,7 @@ pub async fn post_zipped_repo(
     let full_repo_path = format!(
         "{}{}{}",
         state.repo_dir.lock().unwrap(),
-        os_slash_str(),
+        OS_SLASH,
         &repo_path.display().to_string()
     );
     if check_path_components(&mut path_components.clone()) {

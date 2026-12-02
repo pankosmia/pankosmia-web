@@ -1,6 +1,6 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, OS_SLASH};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_offline_json_response,
     not_ok_i18n_json_response, ok_ok_json_response,
@@ -60,11 +60,11 @@ pub async fn clone_repo(
         let local_path_str = format!(
             "{}{}{}{}{}{}{}",
             state.repo_dir.lock().unwrap().clone(),
-            os_slash_str(),
+            OS_SLASH,
             source,
-            os_slash_str(),
+            OS_SLASH,
             org,
-            os_slash_str(),
+            OS_SLASH,
             repo.as_str(),
         );
         let local_path = Path::new(&local_path_str);

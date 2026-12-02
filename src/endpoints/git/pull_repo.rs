@@ -171,7 +171,7 @@ pub async fn pull_repo(
                     merge_type = "up-to-date";
                 }
                 /*let metadata_path =
-                    format!("{}{}metadata.json", &repo_path_string, os_slash_str(),);
+                    format!("{}{}metadata.json", &repo_path_string, OS_SLASH,);
                 std::fs::File::open(&metadata_path)
                     .expect("Could not open metadata file")
                     .set_modified(SystemTime::now())

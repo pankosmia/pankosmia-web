@@ -1,5 +1,5 @@
 use crate::structs::AppSettings;
-use crate::utils::paths::{check_path_components, os_slash_str};
+use crate::utils::paths::{check_path_components, OS_SLASH};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
@@ -128,7 +128,7 @@ pub async fn remake_burrito_from_zip(
     let full_repo_path = format!(
         "{}{}{}",
         state.repo_dir.lock().unwrap(),
-        os_slash_str(),
+        OS_SLASH,
         &repo_path.display().to_string()
     );
     if check_path_components(&mut path_components.clone()) {
@@ -144,8 +144,8 @@ pub async fn remake_burrito_from_zip(
         let temp_zip_path = format!(
             "{}{}temp{}{}",
             state.working_dir.clone(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
             &temp_id
         );
         let temp_path = Path::new(&temp_zip_path);
@@ -158,7 +158,7 @@ pub async fn remake_burrito_from_zip(
                 vec![temp_id.to_string()],
             );
         }
-        let temp_dir_base = format!("{}{}temp", state.working_dir.clone(), os_slash_str(),);
+        let temp_dir_base = format!("{}{}temp", state.working_dir.clone(), OS_SLASH,);
         // Copy upload to temp file we manage
         let named_temp = NamedTempFile::new().expect("tempfile for zip check");
         copy(temp_path, named_temp.path()).expect("copy temp zip to NamedTempFile");

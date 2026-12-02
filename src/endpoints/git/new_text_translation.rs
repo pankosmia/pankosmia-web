@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::burrito::{copy_gitignore_template, copy_vrs_template, language_name_from_code};
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::{os_slash_str, repo_metadata_path, repo_ingredients_dir};
+use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
@@ -65,10 +65,10 @@ pub fn new_text_translation_repo(
     let path_to_template = format!(
         "{}{}templates{}content_templates{}text_translation{}metadata.json",
         &state.app_resources_dir,
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
-        os_slash_str(),
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
+        OS_SLASH,
     );
     if !std::path::Path::new(&path_to_template).is_file() {
         return not_ok_i18n_json_response(
@@ -218,10 +218,10 @@ pub fn new_text_translation_repo(
         let path_to_usfm_template = format!(
             "{}{}templates{}content_templates{}text_translation{}book.usfm",
             &state.app_resources_dir,
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
+            OS_SLASH,
         );
         let mut usfm_string = match std::fs::read_to_string(&path_to_usfm_template) {
             Ok(v) => v,
@@ -338,8 +338,8 @@ pub fn new_text_translation_repo(
         let path_to_usfm_destination = format!(
             "{}{}ingredients{}{}.usfm",
             &path_to_new_repo,
-            os_slash_str(),
-            os_slash_str(),
+            OS_SLASH,
+            OS_SLASH,
             json_form.book_code.clone().unwrap(),
         );
         match std::fs::write(path_to_usfm_destination, usfm_string) {
