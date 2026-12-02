@@ -1,5 +1,7 @@
+use std::collections::HashSet;
 use std::env;
 use std::path::{Components, Path};
+use std::sync::LazyLock;
 use home::home_dir;
 use regex::Regex;
 
@@ -17,33 +19,11 @@ pub(crate) fn maybe_os_quoted_path_str(s: String) -> String {
     }
 }
 
-pub(crate) fn forbidden_path_strings() -> Vec<String> {
-    Vec::from([
-        "..".to_string(),
-        "~".to_string(),
-        "/".to_string(),
-        "\\".to_string(),
-        "&".to_string(),
-        "*".to_string(),
-        "+".to_string(),
-        "|".to_string(),
-        " ".to_string(),
-        "?".to_string(),
-        "#".to_string(),
-        "%".to_string(),
-        "{".to_string(),
-        "}".to_string(),
-        "<".to_string(),
-        ">".to_string(),
-        "$".to_string(),
-        "!".to_string(),
-        "'".to_string(),
-        "\"".to_string(),
-        ":".to_string(),
-        ";".to_string(),
-        "`".to_string(),
-        "=".to_string(),
-    ])
+static FORBIDDEN_PATH_CHARS: LazyLock<HashSet<char>> =
+    LazyLock::new(|| "~/\\&*+| ?#%{}<>$!'\":;`=".chars().collect());
+
+pub(crate) fn contains_forbidden_path_string(s: &str) -> bool {
+    s.contains("..") || s.chars().any(|c| FORBIDDEN_PATH_CHARS.contains(&c))
 }
 
 pub(crate) fn check_path_components(path_components: &mut Components<'_>) -> bool {
@@ -65,11 +45,8 @@ pub(crate) fn check_path_components1(path_components: &mut Components<'_>, min_l
         if path_string.starts_with(".") {
             return false;
         }
-        for forbidden_string in forbidden_path_strings() {
-            if path_string.contains(&forbidden_string) {
-                ret = false;
-                break;
-            }
+        if contains_forbidden_path_string(&path_string) {
+            ret = false;
         }
     }
     ret
@@ -93,11 +70,8 @@ pub(crate) fn check_local_path_components(path_components: &mut Components<'_>) 
         if path_string.starts_with(".") {
             return false;
         }
-        for forbidden_string in forbidden_path_strings() {
-            if path_string.contains(&forbidden_string) {
-                ret = false;
-                break;
-            }
+        if contains_forbidden_path_string(&path_string) {
+            ret = false;
         }
         path_n += 1;
     }
@@ -126,11 +100,8 @@ pub(crate) fn check_dir_path_string_components(path_string: String) -> bool {
         if path_string_part.starts_with(".") {
             return false;
         }
-        for forbidden_string in forbidden_path_strings() {
-            if path_string_part.contains(&forbidden_string) {
-                ret = false;
-                break;
-            }
+        if contains_forbidden_path_string(&path_string_part) {
+            ret = false;
         }
     }
     ret
@@ -148,11 +119,8 @@ pub(crate) fn check_sys_path_string_components(path_string: String) -> bool {
         if path_string_part.len() < 1 {
             return false;
         }
-        for forbidden_string in forbidden_path_strings() {
-            if path_string_part.contains(&forbidden_string) {
-                ret = false;
-                break;
-            }
+        if contains_forbidden_path_string(&path_string_part) {
+            ret = false;
         }
     }
     ret
