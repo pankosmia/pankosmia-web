@@ -3,7 +3,7 @@ use crate::structs::{
 };
 use crate::utils::bcv_ref::canonical_book_codes;
 use crate::utils::files::load_json;
-use crate::utils::paths::{OS_SLASH, versification_template_path, repo_ingredient_path};
+use crate::utils::paths::{repo_ingredient_path, versification_template_path, OS_SLASH};
 use crate::utils::time::utc_now_timestamp_string;
 use chksum_md5::chksum;
 use jiff::{self, Timestamp};
@@ -54,10 +54,7 @@ pub(crate) fn copy_gitignore_template(
     // Copy gitignore file
     let path_to_gitignore_template = format!(
         "{}{}templates{}content_templates{}gitignore.txt",
-        app_resources_dir,
-        OS_SLASH,
-        OS_SLASH,
-        OS_SLASH,
+        app_resources_dir, OS_SLASH, OS_SLASH, OS_SLASH,
     );
     let gitignore_string = match std::fs::read_to_string(&path_to_gitignore_template) {
         Ok(v) => v,
@@ -106,10 +103,7 @@ pub(crate) fn language_name_from_code(
         // Read language lookup
         let path_to_language_lookup = format!(
             "{}{}app_resources{}lookups{}bcp47-language_codes.json",
-            app_resources_dir,
-            OS_SLASH,
-            OS_SLASH,
-            OS_SLASH,
+            app_resources_dir, OS_SLASH, OS_SLASH, OS_SLASH,
         );
 
         let language_lookup_json = match load_json(&path_to_language_lookup) {
@@ -178,7 +172,10 @@ pub(crate) fn summary_metadata_from_file(
     let epoch_timestamp: u64 =
         match jiff::fmt::temporal::DateTimeParser::new().parse_timestamp(timestamp_str) {
             Ok(ts) => ts.as_second().try_into().expect("ts as sec"),
-            Err(_) => Timestamp::UNIX_EPOCH.as_second().try_into().expect("unix epoch as second"),
+            Err(_) => Timestamp::UNIX_EPOCH
+                .as_second()
+                .try_into()
+                .expect("unix epoch as second"),
         };
     Ok(MetadataSummary {
         name: raw_metadata_struct["identification"]["name"]["en"]
@@ -246,7 +243,11 @@ pub fn ingredients_metadata_from_files(
 ) -> BTreeMap<String, BurritoMetadataIngredient> {
     let mut ingredients = BTreeMap::new();
     for entry in WalkDir::new(&repo_path) {
-        let entry_string = entry.expect("ingredients entry string").path().display().to_string();
+        let entry_string = entry
+            .expect("ingredients entry string")
+            .path()
+            .display()
+            .to_string();
         if Path::new(&entry_string).is_file() {
             let truncated_entry_string = entry_string.replace(&repo_path, "");
             if !truncated_entry_string.starts_with(".")
@@ -255,7 +256,11 @@ pub fn ingredients_metadata_from_files(
                 let mut ingredient_scope: Option<Value> = None;
                 let entry_copy = truncated_entry_string.clone();
                 let file_path_parts: Vec<_> = entry_copy.split(OS_SLASH).collect();
-                let file_name_parts: Vec<_> = file_path_parts.last().expect("file name parts").split(".").collect();
+                let file_name_parts: Vec<_> = file_path_parts
+                    .last()
+                    .expect("file name parts")
+                    .split(".")
+                    .collect();
                 if file_name_parts.len() < 2 {
                     continue;
                 }
@@ -377,37 +382,72 @@ pub fn edit_metadata(
     // Update timestamps, revision
     let now_time = utc_now_timestamp_string();
     // - meta timestamp
-    let mut meta_obj: Map<String, Value> = metadata_struct
-        .meta
-        .as_object()
-        .expect("meta object")
-        .clone();
+    let mut meta_obj: Map<String, Value> = match metadata_struct.meta.as_object() {
+        Some(o) => o.clone(),
+        None => return Err(PankosmiaError("no_meta_object".to_string())),
+    };
     meta_obj.insert("dateCreated".to_string(), Value::String(now_time.clone()));
-    metadata_struct.meta = serde_json::to_value(meta_obj).expect("meta map to value");
+    metadata_struct.meta = match serde_json::to_value(meta_obj) {
+        Ok(s) => s,
+        Err(e) => {
+            return Err(PankosmiaError(format!(
+                "could_not_make_value_from_meta : {}",
+                e
+            )))
+        }
+    };
     // - find identification abbr object (needed to find timestamp and revision)
-    let mut identification_obj: Map<String, Value> = metadata_struct
-        .identification
-        .as_object()
-        .expect("identification as object")
-        .clone();
-    let mut primary_obj = identification_obj["primary"]
-        .as_object()
-        .expect("primary as object")
-        .clone();
-    let first_primary_org_tuple = primary_obj.iter().next().expect("first org");
+    let mut identification_obj: Map<String, Value> =
+        match metadata_struct.identification.as_object() {
+            Some(o) => o.clone(),
+            None => {
+                return Err(PankosmiaError(
+                    "could_not_make_object_from_identification".to_string(),
+                ))
+            }
+        };
+    let mut primary_obj = match identification_obj["primary"].as_object() {
+        Some(o) => o.clone(),
+        None => {
+            return Err(PankosmiaError(
+                "could_not_make_object_from_primary".to_string(),
+            ))
+        }
+    };
+    let first_primary_org_tuple = match primary_obj.iter().next() {
+        Some(f) => f,
+        None => {
+            return Err(PankosmiaError(
+                "could_not_get_first_primary_org_tuple".to_string(),
+            ))
+        }
+    };
     let first_primary_org_key = first_primary_org_tuple.0;
-    let mut first_primary_org = first_primary_org_tuple
-        .1
-        .as_object()
-        .expect("org object")
-        .clone();
-    let first_primary_abbr_tuple = first_primary_org.iter().next().expect("first abbr");
+    let mut first_primary_org = match first_primary_org_tuple.1.as_object() {
+        Some(o) => o.clone(),
+        None => {
+            return Err(PankosmiaError(
+                "could_not_get_first_primary_org".to_string(),
+            ))
+        }
+    };
+    let first_primary_abbr_tuple = match first_primary_org.iter().next() {
+        Some(t) => t.clone(),
+        None => {
+            return Err(PankosmiaError(
+                "could_not_get_first_primary_org_abbr_tuple".to_string(),
+            ))
+        }
+    };
     let first_primary_abbr_key = first_primary_abbr_tuple.0;
-    let mut first_primary_abbr = first_primary_abbr_tuple
-        .1
-        .as_object()
-        .expect("abbr object")
-        .clone();
+    let mut first_primary_abbr = match first_primary_abbr_tuple.1.as_object() {
+        Some(o) => o.clone(),
+        None => {
+            return Err(PankosmiaError(
+                "could_not_get_first_primary_org_abbr".to_string(),
+            ))
+        }
+    };
     let new_revision = Uuid::new_v4().to_string();
     first_primary_abbr.insert("revision".to_string(), Value::String(new_revision));
     // - identification timestamp
@@ -416,42 +456,75 @@ pub fn edit_metadata(
     // Update primary in identification
     first_primary_org.insert(
         first_primary_abbr_key.clone(),
-        serde_json::to_value(first_primary_abbr).expect("abbr value"),
+        match serde_json::to_value(first_primary_abbr) {
+            Ok(v) => v,
+            Err(e) => {
+                return Err(PankosmiaError(format!(
+                    "could_not_make_value_from_primary_abbr : {}",
+                    e
+                )))
+            }
+        },
     );
     primary_obj.insert(
         first_primary_org_key.clone(),
-        serde_json::to_value(first_primary_org).expect("org value"),
+        match serde_json::to_value(first_primary_org) {
+            Ok(v) => v,
+            Err(e) => {
+                return Err(PankosmiaError(format!(
+                    "could_not_make_value_from_first_primary_org : {}",
+                    e
+                )))
+            }
+        },
     );
     identification_obj.insert("primary".to_string(), Value::Object(primary_obj));
 
     // Edit identity info (name, description, abbreviation)
     // Directly in identification as lang/text tuples
-    let mut name_obj = identification_obj["name"]
-        .as_object()
-        .expect("identification name as object")
-        .clone();
+    let mut name_obj = match identification_obj["name"].as_object() {
+        Some(o) => o.clone(),
+        None => {
+            return Err(PankosmiaError(
+                "could_not_get_identification_name_as_object".to_string(),
+            ))
+        }
+    };
     name_obj.insert("en".to_string(), Value::String(edits.name.clone()));
     identification_obj.insert("name".to_string(), Value::Object(name_obj.clone()));
 
-    let mut description_obj = match identification_obj["description"]
-        .as_object() {
-            Some(o) => o,
-            None => &name_obj
-        }
-        .clone();
+    let mut description_obj = match identification_obj["description"].as_object() {
+        Some(o) => o.clone(),
+        None => name_obj.clone(),
+    };
     description_obj.insert("en".to_string(), Value::String(edits.description.clone()));
     identification_obj.insert("description".to_string(), Value::Object(description_obj));
 
-    let mut abbreviation_obj = identification_obj["abbreviation"]
-        .as_object()
-        .expect("identification abbreviation as object")
-        .clone();
+    let mut abbreviation_obj = match identification_obj["abbreviation"]
+        .as_object() {
+            Some(o) => o.clone(),
+            None => {
+            return Err(PankosmiaError(
+                "could_not_get_identification_abbr_as_object".to_string(),
+            ))
+        }
+
+        };
     abbreviation_obj.insert("en".to_string(), Value::String(edits.abbreviation.clone()));
     identification_obj.insert("abbreviation".to_string(), Value::Object(abbreviation_obj));
 
     // Update identification
     metadata_struct.identification =
-        serde_json::to_value(identification_obj).expect("new identification");
+        match serde_json::to_value(identification_obj) {
+                        Ok(v) => v,
+            Err(e) => {
+                return Err(PankosmiaError(format!(
+                    "could_not_make_value_from_new_identification : {}",
+                    e
+                )))
+            }
+
+        };
 
     // Edit language (code => tag, name => BTreeMap, scriptDirection => Option)
     // Need if no language_name, look up from code
@@ -477,17 +550,16 @@ pub fn edit_metadata(
     metadata_struct.languages[0].scriptDirection = Some(edits.script_direction.clone());
 
     // Edit copyright shortStatements which may not exist beforehand
-    let mut short_statements_array = match metadata_struct.copyright["shortStatements"]
-        .as_array(){
-            Some (a) => a.clone(),
-            None => {
-                metadata_struct.copyright["shortStatements"] = json!([{}]);
-                match metadata_struct.copyright["shortStatements"].as_array() {
-                    Some(a2) => a2.clone(),
-                    None => panic!("No shortStatements array after attempting to add it")
-                }
+    let mut short_statements_array = match metadata_struct.copyright["shortStatements"].as_array() {
+        Some(a) => a.clone(),
+        None => {
+            metadata_struct.copyright["shortStatements"] = json!([{}]);
+            match metadata_struct.copyright["shortStatements"].as_array() {
+                Some(a2) => a2.clone(),
+                None => panic!("No shortStatements array after attempting to add it"),
             }
-        };
+        }
+    };
     let mut short_statement = short_statements_array[0]
         .as_object_mut()
         .expect("shortStatement object")
