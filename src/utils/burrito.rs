@@ -476,11 +476,18 @@ pub fn edit_metadata(
         .insert("en".to_string(), language_name);
     metadata_struct.languages[0].scriptDirection = Some(edits.script_direction.clone());
 
-    // Edit copyright
-    let mut short_statements_array = metadata_struct.copyright["shortStatements"]
-        .as_array()
-        .expect("shortStatements array")
-        .clone();
+    // Edit copyright shortStatements which may not exist beforehand
+    let mut short_statements_array = match metadata_struct.copyright["shortStatements"]
+        .as_array(){
+            Some (a) => a.clone(),
+            None => {
+                metadata_struct.copyright["shortStatements"] = json!([{}]);
+                match metadata_struct.copyright["shortStatements"].as_array() {
+                    Some(a2) => a2.clone(),
+                    None => panic!("No shortStatements array after attempting to add it")
+                }
+            }
+        };
     let mut short_statement = short_statements_array[0]
         .as_object_mut()
         .expect("shortStatement object")
