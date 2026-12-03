@@ -37,7 +37,7 @@ pub(crate) fn copy_vrs_template(
     };
     // Write it out to new repo
     let path_to_repo_versification = repo_ingredient_path(repo_dir, "vrs.json");
-    let versification_string = serde_json::to_string(&versification_schema).unwrap();
+    let versification_string = serde_json::to_string(&versification_schema).expect("vrs to string");
     match std::fs::write(path_to_repo_versification, &versification_string) {
         Ok(_) => Ok(versification_schema),
         Err(e) => Err(PankosmiaError(format!(
@@ -86,7 +86,7 @@ pub(crate) fn language_name_from_code(
     // Custom language begins with x- and name must be provided
     // Non-custom language must be in lookup, provided name is ignored
     // First regex validate the bcp47 string
-    let bcp_regex = Regex::new("^(((en-GB-oed|i-ami|i-bnn|i-default|i-enochian|i-hak|i-klingon|i-lux|i-mingo|i-navajo|i-pwn|i-tao|i-tay|i-tsu|sgn-BE-FR|sgn-BE-NL|sgn-CH-DE)|(art-lojban|cel-gaulish|no-bok|no-nyn|zh-guoyu|zh-hakka|zh-min|zh-min-nan|zh-xiang))|((([A-Za-z]{2,3}(-([A-Za-z]{3}(-[A-Za-z]{3}){0,2}))?)|[A-Za-z]{4}|[A-Za-z]{5,8})(-([A-Za-z]{4}))?(-([A-Za-z]{2}|[0-9]{3}))?(-([A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*(-([0-9A-WY-Za-wy-z](-[A-Za-z0-9]{2,8})+))*(-(x(-[A-Za-z0-9]{1,8})+))?)|(x(-[A-Za-z0-9]{1,8})+))$").unwrap();
+    let bcp_regex = Regex::new("^(((en-GB-oed|i-ami|i-bnn|i-default|i-enochian|i-hak|i-klingon|i-lux|i-mingo|i-navajo|i-pwn|i-tao|i-tay|i-tsu|sgn-BE-FR|sgn-BE-NL|sgn-CH-DE)|(art-lojban|cel-gaulish|no-bok|no-nyn|zh-guoyu|zh-hakka|zh-min|zh-min-nan|zh-xiang))|((([A-Za-z]{2,3}(-([A-Za-z]{3}(-[A-Za-z]{3}){0,2}))?)|[A-Za-z]{4}|[A-Za-z]{5,8})(-([A-Za-z]{4}))?(-([A-Za-z]{2}|[0-9]{3}))?(-([A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*(-([0-9A-WY-Za-wy-z](-[A-Za-z0-9]{2,8})+))*(-(x(-[A-Za-z0-9]{1,8})+))?)|(x(-[A-Za-z0-9]{1,8})+))$").expect("bcp regex");
     if !bcp_regex.is_match(&language_code) {
         return Err(PankosmiaError(format!(
             "Language code '{}' is not Scripture Burrito schema valid",
@@ -177,13 +177,13 @@ pub(crate) fn summary_metadata_from_file(
     let timestamp_str = repo_obj["timestamp"].as_str().expect("timestamp as str");
     let epoch_timestamp: u64 =
         match jiff::fmt::temporal::DateTimeParser::new().parse_timestamp(timestamp_str) {
-            Ok(ts) => ts.as_second().try_into().unwrap(),
-            Err(_) => Timestamp::UNIX_EPOCH.as_second().try_into().unwrap(),
+            Ok(ts) => ts.as_second().try_into().expect("ts as sec"),
+            Err(_) => Timestamp::UNIX_EPOCH.as_second().try_into().expect("unix epoch as second"),
         };
     Ok(MetadataSummary {
         name: raw_metadata_struct["identification"]["name"]["en"]
             .as_str()
-            .unwrap()
+            .expect("en name as str")
             .to_string(),
         description: match raw_metadata_struct["identification"]["description"]["en"].clone() {
             Value::String(v) => v.as_str().to_string(),
@@ -202,19 +202,19 @@ pub(crate) fn summary_metadata_from_file(
         },
         flavor_type: raw_metadata_struct["type"]["flavorType"]["name"]
             .as_str()
-            .unwrap()
+            .expect("flavorType name")
             .to_string(),
         flavor: raw_metadata_struct["type"]["flavorType"]["flavor"]["name"]
             .as_str()
-            .unwrap()
+            .expect("flavor name")
             .to_string(),
         language_code: raw_metadata_struct["languages"][0]["tag"]
             .as_str()
-            .unwrap()
+            .expect("first language tag")
             .to_string(),
         language_name: raw_metadata_struct["languages"][0]["name"]["en"]
             .as_str()
-            .unwrap()
+            .expect("first language en name")
             .to_string(),
         script_direction: match raw_metadata_struct["languages"][0]["scriptDirection"].clone() {
             Value::String(v) => v.as_str().to_string(),
@@ -232,7 +232,7 @@ pub(crate) fn summary_metadata_from_file(
 
 pub(crate) fn destination_parent(destination: String) -> String {
     let mut destination_steps: Vec<_> = destination.split("/").collect();
-    destination_steps.pop().unwrap();
+    destination_steps.pop().expect("destination steps pop");
     let destination_steps_array = destination_steps
         .iter()
         .map(|e| format!("{:?}", e).replace("\"", ""))
@@ -246,7 +246,7 @@ pub fn ingredients_metadata_from_files(
 ) -> BTreeMap<String, BurritoMetadataIngredient> {
     let mut ingredients = BTreeMap::new();
     for entry in WalkDir::new(&repo_path) {
-        let entry_string = entry.unwrap().path().display().to_string();
+        let entry_string = entry.expect("ingredients entry string").path().display().to_string();
         if Path::new(&entry_string).is_file() {
             let truncated_entry_string = entry_string.replace(&repo_path, "");
             if !truncated_entry_string.starts_with(".")
@@ -255,7 +255,7 @@ pub fn ingredients_metadata_from_files(
                 let mut ingredient_scope: Option<Value> = None;
                 let entry_copy = truncated_entry_string.clone();
                 let file_path_parts: Vec<_> = entry_copy.split(OS_SLASH).collect();
-                let file_name_parts: Vec<_> = file_path_parts.last().unwrap().split(".").collect();
+                let file_name_parts: Vec<_> = file_path_parts.last().expect("file name parts").split(".").collect();
                 if file_name_parts.len() < 2 {
                     continue;
                 }
@@ -267,7 +267,7 @@ pub fn ingredients_metadata_from_files(
                 }
                 let file_part1 = file_name_parts[0];
                 // Scope
-                let bible_regex = Regex::new("^[1-6A-Z]{3}$").unwrap();
+                let bible_regex = Regex::new("^[1-6A-Z]{3}$").expect("Bible regex");
                 let book_string = file_part1.to_string();
                 if bible_regex.is_match(&file_part1)
                     && canonical_book_codes(app_resources_dir.clone()).contains(&book_string)
@@ -275,10 +275,10 @@ pub fn ingredients_metadata_from_files(
                     ingredient_scope = Some(json!({file_part1.to_string(): []}));
                 }
                 // Size
-                let ingredient_size = fs::metadata(&entry_string).unwrap().len();
+                let ingredient_size = fs::metadata(&entry_string).expect("ingredient size").len();
                 // md5
-                let chk_file = File::open(&entry_string).unwrap();
-                let ingredient_md5 = chksum(chk_file).unwrap().to_string();
+                let chk_file = File::open(&entry_string).expect("Open chk file");
+                let ingredient_md5 = chksum(chk_file).expect("ingredient md5").to_string();
                 // mimeType
                 let ingredient_mime_type = match mime_infer::from_path(&entry_string).first() {
                     Some(mime_type) => mime_type.to_string(),
@@ -321,8 +321,8 @@ pub fn ingredients_scopes_from_files(
         match value.clone().scope {
             None => {}
             Some(_) => {
-                let scope_object_value = value.clone().scope.unwrap();
-                let scope_object = scope_object_value.as_object().unwrap();
+                let scope_object_value = value.clone().scope.expect("scope object value");
+                let scope_object = scope_object_value.as_object().expect("scope object");
                 for (jk, jv) in scope_object {
                     scopes.insert(jk.to_string(), jv.clone());
                 }
@@ -431,11 +431,13 @@ pub fn edit_metadata(
         .expect("identification name as object")
         .clone();
     name_obj.insert("en".to_string(), Value::String(edits.name.clone()));
-    identification_obj.insert("name".to_string(), Value::Object(name_obj));
+    identification_obj.insert("name".to_string(), Value::Object(name_obj.clone()));
 
-    let mut description_obj = identification_obj["description"]
-        .as_object()
-        .expect("identification description as object")
+    let mut description_obj = match identification_obj["description"]
+        .as_object() {
+            Some(o) => o,
+            None => &name_obj
+        }
         .clone();
     description_obj.insert("en".to_string(), Value::String(edits.description.clone()));
     identification_obj.insert("description".to_string(), Value::Object(description_obj));
