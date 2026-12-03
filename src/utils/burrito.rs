@@ -500,31 +500,27 @@ pub fn edit_metadata(
     description_obj.insert("en".to_string(), Value::String(edits.description.clone()));
     identification_obj.insert("description".to_string(), Value::Object(description_obj));
 
-    let mut abbreviation_obj = match identification_obj["abbreviation"]
-        .as_object() {
-            Some(o) => o.clone(),
-            None => {
+    let mut abbreviation_obj = match identification_obj["abbreviation"].as_object() {
+        Some(o) => o.clone(),
+        None => {
             return Err(PankosmiaError(
                 "could_not_get_identification_abbr_as_object".to_string(),
             ))
         }
-
-        };
+    };
     abbreviation_obj.insert("en".to_string(), Value::String(edits.abbreviation.clone()));
     identification_obj.insert("abbreviation".to_string(), Value::Object(abbreviation_obj));
 
     // Update identification
-    metadata_struct.identification =
-        match serde_json::to_value(identification_obj) {
-                        Ok(v) => v,
-            Err(e) => {
-                return Err(PankosmiaError(format!(
-                    "could_not_make_value_from_new_identification : {}",
-                    e
-                )))
-            }
-
-        };
+    metadata_struct.identification = match serde_json::to_value(identification_obj) {
+        Ok(v) => v,
+        Err(e) => {
+            return Err(PankosmiaError(format!(
+                "could_not_make_value_from_new_identification : {}",
+                e
+            )))
+        }
+    };
 
     // Edit language (code => tag, name => BTreeMap, scriptDirection => Option)
     // Need if no language_name, look up from code
@@ -560,10 +556,14 @@ pub fn edit_metadata(
             }
         }
     };
-    let mut short_statement = short_statements_array[0]
-        .as_object_mut()
-        .expect("shortStatement object")
-        .clone();
+    let mut short_statement = match short_statements_array[0].as_object_mut() {
+        Some(o) => o.clone(),
+        None => {
+            return Err(PankosmiaError(
+                "could_not_get_shortStatement_object".to_string(),
+            ))
+        }
+    };
     short_statement.insert("en".to_string(), Value::from(edits.copyright.clone()));
     short_statements_array[0] = Value::from(short_statement);
     metadata_struct.copyright["shortStatements"] = Value::from(short_statements_array);
