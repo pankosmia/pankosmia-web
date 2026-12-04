@@ -1,0 +1,13 @@
+/* Copyright (c) 2000-2023, SIL International (https://www.sil.org/) with Reserved Font Names "Gentium" and "SIL".*/
+/* This Font Software is licensed under the SIL Open Font License, Version 1.1. See https://openfontlicense.org/ .*/
+
+/* normal */
+@font-face {
+  font-family: 'Pankosmia-Gentium';
+  font-style: normal;
+  font-weight: normal; /* 400 Normal (Regular) */
+  src: url(./gentium/Gentium-Regular.woff2);
+  font-feature-settings: %%FONTFEATURES%%;
+  -moz-font-font-feature-settings: %%FONTFEATURES%%;
+  -webkit-font-feature-settings: %%FONTFEATURES%%;
+}
