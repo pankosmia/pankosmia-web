@@ -19,6 +19,31 @@ impl fmt::Display for PankosmiaError {
 
 impl std::error::Error for PankosmiaError {}
 
+/// The Burrito metadata JSON does not have the shape that an edit requires.
+/// Each variant carries the dotted path of the offending element.
+#[derive(Debug, PartialEq)]
+pub enum BurritoMetadataShapeError {
+    MissingKey(String),
+    NotObject(String),
+    NotArray(String),
+    Empty(String),
+    Language(String),
+}
+
+impl fmt::Display for BurritoMetadataShapeError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Self::MissingKey(path) => write!(f, "Burrito metadata has no '{}'", path),
+            Self::NotObject(path) => write!(f, "Burrito metadata '{}' is not an object", path),
+            Self::NotArray(path) => write!(f, "Burrito metadata '{}' is not an array", path),
+            Self::Empty(path) => write!(f, "Burrito metadata '{}' is empty", path),
+            Self::Language(msg) => write!(f, "Burrito metadata language error: {}", msg),
+        }
+    }
+}
+
+impl std::error::Error for BurritoMetadataShapeError {}
+
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Bcv {
     pub book_code: String,

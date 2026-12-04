@@ -771,6 +771,11 @@
         "fr": "Impossible de modifier les métadonnées : {}",
         "es": "No se pudieron editar los metadatos: {}"
       },
+      "burrito_metadata_shape_error": {
+        "en": "Burrito metadata does not have the expected structure: {}",
+        "fr": "Les métadonnées Burrito n'ont pas la structure attendue : {}",
+        "es": "Los metadatos Burrito no tienen la estructura esperada: {}"
+      },
       "resource_not_found": {
         "en": "Resource at URL {} was not found",
         "fr": "La ressource à l'URL {} n'a pas été trouvée",

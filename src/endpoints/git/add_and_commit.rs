@@ -1,23 +1,24 @@
 use crate::structs::{AppSettings, BurritoMetadata};
 use crate::utils::files::load_struct;
-use crate::utils::burrito::ingredients_metadata_from_files;
+use crate::utils::burrito_metadata_edit::{
+    remake_burrito_metadata_ingredients, stamp_burrito_metadata,
+};
 use crate::utils::git::add_and_commit_repo;
 use crate::utils::paths::{check_path_components, repo_metadata_path};
 use crate::utils::response::{
+    not_ok_burrito_metadata_shape_error_json_response,
     not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
+    not_ok_metadata_to_json_error_json_response,
     not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,    not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
-use crate::utils::time::utc_now_timestamp_string;
 use git2::Repository;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::serde::json::Json;
 use rocket::serde::Deserialize;
 use rocket::{post, State};
-use serde_json::{Map, Value};
 use std::path::{Components, PathBuf};
-use uuid::Uuid;
 use crate::utils::git::git_repo_path;
 
 /// *`POST /add-and-commit/<repo_path>`*
@@ -72,73 +73,30 @@ pub async fn add_and_commit(
             }
         };
         // Update timestamps & revision
-        let now_time = utc_now_timestamp_string();
-        // - meta timestamp
-        let mut meta_obj: Map<String, Value> = metadata_struct
-            .meta
-            .as_object()
-            .expect("meta object")
-            .clone();
-        meta_obj.insert("dateCreated".to_string(), Value::String(now_time.clone()));
-        metadata_struct.meta = serde_json::to_value(meta_obj).expect("meta map to value");
-        // - find identification abbr object
-        let mut identification_obj: Map<String, Value> = metadata_struct
-            .identification
-            .as_object()
-            .expect("identification as object")
-            .clone();
-        let mut primary_obj = identification_obj["primary"]
-            .as_object()
-            .expect("primary as object")
-            .clone();
-        let first_primary_org_tuple = primary_obj.iter().next().expect("first org");
-        let first_primary_org_key = first_primary_org_tuple.0;
-        let mut first_primary_org = first_primary_org_tuple
-            .1
-            .as_object()
-            .expect("org object")
-            .clone();
-        let first_primary_abbr_tuple = first_primary_org.iter().next().expect("first abbr");
-        let first_primary_abbr_key = first_primary_abbr_tuple.0;
-        let mut first_primary_abbr = first_primary_abbr_tuple
-            .1
-            .as_object()
-            .expect("abbr object")
-            .clone();
-        let new_revision = Uuid::new_v4().to_string();
-        first_primary_abbr.insert("revision".to_string(), Value::String(new_revision));
-        // - identification timestamp
-        first_primary_abbr.insert("timestamp".to_string(), Value::String(now_time));
-        // Update primary in identification
-        first_primary_org.insert(
-            first_primary_abbr_key.clone(),
-            serde_json::to_value(first_primary_abbr).expect("abbr value"),
-        );
-        primary_obj.insert(
-            first_primary_org_key.clone(),
-            serde_json::to_value(first_primary_org).expect("org value"),
-        );
-        // Update metadata struct
-        identification_obj.insert("primary".to_string(), Value::Object(primary_obj));
-        metadata_struct.identification =
-            serde_json::to_value(identification_obj).expect("new identification");
-        // Remake ingredients metadata
-        let app_resources_dir = format!("{}", &state.app_resources_dir);
-        #[allow(irrefutable_let_patterns)]
-        if let mut ingredients = metadata_struct
-            .ingredients
-            .lock()
-            .expect("ingredients lock")
-        {
-            let new_ingredients = ingredients_metadata_from_files(
-                app_resources_dir.clone(),
-                repo_path_string.clone(),
+        if let Err(e) = stamp_burrito_metadata(&mut metadata_struct) {
+            return not_ok_burrito_metadata_shape_error_json_response(
+                state,
+                Status::BadRequest,
+                vec![e.to_string()],
             );
-            *ingredients = new_ingredients;
         }
+        // Remake ingredients metadata
+        remake_burrito_metadata_ingredients(
+            &mut metadata_struct,
+            &state.app_resources_dir,
+            &repo_path_string,
+        );
         // Write metadata
-        let new_metadata_string =
-            serde_json::to_string(&metadata_struct).expect("new metadata string");
+        let new_metadata_string = match serde_json::to_string(&metadata_struct) {
+            Ok(s) => s,
+            Err(e) => {
+                return not_ok_metadata_to_json_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec![e.to_string()],
+                )
+            }
+        };
         match std::fs::write(path_to_repo_metadata, new_metadata_string) {
             Ok(_) => (),
             Err(e) => {

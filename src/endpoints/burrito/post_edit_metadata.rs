@@ -5,10 +5,11 @@ use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
     not_ok_metadata_to_json_error_json_response,
-    not_ok_metadata_write_error_json_response, not_ok_i18n_json_response,
+    not_ok_metadata_write_error_json_response,
     ok_ok_json_response,
 };
-use crate::utils::burrito::edit_metadata;
+use crate::utils::burrito_metadata_edit::edit_burrito_metadata;
+use crate::utils::response::not_ok_burrito_metadata_shape_error_json_response;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::serde::json::Json;
@@ -72,16 +73,13 @@ pub async fn post_edit_metadata(
         };
 
         // Do the edits
-        metadata_struct = match edit_metadata(state.app_resources_dir.clone(), metadata_struct, edits) {
-            Ok(ms) => ms,
-            Err(e) => return not_ok_i18n_json_response(
-                    state,
-                    Status::InternalServerError,
-                    "general",
-                    "metadata_edit_error",
-                    vec![e.to_string()],
-                )
-        };
+        if let Err(e) = edit_burrito_metadata(&state.app_resources_dir, &mut metadata_struct, &edits) {
+            return not_ok_burrito_metadata_shape_error_json_response(
+                state,
+                Status::BadRequest,
+                vec![e.to_string()],
+            );
+        }
 
         // Write metadata
         let metadata_output_string = match serde_json::to_string(&metadata_struct) {

@@ -120,5 +120,6 @@ i18n_helper!(not_ok_content_dirs_create_error_json_response, "general", "content
 i18n_helper!(not_ok_unknown_endpoint_name_json_response, "general", "unknown_endpoint_name");
 i18n_helper!(not_ok_metadata_parse_error_json_response, "general", "metadata_parse_error");
 i18n_helper!(not_ok_metadata_load_error_json_response, "general", "metadata_load_error");
+i18n_helper!(not_ok_burrito_metadata_shape_error_json_response, "general", "burrito_metadata_shape_error");
 i18n_helper!(not_ok_metadata_to_json_error_json_response, "general", "metadata_to_json_error");
 i18n_helper!(not_ok_metadata_write_error_json_response, "general", "metadata_write_error");
