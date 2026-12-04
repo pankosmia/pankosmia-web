@@ -4,13 +4,13 @@ use crate::utils::time::utc_now_timestamp_string;
 use serde_json::{json, Map, Value};
 use uuid::Uuid;
 
-type ShapeResult<T> = Result<T, BurritoMetadataShapeError>;
+type BurritoMetadataShapeResult<T> = Result<T, BurritoMetadataShapeError>;
 
 fn child_object_mut<'a>(
     parent: &'a mut Map<String, Value>,
     key: &str,
     path: &str,
-) -> ShapeResult<&'a mut Map<String, Value>> {
+) -> BurritoMetadataShapeResult<&'a mut Map<String, Value>> {
     parent
         .get_mut(key)
         .ok_or_else(|| BurritoMetadataShapeError::MissingKey(path.to_string()))?
@@ -21,7 +21,7 @@ fn child_object_mut<'a>(
 fn first_child_object_mut<'a>(
     parent: &'a mut Map<String, Value>,
     path: &str,
-) -> ShapeResult<&'a mut Map<String, Value>> {
+) -> BurritoMetadataShapeResult<&'a mut Map<String, Value>> {
     parent
         .values_mut()
         .next()
@@ -30,14 +30,14 @@ fn first_child_object_mut<'a>(
         .ok_or_else(|| BurritoMetadataShapeError::NotObject(path.to_string()))
 }
 
-fn identification_mut(metadata: &mut BurritoMetadata) -> ShapeResult<&mut Map<String, Value>> {
+fn identification_mut(metadata: &mut BurritoMetadata) -> BurritoMetadataShapeResult<&mut Map<String, Value>> {
     metadata
         .identification
         .as_object_mut()
         .ok_or_else(|| BurritoMetadataShapeError::NotObject("identification".to_string()))
 }
 
-pub fn stamp_burrito_metadata_meta(metadata: &mut BurritoMetadata, now: &str) -> ShapeResult<()> {
+pub fn stamp_burrito_metadata_meta(metadata: &mut BurritoMetadata, now: &str) -> BurritoMetadataShapeResult<()> {
     metadata
         .meta
         .as_object_mut()
@@ -49,7 +49,7 @@ pub fn stamp_burrito_metadata_meta(metadata: &mut BurritoMetadata, now: &str) ->
 pub fn stamp_burrito_metadata_primary_identification(
     metadata: &mut BurritoMetadata,
     now: &str,
-) -> ShapeResult<()> {
+) -> BurritoMetadataShapeResult<()> {
     let identification = identification_mut(metadata)?;
     let primary = child_object_mut(identification, "primary", "identification.primary")?;
     let org = first_child_object_mut(primary, "identification.primary")?;
@@ -63,7 +63,7 @@ pub fn stamp_burrito_metadata_primary_identification(
 }
 
 /// Updates the meta timestamp and the identification revision and timestamp.
-pub fn stamp_burrito_metadata(metadata: &mut BurritoMetadata) -> ShapeResult<()> {
+pub fn stamp_burrito_metadata(metadata: &mut BurritoMetadata) -> BurritoMetadataShapeResult<()> {
     let now = utc_now_timestamp_string();
     stamp_burrito_metadata_meta(metadata, &now)?;
     stamp_burrito_metadata_primary_identification(metadata, &now)
@@ -72,7 +72,7 @@ pub fn stamp_burrito_metadata(metadata: &mut BurritoMetadata) -> ShapeResult<()>
 pub fn edit_burrito_metadata_identity(
     metadata: &mut BurritoMetadata,
     edits: &EditMetadataRecord,
-) -> ShapeResult<()> {
+) -> BurritoMetadataShapeResult<()> {
     let identification = identification_mut(metadata)?;
     let name = child_object_mut(identification, "name", "identification.name")?;
     name.insert("en".to_string(), Value::String(edits.name.clone()));
@@ -92,7 +92,7 @@ pub fn edit_burrito_metadata_language(
     metadata: &mut BurritoMetadata,
     edits: &EditMetadataRecord,
     app_resources_dir: &String,
-) -> ShapeResult<()> {
+) -> BurritoMetadataShapeResult<()> {
     let language_name = language_name_from_code(
         app_resources_dir,
         edits.language_code.clone(),
@@ -116,7 +116,7 @@ pub fn edit_burrito_metadata_language(
 pub fn edit_burrito_metadata_copyright(
     metadata: &mut BurritoMetadata,
     edits: &EditMetadataRecord,
-) -> ShapeResult<()> {
+) -> BurritoMetadataShapeResult<()> {
     let copyright = metadata
         .copyright
         .as_object_mut()
@@ -142,7 +142,7 @@ pub fn edit_burrito_metadata(
     app_resources_dir: &String,
     metadata: &mut BurritoMetadata,
     edits: &EditMetadataRecord,
-) -> ShapeResult<()> {
+) -> BurritoMetadataShapeResult<()> {
     stamp_burrito_metadata(metadata)?;
     edit_burrito_metadata_identity(metadata, edits)?;
     edit_burrito_metadata_language(metadata, edits, app_resources_dir)?;
