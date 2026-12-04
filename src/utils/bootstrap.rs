@@ -122,7 +122,7 @@ pub(crate) fn load_configs(
         Err(e) => {
             panic!(
                 "Could not read and parse app state JSON file '{}': {}",
-                app_setup_path, e
+                app_state_path, e
             );
         }
     };
