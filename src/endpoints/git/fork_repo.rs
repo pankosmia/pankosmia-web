@@ -13,7 +13,9 @@ use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{post, State};
 use std::path::{Components, PathBuf};
-use crate::utils::burrito::{destination_parent, edit_metadata};
+use crate::utils::burrito::destination_parent;
+use crate::utils::burrito_metadata_edit::edit_burrito_metadata;
+use crate::utils::response::not_ok_burrito_metadata_shape_error_json_response;
 use rocket::serde::json::Json;
 
 /// *`POST /fork/<repo_path>?target_path=<target_path>&delete_src&add_ignore`*
@@ -131,16 +133,13 @@ pub async fn fork_repo(
         };
 
         // - Do the edits
-        metadata_struct = match edit_metadata(state.app_resources_dir.clone(), metadata_struct, edits) {
-            Ok(ms) => ms,
-            Err(e) => return not_ok_i18n_json_response(
-                    state,
-                    Status::InternalServerError,
-                    "general",
-                    "metadata_edit_error",
-                    vec![e.to_string()],
-                )
-        };
+        if let Err(e) = edit_burrito_metadata(&state.app_resources_dir, &mut metadata_struct, &edits) {
+            return not_ok_burrito_metadata_shape_error_json_response(
+                state,
+                Status::BadRequest,
+                vec![e.to_string()],
+            );
+        }
 
         // - Write metadata
         let metadata_output_string = match serde_json::to_string(&metadata_struct) {
