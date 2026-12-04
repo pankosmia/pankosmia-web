@@ -1,0 +1,8 @@
+{
+  "name": "Test",
+  "short_name": "test",
+  "version": "0.1.0",
+  "datetime": "04 Dec 2026 11:35:22 UTC+01:00",
+  "homepage": "foo",
+  "start_offline": true
+}

@@ -1,0 +1,55 @@
+{
+  "core-client-content": [
+    {
+      "id": "config",
+      "i18n": "Config Menu",
+      "fields": [
+        {
+          "id": "archiveMenu",
+          "i18n": "Archive Menu",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "core-contenthandler_text_translation": [
+    {
+      "id": "config",
+      "i18n": "Config Menu",
+      "fields": [
+        {
+          "id": "protestantBooksOnlyCheckbox",
+          "i18n": "Protestant Books Only Checkbox",
+          "value": true
+        },
+        {
+          "id": "protestantBooksOnlyDefaultChecked",
+          "i18n": "Protestant Books Only Default Checked",
+          "value": true
+        }
+      ]
+    }
+  ],
+
+  "_global": [
+    {
+      "id": "internetConfig", 
+      "i18n": "Config Internet",
+      "fields": [
+        {
+          "id": "internetConnectionAccess",
+          "i18n": "Internet Access",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "externalTools",
+      "i18n": "external_tools",
+      "fields": [
+        { "value": true, "i18n": "firefox", "id": "firefox" },
+        { "value": true, "i18n": "ffmpeg", "id": "ffmpeg" }
+      ]
+    }
+  ]
+}

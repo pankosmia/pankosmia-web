@@ -1,0 +1,7 @@
+{
+  "id": "foo",
+  "require": {
+    "net": false
+  },
+  "i18n": {}
+  }

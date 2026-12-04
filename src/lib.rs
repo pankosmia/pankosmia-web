@@ -67,7 +67,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         .as_str()
         .expect("product short name")
         .to_string();
-    println!("Product = {}", &product_short_name);
+    println!("Product = '{}'", &product_short_name);
 
     let product_homepage = match product_json["homepage"].clone() {
         Value::String(h) => h.to_string(),

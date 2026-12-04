@@ -1,0 +1,15 @@
+{
+  "name": "%%CONTENTNAME%%",
+  "description": "%%CONTENTDESCRIPTION%%",
+  "copyright": "%%COPYRIGHT%%",
+  "short_name": "%%CONTENTABBR%%",
+  "versification": "%%CONTENTVERSIFICATION%%",
+  "version":  "%%VERSION%%",
+  "fieldInitialValues": {},
+  "sectionStructure": [
+    {
+      "type": "scripture"
+    }
+  ],
+  "sections": []
+}

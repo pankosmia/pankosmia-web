@@ -1,0 +1,7 @@
+{
+  "clients": [
+    {
+      "path": "%%PANKOSMIADIR%%/foo"
+    }
+  ]
+}

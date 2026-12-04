@@ -1,0 +1,2100 @@
+{
+  "server": {
+    "audio": {
+      "ffmpeg_not_found": {
+        "en": "FFmpeg library not found",
+        "fr": "Bibliothèque FFmpeg non trouvée",
+        "es": "Biblioteca FFmpeg no encontrada"
+      },
+      "project_not_found": {
+        "en": "Project not found: {} ({})",
+        "fr": "Projet non trouvé : {} ({})",
+        "es": "Proyecto no encontrado: {} ({})"
+      },
+      "invalid_project_json": {
+        "en": "Invalid project JSON: {}",
+        "fr": "JSON de projet invalide : {}",
+        "es": "JSON de proyecto no válido: {}"
+      },
+      "project_no_tracks": {
+        "en": "Project has no tracks",
+        "fr": "Le projet n'a aucune piste",
+        "es": "El proyecto no tiene pistas"
+      },
+      "main_track_no_id": {
+        "en": "Main track has no ID",
+        "fr": "La piste principale n'a pas d'identifiant",
+        "es": "La pista principal no tiene identificador"
+      },
+      "main_track_no_edl": {
+        "en": "Main track has no EDL",
+        "fr": "La piste principale n'a pas de liste de montage (EDL)",
+        "es": "La pista principal no tiene lista de edición (EDL)"
+      },
+      "nothing_to_compile": {
+        "en": "Nothing to compile (no audio segments)",
+        "fr": "Rien à compiler (aucun segment audio)",
+        "es": "Nada que compilar (no hay segmentos de audio)"
+      },
+      "ffmpeg_spawn_error": {
+        "en": "FFmpeg spawn error: {}",
+        "fr": "Erreur de lancement de FFmpeg : {}",
+        "es": "Error al iniciar FFmpeg: {}"
+      },
+      "ffmpeg_iter_error": {
+        "en": "FFmpeg iteration error: {}",
+        "fr": "Erreur d'itération de FFmpeg : {}",
+        "es": "Error de iteración de FFmpeg: {}"
+      },
+      "mp3_create_error": {
+        "en": "Failed to create mp3: {}",
+        "fr": "Échec de création du mp3 : {}",
+        "es": "No se pudo crear el mp3: {}"
+      },
+      "audio_content_not_found": {
+        "en": "Audio content not found: {} ({})",
+        "fr": "Contenu audio non trouvé : {} ({})",
+        "es": "Contenido de audio no encontrado: {} ({})"
+      },
+      "no_paragraph_mp3": {
+        "en": "Nothing to compile: no paragraph mp3 found for chapter {} in {}",
+        "fr": "Rien à compiler : aucun mp3 de paragraphe trouvé pour le chapitre {} dans {}",
+        "es": "Nada que compilar: no se encontró ningún mp3 de párrafo para el capítulo {} en {}"
+      },
+      "concat_list_write_error": {
+        "en": "Could not write concat list: {}",
+        "fr": "Impossible d'écrire la liste de concaténation : {}",
+        "es": "No se pudo escribir la lista de concatenación: {}"
+      }
+    },
+    "settings": {
+      "user_settings_write_error": {
+        "en": "Could not write out user settings: {}",
+        "fr": "Impossible d'écrire les paramètres utilisateur : {}",
+        "es": "No se pudo escribir la configuración de usuario: {}"
+      },
+      "no_language_code": {
+        "en": "No language code found",
+        "fr": "Aucun code de langue trouvé",
+        "es": "No se encontró ningún código de idioma"
+      },
+      "bad_language_code": {
+        "en": "Bad language code: {}",
+        "fr": "Mauvais code de langue : {}",
+        "es": "Código de idioma incorrecto: {}"
+      },
+      "css_rewrite_error": {
+        "en": "Could not rewrite CSS: {}",
+        "fr": "Impossible de réécrire le CSS : {}",
+        "es": "No se pudo reescribir el CSS: {}"
+      },
+      "dev_setting_not_found": {
+        "en": "Dev setting '{}' not found",
+        "fr": "Paramètre de développement '{}' non trouvé",
+        "es": "Configuración de desarrollo '{}' no encontrada"
+      },
+      "no_auth_request": {
+        "en": "No auth request record found for {}",
+        "fr": "Aucun enregistrement de demande d'authentification trouvé pour {}",
+        "es": "No se encontró ningún registro de solicitud de autenticación para {}"
+      },
+      "invalid_client_code": {
+        "en": "Invalid client code for {}",
+        "fr": "Code client invalide pour {}",
+        "es": "Código de cliente no válido para {}"
+      },
+      "language_settings_parse_error": {
+        "en": "Could not parse language settings as JSON array: {}",
+        "fr": "Impossible d'analyser les paramètres de langue en tant que tableau JSON : {}",
+        "es": "No se pudo analizar la configuración de idioma como matriz JSON: {}"
+      },
+      "typography_settings_parse_error": {
+        "en": "Could not parse typography settings as JSON object: {}",
+        "fr": "Impossible d'analyser les paramètres de typographie en tant qu'objet JSON : {}",
+        "es": "No se pudo analizar la configuración de tipografía como objeto JSON: {}"
+      }
+    },
+    "git": {
+      "repo_dir_not_git": {
+        "en": "Repo directory '{}' does not exist or does not contain a .git directory",
+        "fr": "Le dossier de dépôt '{}' n'existe pas ou ne contient pas de dossier .git",
+        "es": "El directorio del repositorio '{}' no existe o no contiene un directorio .git"
+      },
+      "repo_open_error": {
+        "en": "Could not open repo: {}",
+        "fr": "Impossible d'ouvrir le dépôt : {}",
+        "es": "No se pudo abrir el repositorio: {}"
+      },
+      "ingredients_dir_create_error": {
+        "en": "Could not create ingredients directory for repo: {}",
+        "fr": "Impossible de créer le dossier d'ingrédients du dépôt : {}",
+        "es": "No se pudo crear el directorio de ingredientes del repositorio: {}"
+      },
+      "language_name_not_found": {
+        "en": "Unable to find language name: {}: {}",
+        "fr": "Impossible de trouver le nom de la langue : {} : {}",
+        "es": "No se pudo encontrar el nombre del idioma: {}: {}"
+      },
+      "new_repo_paths_error": {
+        "en": "Could not get new repo paths: {}",
+        "fr": "Impossible d'obtenir les chemins du nouveau dépôt : {}",
+        "es": "No se pudieron obtener las rutas del nuevo repositorio: {}"
+      },
+      "metadata_template_load_error": {
+        "en": "Could not load metadata template as string: {}",
+        "fr": "Impossible de charger le modèle de métadonnées en tant que chaîne : {}",
+        "es": "No se pudo cargar la plantilla de metadatos como cadena: {}"
+      },
+      "metadata_template_write_error": {
+        "en": "Could not write metadata template to repo: {}",
+        "fr": "Impossible d'écrire le modèle de métadonnées dans le dépôt : {}",
+        "es": "No se pudo escribir la plantilla de metadatos en el repositorio: {}"
+      },
+      "commit_error": {
+        "en": "Could not commit: {}",
+        "fr": "Impossible de valider (commit) : {}",
+        "es": "No se pudo confirmar (commit): {}"
+      },
+      "updated_metadata_write_error": {
+        "en": "Could not write updated metadata to repo: {}",
+        "fr": "Impossible d'écrire les métadonnées mises à jour dans le dépôt : {}",
+        "es": "No se pudieron escribir los metadatos actualizados en el repositorio: {}"
+      },
+      "invalid_remote_name": {
+        "en": "Remote name contains invalid characters",
+        "fr": "Le nom du dépôt distant contient des caractères invalides",
+        "es": "El nombre del remoto contiene caracteres no válidos"
+      },
+      "remote_add_error": {
+        "en": "Could not add remote to repo: {}",
+        "fr": "Impossible d'ajouter le dépôt distant au dépôt : {}",
+        "es": "No se pudo añadir el remoto al repositorio: {}"
+      },
+      "remote_delete_error": {
+        "en": "Could not delete remote from repo: {}",
+        "fr": "Impossible de supprimer le dépôt distant du dépôt : {}",
+        "es": "No se pudo eliminar el remoto del repositorio: {}"
+      },
+      "branches_list_error": {
+        "en": "Could not list branches for repo: {}",
+        "fr": "Impossible de lister les branches du dépôt : {}",
+        "es": "No se pudieron listar las ramas del repositorio: {}"
+      },
+      "remotes_list_error": {
+        "en": "Could not list remotes for repo: {}",
+        "fr": "Impossible de lister les dépôts distants du dépôt : {}",
+        "es": "No se pudieron listar los remotos del repositorio: {}"
+      },
+      "clone_error": {
+        "en": "Could not clone repo: {}",
+        "fr": "Impossible de cloner le dépôt : {}",
+        "es": "No se pudo clonar el repositorio: {}"
+      },
+      "clone_branch_error": {
+        "en": "Could not clone branch {}: {}",
+        "fr": "Impossible de cloner la branche {} : {}",
+        "es": "No se pudo clonar la rama {}: {}"
+      },
+      "gitignore_write_error": {
+        "en": "Could not write gitignore to repo: {}",
+        "fr": "Impossible d'écrire le gitignore dans le dépôt : {}",
+        "es": "No se pudo escribir el gitignore en el repositorio: {}"
+      },
+      "gitignore_template_load_error": {
+        "en": "Could not load gitignore template as string: {}",
+        "fr": "Impossible de charger le modèle gitignore en tant que chaîne : {}",
+        "es": "No se pudo cargar la plantilla gitignore como cadena: {}"
+      },
+      "src_repo_delete_error": {
+        "en": "Could not delete source repo: {}",
+        "fr": "Impossible de supprimer le dépôt source : {}",
+        "es": "No se pudo eliminar el repositorio de origen: {}"
+      },
+      "src_repo_not_found": {
+        "en": "Source repo not found or not a directory",
+        "fr": "Dépôt source non trouvé ou n'est pas un dossier",
+        "es": "Repositorio de origen no encontrado o no es un directorio"
+      },
+      "target_repo_exists": {
+        "en": "Target repo already exists",
+        "fr": "Le dépôt de destination existe déjà",
+        "es": "El repositorio de destino ya existe"
+      },
+      "repo_copy_error": {
+        "en": "Could not copy repo: {}",
+        "fr": "Impossible de copier le dépôt : {}",
+        "es": "No se pudo copiar el repositorio: {}"
+      },
+      "branch_exists": {
+        "en": "Branch {} already exists",
+        "fr": "La branche {} existe déjà",
+        "es": "La rama {} ya existe"
+      },
+      "branch_create_error": {
+        "en": "Could not create branch {}: {}",
+        "fr": "Impossible de créer la branche {} : {}",
+        "es": "No se pudo crear la rama {}: {}"
+      },
+      "head_set_error": {
+        "en": "Could not set head: {}",
+        "fr": "Impossible de définir HEAD : {}",
+        "es": "No se pudo establecer HEAD: {}"
+      },
+      "repo_delete_error": {
+        "en": "Could not delete repo: {}",
+        "fr": "Impossible de supprimer le dépôt : {}",
+        "es": "No se pudo eliminar el repositorio: {}"
+      },
+      "copied_metadata_load_error": {
+        "en": "Could not load copied metadata as string: {}",
+        "fr": "Impossible de charger les métadonnées copiées en tant que chaîne : {}",
+        "es": "No se pudieron cargar los metadatos copiados como cadena: {}"
+      },
+      "metadata_template_not_found": {
+        "en": "Metadata template {} not found",
+        "fr": "Modèle de métadonnées {} non trouvé",
+        "es": "Plantilla de metadatos {} no encontrada"
+      },
+      "tsv_flavor_not_found": {
+        "en": "Could not find flavor in record for {} in TSV catalog JSON",
+        "fr": "Impossible de trouver le flavor dans l'enregistrement de {} dans le JSON du catalogue TSV",
+        "es": "No se pudo encontrar el flavor en el registro de {} en el JSON del catálogo TSV"
+      },
+      "tsv_record_not_found": {
+        "en": "Could not find record for {} in TSV catalog JSON",
+        "fr": "Impossible de trouver l'enregistrement de {} dans le JSON du catalogue TSV",
+        "es": "No se pudo encontrar el registro de {} en el JSON del catálogo TSV"
+      },
+      "tsv_template_json_error": {
+        "en": "Could not load TSV template JSON: {}",
+        "fr": "Impossible de charger le JSON du modèle TSV : {}",
+        "es": "No se pudo cargar el JSON de la plantilla TSV: {}"
+      },
+      "tsv_template_load_error": {
+        "en": "Could not load TSV template {} as string: {}",
+        "fr": "Impossible de charger le modèle TSV {} en tant que chaîne : {}",
+        "es": "No se pudo cargar la plantilla TSV {} como cadena: {}"
+      },
+      "tsv_write_error": {
+        "en": "Could not write TSV to repo: {}",
+        "fr": "Impossible d'écrire le TSV dans le dépôt : {}",
+        "es": "No se pudo escribir el TSV en el repositorio: {}"
+      },
+      "new_book_copy_error": {
+        "en": "Could not copy new book from template to repo: {}",
+        "fr": "Impossible de copier le nouveau livre du modèle vers le dépôt : {}",
+        "es": "No se pudo copiar el nuevo libro de la plantilla al repositorio: {}"
+      },
+      "no_vrs_ingredient": {
+        "en": "No VRS ingredient found in repo and no versification name provided in API call",
+        "fr": "Aucun ingrédient VRS trouvé dans le dépôt et aucun nom de versification fourni dans l'appel d'API",
+        "es": "No se encontró ningún ingrediente VRS en el repositorio y no se proporcionó ningún nombre de versificación en la llamada a la API"
+      },
+      "no_vrs_template": {
+        "en": "No VRS template for {} found in repo and no versification name provided in API call",
+        "fr": "Aucun modèle VRS pour {} trouvé dans le dépôt et aucun nom de versification fourni dans l'appel d'API",
+        "es": "No se encontró ninguna plantilla VRS para {} en el repositorio y no se proporcionó ningún nombre de versificación en la llamada a la API"
+      },
+      "vrs_copy_error": {
+        "en": "Could not copy VRS from template to repo: {}",
+        "fr": "Impossible de copier le VRS du modèle vers le dépôt : {}",
+        "es": "No se pudo copiar el VRS de la plantilla al repositorio: {}"
+      },
+      "book_exists_in_metadata": {
+        "en": "Book '{}' already exists in metadata",
+        "fr": "Le livre '{}' existe déjà dans les métadonnées",
+        "es": "El libro '{}' ya existe en los metadatos"
+      },
+      "ingredients_dir_copy_error": {
+        "en": "Could not copy ingredients directory for repo: {}",
+        "fr": "Impossible de copier le dossier d'ingrédients du dépôt : {}",
+        "es": "No se pudo copiar el directorio de ingredientes del repositorio: {}"
+      },
+      "spec_read_error": {
+        "en": "Could not read supplied spec as JSON: {}",
+        "fr": "Impossible de lire la spécification fournie en tant que JSON : {}",
+        "es": "No se pudo leer la especificación proporcionada como JSON: {}"
+      },
+      "print_spec_template_load_error": {
+        "en": "Could not load print spec template as string: {}",
+        "fr": "Impossible de charger le modèle de spécification d'impression en tant que chaîne : {}",
+        "es": "No se pudo cargar la plantilla de especificación de impresión como cadena: {}"
+      },
+      "print_spec_write_error": {
+        "en": "Could not write print spec to repo: {}",
+        "fr": "Impossible d'écrire la spécification d'impression dans le dépôt : {}",
+        "es": "No se pudo escribir la especificación de impresión en el repositorio: {}"
+      },
+      "usfm_template_load_error": {
+        "en": "Could not load USFM template as string: {}",
+        "fr": "Impossible de charger le modèle USFM en tant que chaîne : {}",
+        "es": "No se pudo cargar la plantilla USFM como cadena: {}"
+      },
+      "usfm_write_error": {
+        "en": "Could not write USFM to repo: {}",
+        "fr": "Impossible d'écrire l'USFM dans le dépôt : {}",
+        "es": "No se pudo escribir el USFM en el repositorio: {}"
+      },
+      "repo_versification_load_error": {
+        "en": "Could not load repo versification JSON: {}",
+        "fr": "Impossible de charger le JSON de versification du dépôt : {}",
+        "es": "No se pudo cargar el JSON de versificación del repositorio: {}"
+      },
+      "repo_max_verses_not_found": {
+        "en": "Could not find maxVerses in versification JSON for this repo",
+        "fr": "Impossible de trouver maxVerses dans le JSON de versification de ce dépôt",
+        "es": "No se pudo encontrar maxVerses en el JSON de versificación de este repositorio"
+      },
+      "repo_book_max_verses_not_found": {
+        "en": "Could not find maxVerses for {} in versification JSON for this repo",
+        "fr": "Impossible de trouver maxVerses pour {} dans le JSON de versification de ce dépôt",
+        "es": "No se pudo encontrar maxVerses para {} en el JSON de versificación de este repositorio"
+      },
+      "versification_object_not_found": {
+        "en": "Could not find versification JSON object for {}",
+        "fr": "Impossible de trouver l'objet JSON de versification pour {}",
+        "es": "No se pudo encontrar el objeto JSON de versificación para {}"
+      },
+      "max_verses_not_found": {
+        "en": "Could not find maxVerses in versification JSON for {}",
+        "fr": "Impossible de trouver maxVerses dans le JSON de versification pour {}",
+        "es": "No se pudo encontrar maxVerses en el JSON de versificación para {}"
+      },
+      "book_max_verses_not_found": {
+        "en": "Could not find maxVerses for {} in versification JSON for {}",
+        "fr": "Impossible de trouver maxVerses pour {} dans le JSON de versification pour {}",
+        "es": "No se pudo encontrar maxVerses para {} en el JSON de versificación para {}"
+      },
+      "plan_read_error": {
+        "en": "Could not read supplied plan as JSON: {}",
+        "fr": "Impossible de lire le plan fourni en tant que JSON : {}",
+        "es": "No se pudo leer el plan proporcionado como JSON: {}"
+      },
+      "plan_not_map": {
+        "en": "Could not treat supplied plan as map",
+        "fr": "Impossible de traiter le plan fourni comme une table",
+        "es": "No se pudo tratar el plan proporcionado como un mapa"
+      },
+      "plan_template_load_error": {
+        "en": "Could not load translation plan template as string: {}",
+        "fr": "Impossible de charger le modèle de plan de traduction en tant que chaîne : {}",
+        "es": "No se pudo cargar la plantilla del plan de traducción como cadena: {}"
+      },
+      "plan_template_write_error": {
+        "en": "Could not write translation plan template to repo: {}",
+        "fr": "Impossible d'écrire le modèle de plan de traduction dans le dépôt : {}",
+        "es": "No se pudo escribir la plantilla del plan de traducción en el repositorio: {}"
+      },
+      "repo_fetch_error": {
+        "en": "Could not fetch repo: {}",
+        "fr": "Impossible de récupérer (fetch) le dépôt : {}",
+        "es": "No se pudo obtener (fetch) el repositorio: {}"
+      },
+      "branch_ref_not_found": {
+        "en": "Could not find branch reference {}: {}",
+        "fr": "Impossible de trouver la référence de branche {} : {}",
+        "es": "No se pudo encontrar la referencia de rama {}: {}"
+      },
+      "remote_not_found": {
+        "en": "Could not find remote {}: {}",
+        "fr": "Impossible de trouver le dépôt distant {} : {}",
+        "es": "No se pudo encontrar el remoto {}: {}"
+      },
+      "push_error": {
+        "en": "Could not push repo: {}",
+        "fr": "Impossible de pousser (push) le dépôt : {}",
+        "es": "No se pudo enviar (push) el repositorio: {}"
+      },
+      "branch_resolve_error": {
+        "en": "Could not resolve branch: {}",
+        "fr": "Impossible de résoudre la branche : {}",
+        "es": "No se pudo resolver la rama: {}"
+      },
+      "checkout_error": {
+        "en": "Checkout failed: {}",
+        "fr": "Échec du checkout : {}",
+        "es": "Falló el checkout: {}"
+      },
+      "status_error": {
+        "en": "Could not get repo status: {}",
+        "fr": "Impossible d'obtenir le statut du dépôt : {}",
+        "es": "No se pudo obtener el estado del repositorio: {}"
+      },
+      "uncommitted_changes": {
+        "en": "Uncommitted changes detected. Commit or stash before switching branches.",
+        "fr": "Modifications non validées détectées. Validez-les (commit) ou mettez-les de côté (stash) avant de changer de branche.",
+        "es": "Se detectaron cambios sin confirmar. Confírmelos (commit) o guárdelos temporalmente (stash) antes de cambiar de rama."
+      },
+      "bare_repo_status": {
+        "en": "Cannot get status of bare repo",
+        "fr": "Impossible d'obtenir le statut d'un dépôt nu (bare)",
+        "es": "No se puede obtener el estado de un repositorio desnudo (bare)"
+      }
+    },
+    "gitea": {
+      "response_not_json": {
+        "en": "Could not serve Gitea server response as JSON string: {}",
+        "fr": "Impossible de fournir la réponse du serveur Gitea sous forme de chaîne JSON : {}",
+        "es": "No se pudo servir la respuesta del servidor Gitea como cadena JSON: {}"
+      },
+      "server_read_error": {
+        "en": "Could not read from Gitea server: {}",
+        "fr": "Impossible de lire depuis le serveur Gitea : {}",
+        "es": "No se pudo leer del servidor Gitea: {}"
+      },
+      "proxy_error": {
+        "en": "Error from proxy {}: {}",
+        "fr": "Erreur du proxy {} : {}",
+        "es": "Error del proxy {}: {}"
+      },
+      "proxy_record_not_found": {
+        "en": "Could not find record for proxy '{}'",
+        "fr": "Impossible de trouver l'enregistrement du proxy '{}'",
+        "es": "No se pudo encontrar el registro del proxy '{}'"
+      },
+      "proxy_logout_error": {
+        "en": "Error on logout from proxy {}: {}",
+        "fr": "Erreur lors de la déconnexion du proxy {} : {}",
+        "es": "Error al cerrar sesión en el proxy {}: {}"
+      }
+    },
+    "burrito": {
+      "backup_file_write_error": {
+        "en": "Could not write backup file: {}",
+        "fr": "Impossible d'écrire le fichier de sauvegarde : {}",
+        "es": "No se pudo escribir el archivo de copia de seguridad: {}"
+      },
+      "entry_read_error": {
+        "en": "Could not read entry: {}",
+        "fr": "Impossible de lire l'entrée : {}",
+        "es": "No se pudo leer la entrada: {}"
+      },
+      "zip_read_error": {
+        "en": "Could not read zip: {}",
+        "fr": "Impossible de lire le zip : {}",
+        "es": "No se pudo leer el zip: {}"
+      },
+      "repo_or_ingredient_dir_not_located": {
+        "en": "Could not locate repo or ingredient directory",
+        "fr": "Impossible de localiser le dépôt ou le dossier d'ingrédients",
+        "es": "No se pudo localizar el directorio del repositorio o del ingrediente"
+      },
+      "repo_not_located": {
+        "en": "Could not locate repo",
+        "fr": "Impossible de localiser le dépôt",
+        "es": "No se pudo localizar el repositorio"
+      },
+      "write_error": {
+        "en": "Could not write: {}",
+        "fr": "Impossible d'écrire : {}",
+        "es": "No se pudo escribir: {}"
+      },
+      "ingredient_copy_error": {
+        "en": "Could not copy ingredient: {}",
+        "fr": "Impossible de copier l'ingrédient : {}",
+        "es": "No se pudo copiar el ingrediente: {}"
+      },
+      "src_ingredient_delete_error": {
+        "en": "Could not delete source ingredient: {}",
+        "fr": "Impossible de supprimer l'ingrédient source : {}",
+        "es": "No se pudo eliminar el ingrediente de origen: {}"
+      },
+      "src_ingredient_not_found": {
+        "en": "Source ingredient not found or not a file",
+        "fr": "Ingrédient source non trouvé ou n'est pas un fichier",
+        "es": "Ingrediente de origen no encontrado o no es un archivo"
+      },
+      "src_target_must_differ": {
+        "en": "Source and target must be different",
+        "fr": "La source et la destination doivent être différentes",
+        "es": "El origen y el destino deben ser diferentes"
+      },
+      "no_such_file": {
+        "en": "No such file: {}",
+        "fr": "Fichier inexistant : {}",
+        "es": "No existe el archivo: {}"
+      },
+      "file_delete_error": {
+        "en": "Could not delete file: {}",
+        "fr": "Impossible de supprimer le fichier : {}",
+        "es": "No se pudo eliminar el archivo: {}"
+      },
+      "no_such_dir": {
+        "en": "No such directory: {}",
+        "fr": "Dossier inexistant : {}",
+        "es": "No existe el directorio: {}"
+      },
+      "dir_delete_error": {
+        "en": "Could not delete directory: {}",
+        "fr": "Impossible de supprimer le dossier : {}",
+        "es": "No se pudo eliminar el directorio: {}"
+      },
+      "file_write_error": {
+        "en": "Could not write to {}: {}",
+        "fr": "Impossible d'écrire dans {} : {}",
+        "es": "No se pudo escribir en {}: {}"
+      },
+      "payload_not_found": {
+        "en": "Could not find payload in {}",
+        "fr": "Impossible de trouver la charge utile dans {}",
+        "es": "No se pudo encontrar la carga útil en {}"
+      },
+      "translation_plan_load_error": {
+        "en": "Could not load translation plan as string: {}",
+        "fr": "Impossible de charger le plan de traduction en tant que chaîne : {}",
+        "es": "No se pudo cargar el plan de traducción como cadena: {}"
+      },
+      "no_backup_file": {
+        "en": "No backup file for {}",
+        "fr": "Aucun fichier de sauvegarde pour {}",
+        "es": "No hay archivo de copia de seguridad para {}"
+      },
+      "revert_error": {
+        "en": "Could not revert file: {}",
+        "fr": "Impossible de rétablir le fichier : {}",
+        "es": "No se pudo revertir el archivo: {}"
+      },
+      "zip_unpack_error": {
+        "en": "Could not unpack zip archive: {}",
+        "fr": "Impossible de décompresser l'archive zip : {}",
+        "es": "No se pudo descomprimir el archivo zip: {}"
+      },
+      "sideloaded_component_error": {
+        "en": "Second repo path component must be '_sideloaded_', not '{}'",
+        "fr": "Le deuxième élément du chemin du dépôt doit être '_sideloaded_' et non '{}'",
+        "es": "El segundo componente de la ruta del repositorio debe ser '_sideloaded_', no '{}'"
+      },
+      "local_component_error": {
+        "en": "First repo path component must be '_local_', not '{}'",
+        "fr": "Le premier élément du chemin du dépôt doit être '_local_' et non '{}'",
+        "es": "El primer componente de la ruta del repositorio debe ser '_local_', no '{}'"
+      },
+      "repo_already_exists": {
+        "en": "Repo already exists",
+        "fr": "Le dépôt existe déjà",
+        "es": "El repositorio ya existe"
+      },
+      "zip_not_burrito": {
+        "en": "Zip does not look like a burrito",
+        "fr": "Le zip ne ressemble pas à un burrito",
+        "es": "El zip no parece un burrito"
+      },
+      "repo_dir_create_error": {
+        "en": "Could not create repo directory: {}",
+        "fr": "Impossible de créer le dossier du dépôt : {}",
+        "es": "No se pudo crear el directorio del repositorio: {}"
+      },
+      "zip_write_error": {
+        "en": "Could not write zip archive: {}",
+        "fr": "Impossible d'écrire l'archive zip : {}",
+        "es": "No se pudo escribir el archivo zip: {}"
+      },
+      "ingredient_content_read_error": {
+        "en": "Could not read ingredient content: {}",
+        "fr": "Impossible de lire le contenu de l'ingrédient : {}",
+        "es": "No se pudo leer el contenido del ingrediente: {}"
+      },
+      "metadata_read_error": {
+        "en": "Could not read metadata: {}",
+        "fr": "Impossible de lire les métadonnées : {}",
+        "es": "No se pudieron leer los metadatos: {}"
+      },
+      "ingredient_file_read_error": {
+        "en": "Could not read ingredient file {}: {}",
+        "fr": "Impossible de lire le fichier d'ingrédient {} : {}",
+        "es": "No se pudo leer el archivo de ingrediente {}: {}"
+      },
+      "ingredient_dir_read_error": {
+        "en": "Could not read ingredient directory: {}",
+        "fr": "Impossible de lire le dossier d'ingrédients : {}",
+        "es": "No se pudo leer el directorio de ingredientes: {}"
+      },
+      "repo_does_not_exist": {
+        "en": "Repo does not already exist",
+        "fr": "Le dépôt n'existe pas encore",
+        "es": "El repositorio no existe todavía"
+      },
+      "temp_zip_not_found": {
+        "en": "Temp zip with UUID {} not found",
+        "fr": "Zip temporaire avec l'UUID {} non trouvé",
+        "es": "Zip temporal con UUID {} no encontrado"
+      },
+      "unpack_failed": {
+        "en": "Unpack failed: {}",
+        "fr": "Échec de la décompression : {}",
+        "es": "Falló la descompresión: {}"
+      },
+      "git_files_clean_error": {
+        "en": "Failed to clean git files: {}",
+        "fr": "Échec du nettoyage des fichiers git : {}",
+        "es": "No se pudieron limpiar los archivos de git: {}"
+      },
+      "repo_clear_error": {
+        "en": "Could not clear repo: {}",
+        "fr": "Impossible de vider le dépôt : {}",
+        "es": "No se pudo vaciar el repositorio: {}"
+      },
+      "new_content_copy_error": {
+        "en": "Failed to copy new content: {}",
+        "fr": "Échec de la copie du nouveau contenu : {}",
+        "es": "No se pudo copiar el contenido nuevo: {}"
+      },
+      "metadata_serialize_error": {
+        "en": "Could not serialize metadata: {}",
+        "fr": "Impossible de sérialiser les métadonnées : {}",
+        "es": "No se pudieron serializar los metadatos: {}"
+      }
+    },
+    "i18n": {
+      "flat_parse_error": {
+        "en": "Could not parse for flat i18n: {}",
+        "fr": "Impossible d'analyser pour l'i18n à plat : {}",
+        "es": "No se pudo analizar para i18n plano: {}"
+      },
+      "flat_read_error": {
+        "en": "Could not read for flat i18n: {}",
+        "fr": "Impossible de lire pour l'i18n à plat : {}",
+        "es": "No se pudo leer para i18n plano: {}"
+      },
+      "filter_terms_count": {
+        "en": "Expected 0 - 2 filter terms, not {}",
+        "fr": "0 à 2 termes de filtre attendus, et non {}",
+        "es": "Se esperaban de 0 a 2 términos de filtro, no {}"
+      },
+      "negotiated_parse_error": {
+        "en": "Could not parse for negotiated i18n: {}",
+        "fr": "Impossible d'analyser pour l'i18n négocié : {}",
+        "es": "No se pudo analizar para i18n negociado: {}"
+      },
+      "negotiated_read_error": {
+        "en": "Could not read for negotiated i18n: {}",
+        "fr": "Impossible de lire pour l'i18n négocié : {}",
+        "es": "No se pudo leer para i18n negociado: {}"
+      },
+      "write_error": {
+        "en": "Could not write i18n: {}",
+        "fr": "Impossible d'écrire l'i18n : {}",
+        "es": "No se pudo escribir i18n: {}"
+      },
+      "raw_read_error": {
+        "en": "Could not read raw i18n: {}",
+        "fr": "Impossible de lire l'i18n brut : {}",
+        "es": "No se pudo leer i18n sin procesar: {}"
+      },
+      "untranslated_parse_error": {
+        "en": "Could not parse for untranslated i18n: {}",
+        "fr": "Impossible d'analyser pour l'i18n non traduit : {}",
+        "es": "No se pudo analizar para i18n sin traducir: {}"
+      },
+      "untranslated_read_error": {
+        "en": "Could not read for untranslated i18n: {}",
+        "fr": "Impossible de lire pour l'i18n non traduit : {}",
+        "es": "No se pudo leer para i18n sin traducir: {}"
+      }
+    },
+    "temp": {
+      "temp_file_read_error": {
+        "en": "Could not read temp file: {}",
+        "fr": "Impossible de lire le fichier temporaire : {}",
+        "es": "No se pudo leer el archivo temporal: {}"
+      },
+      "temp_file_write_error": {
+        "en": "Could not write temp file: {}",
+        "fr": "Impossible d'écrire le fichier temporaire : {}",
+        "es": "No se pudo escribir el archivo temporal: {}"
+      }
+    },
+    "general": {
+      "ok": { "en": "Ok", "fr": "Ok", "es": "Correcto" },
+      "bad_repo_or_ingredient_path": {
+        "en": "Bad repo or ingredient path",
+        "fr": "Mauvais chemin de dépôt ou d'ingrédient",
+        "es": "Ruta de repositorio o de ingrediente incorrecta"
+      },
+      "offline_mode": {
+        "en": "Currently in offline mode (Internet access disabled)",
+        "fr": "Actuellement en mode hors ligne (accès Internet coupé)",
+        "es": "Actualmente en modo sin conexión (acceso a Internet deshabilitado)"
+      },
+      "app_state_write_error": {
+        "en": "Could not write app state: '{}'",
+        "fr": "Impossible d'écrire l'état de l'application : '{}'",
+        "es": "No se pudo escribir el estado de la aplicación: '{}'"
+      },
+      "repo_not_found": {
+        "en": "Repo not found: {}",
+        "fr": "Dépôt non trouvé : {}",
+        "es": "Repositorio no encontrado: {}"
+      },
+      "directory_read_error": {
+        "en": "Could not read directory {} : {}",
+        "fr": "Impossible de lire le dossier {} : {}",
+        "es": "No se pudo leer el directorio {} : {}"
+      },
+      "target_parent_dirs_create_error": {
+        "en": "Could not create target parent directories: {}",
+        "fr": "Impossible de créer les dossiers parents de destination : {}",
+        "es": "No se pudieron crear los directorios padre de destino: {}"
+      },
+      "content_dirs_create_error": {
+        "en": "Could not create local content directories: {}",
+        "fr": "Impossible de créer les dossiers de contenu local : {}",
+        "es": "No se pudieron crear los directorios de contenido local: {}"
+      },
+      "unknown_endpoint_name": {
+        "en": "Unknown Gitea endpoint name: {}",
+        "fr": "Nom de point d'accès Gitea inconnu : {}",
+        "es": "Nombre de endpoint de Gitea desconocido: {}"
+      },
+      "metadata_parse_error": {
+        "en": "Could not parse metadata: {}",
+        "fr": "Impossible d'analyser les métadonnées : {}",
+        "es": "No se pudieron analizar los metadatos: {}"
+      },
+      "metadata_load_error": {
+        "en": "Could not load metadata as string: {}",
+        "fr": "Impossible de charger les métadonnées en tant que chaîne : {}",
+        "es": "No se pudieron cargar los metadatos como cadena: {}"
+      },
+      "metadata_to_json_error": {
+        "en": "Could not make metadata as JSON: {}",
+        "fr": "Impossible de convertir les métadonnées en JSON : {}",
+        "es": "No se pudieron convertir los metadatos a JSON: {}"
+      },
+      "metadata_write_error": {
+        "en": "Could not write metadata to repo: {}",
+        "fr": "Impossible d'écrire les métadonnées dans le dépôt : {}",
+        "es": "No se pudieron escribir los metadatos en el repositorio: {}"
+      },
+      "metadata_edit_error": {
+        "en": "Could not edit metadata: {}",
+        "fr": "Impossible de modifier les métadonnées : {}",
+        "es": "No se pudieron editar los metadatos: {}"
+      },
+      "resource_not_found": {
+        "en": "Resource at URL {} was not found",
+        "fr": "La ressource à l'URL {} n'a pas été trouvée",
+        "es": "No se encontró el recurso en la URL {}"
+      },
+      "unknown_serving_error": {
+        "en": "Unknown error while serving {}",
+        "fr": "Erreur inconnue lors du service de {}",
+        "es": "Error desconocido al servir {}"
+      }
+    },
+    "video": {
+      "audio_file_not_found": {
+        "en": "Audio file not found: {}",
+        "fr": "Fichier audio non trouvé : {}",
+        "es": "Archivo de audio no encontrado: {}"
+      },
+      "image_file_not_found": {
+        "en": "Image file not found: {}",
+        "fr": "Fichier image non trouvé : {}",
+        "es": "Archivo de imagen no encontrado: {}"
+      },
+      "video_create_error": {
+        "en": "Failed to create video: {}",
+        "fr": "Échec de création de la vidéo : {}",
+        "es": "No se pudo crear el vídeo: {}"
+      }
+    },
+    "clients": {
+      "no_client_for_storage_id": {
+        "en": "No client found with this storage ID",
+        "fr": "Aucun client trouvé avec cet identifiant de stockage",
+        "es": "No se encontró ningún cliente con este ID de almacenamiento"
+      },
+      "settings_not_object": {
+        "en": "JSON form does not have a settings key, or the settings value is not an object",
+        "fr": "Le formulaire JSON n'a pas de clé settings, ou la valeur de settings n'est pas un objet",
+        "es": "El formulario JSON no tiene una clave settings, o el valor de settings no es un objeto"
+      },
+      "settings_written": {
+        "en": "Settings written",
+        "fr": "Paramètres enregistrés",
+        "es": "Configuración guardada"
+      },
+      "metadata_load_error": {
+        "en": "Could not load pankosmia metadata as string for {}: {}",
+        "fr": "Impossible de charger les métadonnées pankosmia en tant que chaîne pour {} : {}",
+        "es": "No se pudieron cargar los metadatos de pankosmia como cadena para {}: {}"
+      },
+      "metadata_parse_error": {
+        "en": "Could not parse pankosmia metadata as JSON for {}: {}",
+        "fr": "Impossible d'analyser les métadonnées pankosmia en JSON pour {} : {}",
+        "es": "No se pudieron analizar los metadatos de pankosmia como JSON para {}: {}"
+      }
+    },
+    "app_state": {
+      "lemma_params_missing": {
+        "en": "At least one of target, source and lemma must be provided",
+        "fr": "Au moins un des paramètres target, source et lemma doit être fourni",
+        "es": "Debe proporcionarse al menos uno de target, source y lemma"
+      },
+      "bcv_state_parse_error": {
+        "en": "Could not parse bcv state as JSON object: {}",
+        "fr": "Impossible d'analyser l'état bcv en tant qu'objet JSON : {}",
+        "es": "No se pudo analizar el estado bcv como objeto JSON: {}"
+      }
+    },
+    "content_utils": {
+      "metadata_template_read_error": {
+        "en": "Could not read content metadata template '{}': {}",
+        "fr": "Impossible de lire le modèle de métadonnées de contenu '{}' : {}",
+        "es": "No se pudo leer la plantilla de metadatos de contenido '{}': {}"
+      },
+      "template_file_read_error": {
+        "en": "Could not read file {} for content template '{}': {}",
+        "fr": "Impossible de lire le fichier {} du modèle de contenu '{}' : {}",
+        "es": "No se pudo leer el archivo {} de la plantilla de contenido '{}': {}"
+      },
+      "filenames_json_error": {
+        "en": "Could not turn filenames array into JSON string: {}",
+        "fr": "Impossible de convertir le tableau de noms de fichiers en chaîne JSON : {}",
+        "es": "No se pudo convertir la matriz de nombres de archivo a cadena JSON: {}"
+      },
+      "templates_json_error": {
+        "en": "Could not turn templates array into JSON string: {}",
+        "fr": "Impossible de convertir le tableau de modèles en chaîne JSON : {}",
+        "es": "No se pudo convertir la matriz de plantillas a cadena JSON: {}"
+      },
+      "versifications_json_error": {
+        "en": "Could not turn versifications array into JSON string: {}",
+        "fr": "Impossible de convertir le tableau de versifications en chaîne JSON : {}",
+        "es": "No se pudo convertir la matriz de versificaciones a cadena JSON: {}"
+      },
+      "resource_content_read_error": {
+        "en": "Could not read resource content: {}",
+        "fr": "Impossible de lire le contenu de la ressource : {}",
+        "es": "No se pudo leer el contenido del recurso: {}"
+      },
+      "bad_resource_path": {
+        "en": "Bad resource path",
+        "fr": "Mauvais chemin de ressource",
+        "es": "Ruta de recurso incorrecta"
+      },
+      "versification_read_error": {
+        "en": "Could not read versification file for '{}': {}",
+        "fr": "Impossible de lire le fichier de versification de '{}' : {}",
+        "es": "No se pudo leer el archivo de versificación de '{}': {}"
+      }
+    },
+    "html": {
+      "bg_not_hex": {
+        "en": "BG is not 6 hex values: {}",
+        "fr": "BG n'est pas composé de 6 valeurs hexadécimales : {}",
+        "es": "BG no son 6 valores hexadecimales: {}"
+      },
+      "bad_path": {
+        "en": "Bad path: {}",
+        "fr": "Mauvais chemin : {}",
+        "es": "Ruta incorrecta: {}"
+      }
+    },
+    "llm": {
+      "model_not_found": {
+        "en": "Could not find model '{}'",
+        "fr": "Impossible de trouver le modèle '{}'",
+        "es": "No se pudo encontrar el modelo '{}'"
+      },
+      "tokenizer_not_found": {
+        "en": "Could not find tokenizer at '{}'",
+        "fr": "Impossible de trouver le tokeniseur à '{}'",
+        "es": "No se pudo encontrar el tokenizador en '{}'"
+      },
+      "model_load_error": {
+        "en": "Could not load model: '{}'",
+        "fr": "Impossible de charger le modèle : '{}'",
+        "es": "No se pudo cargar el modelo: '{}'"
+      },
+      "tokenizer_load_error": {
+        "en": "Could not load tokenizer: '{}'",
+        "fr": "Impossible de charger le tokeniseur : '{}'",
+        "es": "No se pudo cargar el tokenizador: '{}'"
+      },
+      "prompt_failed": {
+        "en": "Prompt processing failed: '{}'",
+        "fr": "Échec du traitement de la requête : '{}'",
+        "es": "Falló el procesamiento del prompt: '{}'"
+      }
+    },
+    "system": {
+      "log_read_error": {
+        "en": "Could not read log file at {}: {}",
+        "fr": "Impossible de lire le fichier journal à {} : {}",
+        "es": "No se pudo leer el archivo de registro en {}: {}"
+      },
+      "no_log_file": {
+        "en": "No log file configured",
+        "fr": "Aucun fichier journal configuré",
+        "es": "No hay ningún archivo de registro configurado"
+      }
+    }
+  },
+  "scripture": {
+    "books": {
+      "GEN": {
+        "en": "Genesis",
+        "id": "Kejadian"
+      },
+      "EXO": {
+        "en": "Exodus",
+        "id": "Keluaran"
+      },
+      "LEV": {
+        "en": "Leviticus",
+        "id": "Imanat"
+      },
+      "NUM": {
+        "en": "Numbers",
+        "id": "Bilangan"
+      },
+      "DEU": {
+        "en": "Deuteronomy",
+        "id": "Ulangan"
+      },
+      "JOS": {
+        "en": "Joshua",
+        "id": "Yusyak"
+      },
+      "JDG": {
+        "en": "Judges",
+        "id": "Hakim-hakim"
+      },
+      "RUT": {
+        "en": "Ruth",
+        "id": "Rut"
+      },
+      "1SA": {
+        "en": "1 Samuel",
+        "id": "1 Samuil"
+      },
+      "2SA": {
+        "en": "2 Samuel",
+        "id": "2 Samuil"
+      },
+      "1KI": {
+        "en": "1 Kings",
+        "id": "1 Raja-raja"
+      },
+      "2KI": {
+        "en": "2 Kings",
+        "id": "2 Raja-raja"
+      },
+      "1CH": {
+        "en": "1 Chronicles",
+        "id": "1 Hikayat"
+      },
+      "2CH": {
+        "en": "2 Chronicles",
+        "id": "2 Hikayat"
+      },
+      "EZR": {
+        "en": "Ezra",
+        "id": "Uzair"
+      },
+      "NEH": {
+        "en": "Nehemiah",
+        "id": "Nahimya"
+      },
+      "EST": {
+        "en": "Esther (Hebrew)",
+        "id": "Istir (Bahasa Ibrani)"
+      },
+      "JOB": {
+        "en": "Job",
+        "id": "Ayub"
+      },
+      "PSA": {
+        "en": "Psalms",
+        "id": "Kitab Zabur"
+      },
+      "PRO": {
+        "en": "Proverbs",
+        "id": "Amsal"
+      },
+      "ECC": {
+        "en": "Ecclesiastes",
+        "id": "Pengajar"
+      },
+      "SNG": {
+        "en": "Song of Songs",
+        "id": "Syair Sulaiman"
+      },
+      "ISA": {
+        "en": "Isaiah",
+        "id": "Yasyaya"
+      },
+      "JER": {
+        "en": "Jeremiah",
+        "id": "Armiya"
+      },
+      "LAM": {
+        "en": "Lamentations",
+        "id": "Ratapan Armiya"
+      },
+      "EZK": {
+        "en": "Ezekiel",
+        "id": "Jizqil"
+      },
+      "DAN": {
+        "en": "Daniel",
+        "id": "Danial"
+      },
+      "HOS": {
+        "en": "Hosea",
+        "id": "Husyiya"
+      },
+      "JOL": {
+        "en": "Joel",
+        "id": "Yuil"
+      },
+      "AMO": {
+        "en": "Amos",
+        "id": "Amush"
+      },
+      "OBA": {
+        "en": "Obadiah",
+        "id": "Ubadya"
+      },
+      "JON": {
+        "en": "Jonah",
+        "id": "Yunus"
+      },
+      "MIC": {
+        "en": "Micah",
+        "id": "Maika"
+      },
+      "NAM": {
+        "en": "Nahum",
+        "id": "Nahum"
+      },
+      "HAB": {
+        "en": "Habakkuk",
+        "id": "Habaquq"
+      },
+      "ZEP": {
+        "en": "Zephaniah",
+        "id": "Shofanya"
+      },
+      "HAG": {
+        "en": "Haggai",
+        "id": "Haggai"
+      },
+      "ZEC": {
+        "en": "Zechariah",
+        "id": "Zakariya"
+      },
+      "MAL": {
+        "en": "Malachi",
+        "id": "Malakhi"
+      },
+      "MAT": {
+        "en": "Matthew",
+        "id": "Mattius"
+      },
+      "MRK": {
+        "en": "Mark",
+        "id": "Markus"
+      },
+      "LUK": {
+        "en": "Luke",
+        "id": "Lukas"
+      },
+      "JHN": {
+        "en": "John",
+        "id": "Yahya"
+      },
+      "ACT": {
+        "en": "Acts",
+        "id": "Kisah Para Rasul"
+      },
+      "ROM": {
+        "en": "Romans",
+        "id": "Rum"
+      },
+      "1CO": {
+        "en": "1 Corinthians",
+        "id": "1 Korintus"
+      },
+      "2CO": {
+        "en": "2 Corinthians",
+        "id": "2 Korintus"
+      },
+      "GAL": {
+        "en": "Galatians",
+        "id": "Galatia"
+      },
+      "EPH": {
+        "en": "Ephesians",
+        "id": "Efesus"
+      },
+      "PHP": {
+        "en": "Philippians",
+        "id": "Filipi"
+      },
+      "COL": {
+        "en": "Colossians",
+        "id": "Kolose"
+      },
+      "1TH": {
+        "en": "1 Thessalonians",
+        "id": "1 Tesalonika"
+      },
+      "2TH": {
+        "en": "2 Thessalonians",
+        "id": "2 Tesalonika"
+      },
+      "1TI": {
+        "en": "1 Timothy",
+        "id": "1 Timotius"
+      },
+      "2TI": {
+        "en": "2 Timothy",
+        "id": "2 Timotius"
+      },
+      "TIT": {
+        "en": "Titus",
+        "id": "Titus"
+      },
+      "PHM": {
+        "en": "Philemon",
+        "id": "Filemon"
+      },
+      "HEB": {
+        "en": "Hebrews",
+        "id": "Ibrani"
+      },
+      "JAS": {
+        "en": "James",
+        "id": "Yakub"
+      },
+      "1PE": {
+        "en": "1 Peter",
+        "id": "1 Petrus"
+      },
+      "2PE": {
+        "en": "2 Peter",
+        "id": "2 Petrus"
+      },
+      "1JN": {
+        "en": "1 John",
+        "id": "1 Yahya"
+      },
+      "2JN": {
+        "en": "2 John",
+        "id": "2 Yahya"
+      },
+      "3JN": {
+        "en": "3 John",
+        "id": "3 Yahya"
+      },
+      "JUD": {
+        "en": "Jude",
+        "id": "Yuda"
+      },
+      "REV": {
+        "en": "Revelation",
+        "id": "Wahyu"
+      },
+      "TOB": {
+        "en": "Tobit",
+        "id": "Tobit"
+      },
+      "JDT": {
+        "en": "Judith",
+        "id": "Yudit"
+      },
+      "ESG": {
+        "en": "Esther (Greek)",
+        "id": "Istir (Bahasa Yunani)"
+      },
+      "WIS": {
+        "en": "Wisdom of Solomon",
+        "id": "Kebijaksanaan Sulaiman"
+      },
+      "SIR": {
+        "en": "Sirach",
+        "id": "Sirakh"
+      },
+      "BAR": {
+        "en": "Baruch",
+        "id": "Barukh"
+      },
+      "LJE": {
+        "en": "Letter of Jeremiah",
+        "id": "Surat Armiya"
+      },
+      "S3Y": {
+        "en": "Song of the 3 Young Men",
+        "id": "Lagu 3 Pemuda"
+      },
+      "SUS": {
+        "en": "Susanna",
+        "id": "Susana"
+      },
+      "BEL": {
+        "en": "Bel and the Dragon",
+        "id": "Dewa Bel dan Naga Babel"
+      },
+      "1MA": {
+        "en": "1 Maccabees",
+        "id": "1 Makabe"
+      },
+      "2MA": {
+        "en": "2 Maccabees",
+        "id": "2 Makabe"
+      },
+      "3MA": {
+        "en": "3 Maccabees",
+        "id": "3 Makabe"
+      },
+      "4MA": {
+        "en": "4 Maccabees",
+        "id": "4 Makabe"
+      },
+      "1ES": {
+        "en": "1 Esdras (Greek)",
+        "id": "1 Esdras (Bahasa Yunani)"
+      },
+      "2ES": {
+        "en": "2 Esdras (Greek)",
+        "id": "2 Esdras (Bahasa Yunani)"
+      },
+      "MAN": {
+        "en": "Prayer of Manesseh",
+        "id": "Doa Manasye"
+      },
+      "PS2": {
+        "en": "Psalm 151",
+        "id": "Kitab Zabur 151"
+      },
+      "ODA": {
+        "en": "Odae",
+        "id": "Ode"
+      },
+      "PSS": {
+        "en": "Psalms of Solomon",
+        "id": "Amsal Sulaiman"
+      },
+      "JSA": {
+        "en": "Joshua A",
+        "id": "Yusyak A"
+      },
+      "JDB": {
+        "en": "Joshua B",
+        "id": "Yusyak B"
+      },
+      "TBS": {
+        "en": "Tobit S",
+        "id": "Tobit S"
+      },
+      "SST": {
+        "en": "Susanna θ",
+        "id": "Susana θ"
+      },
+      "DNT": {
+        "en": "Daniel θ",
+        "id": "Danial θ"
+      },
+      "BLT": {
+        "en": "Bel and the Dragon θ",
+        "id": "Dewa Bel dan Naga Babel θ"
+      },
+      "EZA": {
+        "en": "Ezra Apocalypse",
+        "id": "Kiamat Uzair"
+      },
+      "5EZ": {
+        "en": "5 Ezra",
+        "id": "5 Uzair"
+      },
+      "6EZ": {
+        "en": "6 Ezra",
+        "id": "6 Uzair"
+      },
+      "DAG": {
+        "en": "Daniel (Greek)",
+        "id": "Danial (Bahasa Yunani)"
+      },
+      "PS3": {
+        "en": "Psalms 152-155",
+        "id": "Kitab Zabur 152-155"
+      },
+      "2BA": {
+        "en": "2 Baruch (Apocalypse)",
+        "id": "2 Barukh (Kiamat)"
+      },
+      "LBA": {
+        "en": "Letter of Baruch",
+        "id": "Surat Barukh"
+      },
+      "JUB": {
+        "en": "Jubilees",
+        "id": "Yubileum"
+      },
+      "ENO": {
+        "en": "Enoch",
+        "id": "Henokh"
+      },
+      "1MQ": {
+        "en": "1 Meqabyan/Mekabis",
+        "id": "1 Makabian"
+      },
+      "2MQ": {
+        "en": "2 Meqabyan/Mekabis",
+        "id": "2 Makabian"
+      },
+      "3MQ": {
+        "en": "3 Meqabyan/Mekabis",
+        "id": "3 Makabian"
+      },
+      "REP": {
+        "en": "Reproof",
+        "id": "Teguran"
+      },
+      "4BA": {
+        "en": "4 Baruch",
+        "id": "4 Barukh"
+      },
+      "LAO": {
+        "en": "Letter to the Laodiceans",
+        "id": "Surat kepada Jemaat di Laodikia"
+      }
+    },
+    "versifications": {
+      "eng": {
+        "en": "Used by most English (e.g. RSV) and Spanish Bibles (e.g. RVR), with verse 0 for Psalms.",
+        "id": "Digunakan oleh sebagian besar Kitab Suci bahasa Inggris (misalnya RSV) dan bahasa Spanyol (misalnya RVR), dengan ayat 0 untuk Kitab Zabur."
+      },
+      "lxx": {
+        "en": "Used by Bibles which follow the Septuagint (mainly Orthodox Bibles).",
+        "id": "Digunakan oleh Kitab Suci yang mengikuti Septuaginta (terutama Kitab Suci Ortodoks)."
+      },
+      "org": {
+        "en": "OT has Masoretic verse structures, NT follows Nestle-Aland.",
+        "id": "PL memiliki struktur ayat Masoret, PB mengikuti Nestle-Aland."
+      },
+      "rsc": {
+        "en": "Used by the 'Canonical' (Protestant) edition of the Russian Synodal Bible.",
+        "id": "Digunakan oleh edisi 'Kanonik' (Protestan) dari Kitab Suci Sinode Rusia."
+      },
+      "rso": {
+        "en": "Used by the Orthodox edition of the Russian Synodal Bible.",
+        "id": "Digunakan oleh edisi Ortodoks Kitab Suci Sinode Rusia."
+      },
+      "vul": {
+        "en": "Used by Bibles that follow the Vulgate (typically Catholic).",
+        "id": "Digunakan oleh Alkitab yang mengikuti Vulgata (biasanya Katolik)."
+      }
+    }
+  },
+  "library": {
+    "pankosmia-rcl": {
+      "need_ffmpeg": {
+        "en": "This feature needs a system plugin (FFmpeg) to work. Download below or manage system plugins in the settings at any time."
+      },
+      "need_pdf_engine": {
+        "en": "PDF Publisher needs a system plugin (render engine) to work. Download below or manage system plugins in the settings at any time."
+      },
+      "tooltip_offline_mode": {
+        "en": "Switch the app online to use this feature",
+        "fr": "Passez l'application en ligne pour utiliser cette fonctionnalité"
+      },
+      "download_unavailable_tip": {
+        "en": "Unavailable in web browser",
+        "fr": "Indisponible dans le navigateur web"
+      },
+      "download_unavailable": {
+        "en": "Unavailable",
+        "fr": "Indisponible"
+      },
+      "download_checking": {
+        "en": "Checking…",
+        "fr": "Vérification…"
+      },
+      "download": {
+        "en": "Download",
+        "fr": "Télécharger"
+      },
+      "download_installed": {
+        "en": "Installed",
+        "fr": "Installé"
+      },
+      "download_retry": {
+        "en": "Retry Download",
+        "fr": "Réessayer le téléchargement"
+      },
+      "download_percent_complete": {
+        "en": "complete",
+        "fr": "terminé"
+      },
+      "download_downloading": {
+        "en": "Downloading…",
+        "fr": "Téléchargement…"
+      },
+      "download_failed": {
+        "en": "Download failed",
+        "fr": "Échec du téléchargement"
+      },
+      "need_firefox": {
+        "en": "You need to download a render engine to print PDFs. Manage system plugins at any time from the app settings.",
+        "fr": "Vous devez télécharger un moteur de rendu pour imprimer des PDFs. Gérez les plugins système à tout moment depuis les paramètres de l'app."
+      },
+      "Firefox_not_installed": {
+        "en": "System plugin required",
+        "fr": "Plugin système nécessaire"
+      },
+      "unknown": {
+        "en": "Unknown",
+        "fr": "Inconnu"
+      },
+      "row_download": {
+        "en": "Download",
+        "fr": "Télécharger"
+      },
+      "row_resource_code": {
+        "en": "Code",
+        "fr": "Code"
+      },
+      "row_description": {
+        "en": "Description",
+        "fr": "Description",
+        "es": "Descripción",
+        "id": "Deskripsi"
+      },
+      "row_source": {
+        "en": "Source",
+        "fr": "Source",
+        "es": "Fuente",
+        "id": "Sumber"
+      },
+      "row_type": {
+        "en": "Type",
+        "fr": "Type",
+        "es": "Tipo",
+        "id": "Jenis"
+      },
+      "row_language": {
+        "en": "Language",
+        "fr": "Langue",
+        "es": "Idioma",
+        "id": "Bahasa"
+      },
+      "required_field": {
+        "en": "* Required fields",
+        "fr": "* Champs obligatoires",
+        "id": "* Data yg diperlukan",
+        "es": "* Campos requeridos"
+      },
+      "add_versification_checkbox": {
+        "en": "Add empty chapters and verses",
+        "fr": "Ajouter des chapitres et des versets vides",
+        "id": "Tambah fasal dan ayat kosong",
+        "es": "Agregar capítulos y versículos vacíos"
+      },
+      "lang_code": {
+        "en": "Language Code",
+        "es": "Código del Idioma",
+        "fr": "Code Langue",
+        "id": "Kode Bahasa"
+      },
+      "lang_name": {
+        "en": "Language name"
+      },
+      "lang_code_bcp47_list": {
+        "en": " From standard list",
+        "fr": " À partir de la liste standard "
+      },
+      "lang_code_burrito": {
+        "en": " From another document",
+        "fr": " À partir d'un autre document"
+      },
+      "lang_code_custom_language": {
+        "en": " Create custom language",
+        "fr": " Créer une langue personnalisée"
+      },
+      "description_bcp47_list": {
+        "en": "Choose a standard language code from the list.",
+        "fr": "Choisissez un code standard  à partir de la liste."
+      },
+      "description_lang_code_burrito": {
+        "en": "Copy language details from an existing document.",
+        "fr": "Copiez les informations linguistiques d'un autre document."
+      },
+      "description_custom_language": {
+        "en": "Supply your own custom language name and code.",
+        "fr": "Fournissez votre propre nom et code de langue. "
+      },
+      "local_project": {
+        "en": "Local projects",
+        "fr": "Les projets locaux",
+        "es": "Projectos locales"
+      },
+      "burrito_resources": {
+        "en": "Resources",
+        "fr": "Ressources",
+        "es": "Recursos"
+      },
+      "choose_language": {
+        "en": "Choose language",
+        "fr": "Choisir langue",
+        "es": "Elige el idioma"
+      },
+      "helper_language_code": {
+        "en": "\"x-\" followed by 3 lowercase letters",
+        "fr": "\"x-\" suivi de 3 lettres minuscules (a-z)"
+      },
+      "helper_versification": {
+        "en": "Defines the system of chapters and verses",
+        "fr": "Définit le système des chapitres et des versets"
+      },
+      "document": {
+        "en": "Document",
+        "fr": "Document",
+        "es": "Documento"
+      },
+      "title_section_burrito": {
+        "en": "Copy from",
+        "fr": "Copier depuis",
+        "es": "Copiar desde"
+      },
+      "language": {
+        "en": "Language",
+        "fr": "Langue",
+        "es": "Idioma"
+      },
+      "choose_versification": {
+        "en": "Choose versification",
+        "fr": "Choix de la versification",
+        "es": "Elige el tipo de versificación"
+      },
+      "text_versification": {
+        "en": "The way a Bible is divided into books, chapters and verses is not exactly the same in every culture and historical period. For example, the text of the book of Malachi does not have the same number of chapters depending on the country and the church tradition in which you find yourself. This is often the case for the Old Testament, especially in the book of Psalms. These different ways to divide up a text do not affect the text itself, which is unchanged. Before starting a Bible project, it is therefore important to pick the correct divisions (or 'versification'), to make your work easier. You can change this choice later.",
+        "fr": "La division de la Bible en livres, chapitres et versets n'est pas exactement la même dans toutes les cultures du monde, ni à toutes les époques. Par exemple, le texte du livre de Malachie n'a pas le même nombre de chapitres selon le pays et la tradition ecclésiale dans laquelle vous vous trouvez ; c'est souvent le cas dans l'Ancien Testament, notamment dans le livre des Psaumes. Ces divisions, même si elles diffèrent entre elles, n'affectent pas le texte lui-même, qui reste le même. Avant d'entamer un projet biblique, il est donc important de bien choisir le système de division qui vous convient, pour faciliter le travail. Vous pourrez revenir sur cette décision plus tard.",
+        "es": "La forma en que la Biblia se divide en libros, capítulos y versículos no es exactamente la misma en todas las culturas y períodos históricos. Por ejemplo, el texto del libro de Malaquías no tiene el mismo número de capítulos según el país y la tradición eclesiástica en la que te encuentres. Esto suele ocurrir en el Antiguo Testamento, especialmente en el libro de los Salmos. Estas diferentes formas de dividir un texto no afectan al texto en sí, que permanece inalterado. Por lo tanto, antes de comenzar un proyecto bíblico, es importante elegir las divisiones correctas (o 'versificación') para facilitar tu trabajo. Puedes cambiar esta elección más adelante."
+      },
+      "versification_scheme": {
+        "en": "Versification scheme",
+        "fr": "Schéma de versification",
+        "id": "Skema ayat",
+        "es": "Esquema de versificación"
+      },
+      "book_code": {
+        "en": "Book",
+        "fr": "livre",
+        "es": "Libro",
+        "id": "@Kode Buku"
+      },
+      "book_abbr": {
+        "en": "Book Abbreviation",
+        "fr": "Abréviation du livre",
+        "id": "Singkatan Buku",
+        "es": "Abreviación del libro"
+      },
+      "book_title": {
+        "en": "Book Title",
+        "fr": "Titre du livre",
+        "es": "Título del libro",
+        "id": "Judul Utama Buku"
+      },
+      "protestant_books_only": {
+        "en": "List protestant books only",
+        "fr": "Lister uniquement les livres protestants",
+        "id": "Cantum hanya buku Protestan",
+        "es": "Listar únicamente los libros protestantes"
+      },
+      "back_button": {
+        "en": "Back",
+        "fr": "Retour"
+      },
+      "next_button": {
+        "en": "Next",
+        "fr": "Suivant"
+      },
+      "create": {
+        "en": "Create",
+        "es": "Crear",
+        "fr": "Créer",
+        "id": "Buat"
+      },
+      "legacy": {
+        "en": "Legacy"
+      },
+      "native": {
+        "en": "Native"
+      },
+      "origin": {
+        "en": "Origin"
+      },
+      "cancel": {
+        "en": "Cancel",
+        "fr": "Annuler",
+        "es": "Cancelar",
+        "id": "Batal"
+      },
+      "close": {
+        "en": "Close",
+        "es": "Cerrar",
+        "fr": "Fermer",
+        "id": "Tutup"
+      },
+      "catalog_empty": {
+        "en": "No resources found.",
+        "es": "No se encontraron recursos."
+      },
+      "row_name": {
+        "en": "Name",
+        "fr": "Nom",
+        "es": "Nombre",
+        "id": "Nama"
+      },
+      "show_more": {
+        "en": "Show more",
+        "fr": "Afficher plus",
+        "es": "Mostrar más"
+      },
+      "show_less": {
+        "en": "Show less",
+        "fr": "Afficher moins",
+        "es": "Mostrar menos"
+      },
+      "unspecified": {
+        "en": "Unspecified",
+        "fr": "Non spécifié"
+      },
+      "all_rights_reserved": {
+        "en": "All rights reserved",
+        "fr": "Tous droits réservés"
+      },
+      "public_domain": {
+        "en": "Public domain",
+        "fr": "Domaine Public"
+      },
+      "author_name": {
+        "en": "Author or organisation name",
+        "fr": "Nom"
+      },
+      "year": {
+        "en": "Year",
+        "fr": "Année"
+      },
+      "copyright": {
+        "en": "Copyright",
+        "fr": "Droits d'auteur"
+      },
+      "my_project": {
+        "en": "My Projects",
+        "fr": "Mes Projets"
+      },
+      "pdf_publisher": {
+        "en": "PDF publisher",
+        "fr": "Éditeur PDF"
+      },
+      "content_manager": {
+        "en": "Content manager",
+        "fr": "Gestionnaire de contenu"
+      },
+      "setting": {
+        "en": "Settings",
+        "fr": "Paramètres"
+      },
+      "online_mode": {
+        "en": "Online mode",
+        "fr": "Mode en ligne"
+      },
+      "add_workspace": {
+        "en": "Add to Workspace",
+        "fr": "Ajouter à l'espace de travail"
+      },
+      "internet_required_title": {
+        "en": "Switch to online mode?",
+        "fr": "Passer en mode en ligne ?"
+      },
+      "internet_required_message": {
+        "en": "This feature requires an internet connection. If you continue, {app_name} will be switched to online mode.",
+        "fr": "Cette fonctionnalité nécessite une connexion internet. Si vous continuez, {app_name} sera basculé en mode en ligne."
+      },
+      "accept": {
+        "en": "Accept",
+        "fr": "Accepter"
+      },
+      "licenced": {
+        "en": "Licenced",
+        "fr": "Licence"
+      },
+      "builder": {
+        "en": "Builder",
+        "fr": "Constructeur"
+      },
+      "order_holder_first": {
+        "en": "Name Year, Licence",
+        "fr": "Nom Année, Licence"
+      },
+      "order_year_first": {
+        "en": "Year name, Licence",
+        "fr": "Année Nom, Licence"
+      },
+      "licence": {
+        "en": "Licence",
+        "fr": "Sous licence"
+      },
+      "version": {
+        "en": "Version",
+        "fr": "Version"
+      },
+      "preview": {
+        "fr": "Aperçu",
+        "en": "Preview"
+      },
+      "preview_incomplete": {
+        "fr": "Aperçu incomplet",
+        "en": "Preview incomplete"
+      },
+      "ltr": {
+        "en": "Left-to-right (LTR)",
+        "fr": "Gauche à droite (LTR)"
+      },
+      "rtl": {
+        "en": "Right-to-left (RTL)",
+        "fr": "Droite à gauche (RTL)"
+      },
+      "script_direction": {
+        "en": "Script direction",
+        "fr": "Sens de lecture"
+      },
+      "year_helper": {
+        "en": "YYYY or YYYY-YYYY",
+        "fr": "AAAA ou AAAA-AAAA"
+      },
+      "none": {
+        "en": "None",
+        "fr": "Aucun"
+      },
+      "copyright_builder": {
+        "en": "Copyright builder",
+        "fr": "Constructeur de copyright"
+      },
+      "name": {
+        "en": "Name",
+        "fr": "Nom"
+      },
+      "order": {
+        "en": "Order",
+        "fr": "Ordre"
+      },
+      "OK": {
+        "en": "OK",
+        "fr": "OK"
+      }
+    }
+  },
+  "components": {
+    "framework": {
+      "no_entry_if_offline": {
+        "ar": "يجب أن تكون على الأنترنيت لترى هذه الصفحة  ",
+        "en": "You need to be online to view this page.",
+        "fr": "Vous devez vous connecter à internet pour accéder à cette page.",
+        "id": "Halaman ini memerlukan akses internet.",
+        "grc": "Πρέπει ἐπὶ τὸ δικτύδιον εἶναι ἵνα ἐκεῖ ἔλθῃς"
+      }
+    },
+    "header": {
+      "more": {
+        "en": "See all",
+        "fr": "Voir tout",
+        "id": "Tampil semua"
+      },
+      "internet": {
+        "en": "Internet",
+        "fr": "Internet",
+        "es": "Internet",
+        "id": "Internet"
+      },
+      "internet_question_label": {
+        "en": "Use internet",
+        "fr": "Utiliser internet",
+        "es": "Conectarse a la internet",
+        "id": "Menggunakan internet"
+      },
+      "internet_question": {
+        "en": "Are you sure you want to use internet?",
+        "fr": "Êtes-vous certain de vouloir utiliser internet ?",
+        "es": "¿Estás seguro que quieres conectarte a la internet?",
+        "id": "Yakin ingin menggunakan internet?"
+      },
+      "offline_mode": {
+        "en": "Offline",
+        "fr": "Hors-ligne",
+        "es": "Desconectado",
+        "id": "Luring"
+      },
+      "online_mode": {
+        "en": "Online",
+        "fr": "En ligne"
+      },
+      "tooltip_offline_mode": {
+        "en": "{1} is offline by default. You should know that when the app is turned online, nothing is sent to internet in the background at your expense. You specifically need to do an internet-related action for data to travel. You are in control. This offline/online setting is specific to the app, and independent from your computer's network configuration. Both need to be active for data to travel.",
+        "fr": "{1} est hors ligne par défaut. Vous devez savoir que lorsque l'application est mise en ligne, aucune donnée n'est envoyée sur internet en arrière-plan à vos dépens. Vous devez spécifiquement faire une action liée à internet pour que des données soient transmises. Vous avez le contrôle. Ce paramètre hors-ligne/en ligne est propre à l'application, et indépendant de la configuration réseau de votre ordinateur. Les deux doivent être actifs pour que des données soient transmises."
+      },
+      "disconnected": {
+        "en": "Disconnected",
+        "fr": "Déconnecté",
+        "es": "Desconectado",
+        "id": "Terputus"
+      },
+      "cancel": {
+        "en": "Cancel",
+        "fr": "Annuler",
+        "es": "Cancelar",
+        "id": "Batal"
+      },
+      "accept": {
+        "en": "Accept",
+        "fr": "Accepter",
+        "es": "Aceptar",
+        "id": "Terima"
+      },
+      "beta_mode": {
+        "en": "Beta β",
+        "fr": "Bêta β",
+        "es": "Beta β"
+      },
+      "debug_mode": {
+        "en": "Debug",
+        "fr": "Débug"
+      },
+      "debug_mode_active": {
+        "en": "Debug enabled",
+        "fr": "Débug activé"
+      }
+    },
+    "require_resources": {
+      "missing_resources": {
+        "en": "You need to install the following document(s):",
+        "fr": "Vous devez installer un ou des documents :",
+        "id": "@Instal yang berikut ini:"
+      }
+    }
+  },
+  "munchers": {
+    "bcv_notes_viewer": {
+      "title": {
+        "ar": "ملاحظات بالآية",
+        "en": "Notes by Verse",
+        "fr": "Notes par verset",
+        "id": "Tautan video"
+      }
+    },
+    "b_notes_viewer": {
+      "title": {
+        "ar": "ملاحظات بالآية",
+        "en": "Book Introductions",
+        "fr": "Introductions de livre",
+        "id": "Pengantar-pengantar Buku"
+      }
+    },
+    "tasteless": {
+      "title": {
+        "en": "Default Viewer",
+        "fr": "Vue par défaut",
+        "id": "Penampil Default"
+      },
+      "show_metadata": {
+        "ar": "معلومات حول الكتالوج",
+        "en": "Show Metadata",
+        "fr": "Afficher les metadonnées",
+        "id": "Tampil Metadata"
+      }
+    },
+    "text_translation_viewer": {
+      "title": {
+        "ar": "الكتاب المقدس، قراءة فقط",
+        "en": "Scripture (Text) Viewer",
+        "fr": "Écriture (texte), lecture seulement",
+        "id": "Penampil Kitab Suci (Secara Tertulis)"
+      }
+    },
+    "bcv_audio_viewer": {
+      "title": {
+        "en": "Scripture (Audio) Viewer",
+        "fr": "Écriture (audio), lecture seulement",
+        "id": "Kitab Suci (Secara Suara) Penampil"
+      }
+    },
+    "text_translation_editor": {
+      "title": {
+        "ar": "محرر الكتاب المقدس",
+        "en": "Scripture (Text) Editor",
+        "fr": "Éditeur d'Écriture (texte)",
+        "id": "Penampil Kitab Suci (Secara Tertulis)"
+      }
+    },
+    "video_links_viewer": {
+      "title": {
+        "ar": "لينك الفيديو",
+        "en": "Video Links",
+        "fr": "Liens vidéo",
+        "id": "Tautan video"
+      },
+      "no_content": {
+        "en": "No Content for this Verse",
+        "fr": "Aucun contenu pour ce verset",
+        "id": "Belum ada Konten untuk Ayat ini"
+      },
+      "no_video_support": {
+        "en": "No Video Support in this Browser",
+        "fr": "Ce navigateur ne permet pas de regarder des vidéos",
+        "id": "Tidak Didukungan Video di Peramban Web ini"
+      },
+      "offline_mode": {
+        "en": "Video links cannot be displayed in offline mode. Enable internet access if it is safe to do so.",
+        "fr": "Impossible de suivre des liens vidéo en mode hors-ligne. Activez la connexion internet si ça ne vous met pas en danger.",
+        "id": "Tautan video tidak dapat ditampilkan tanpa internet. Mengaktifkan internet hanya kalau aman digunakan."
+      }
+    },
+    "bcv_images_viewer": {
+      "title": {
+        "en": "Images by Verse",
+        "fr": "Images par verset",
+        "es": "Imágenes por versículo"
+      },
+      "no_images_found": {
+        "en": "No images found for this verse",
+        "es": "No se encontraron imágenes para este versículo"
+      }
+    }
+  },
+  "crunchers": {
+    "rhakos": {
+      "title": {
+        "en": "Rhakos RAG Chat",
+        "fr": "Rhakos : un client tchat RAG"
+      }
+    }
+  },
+  "flavors": {
+    "names": {
+      "parascriptural/x-videolinks": {
+        "en": "Video Links",
+        "fr": "Liens vidéo",
+        "id": "Tautan video"
+      },
+      "parascriptural/x-bcvvideo": {
+        "en": "Local Video",
+        "fr": "Vidéo locale"
+      },
+      "parascriptural/x-translationplan": {
+        "en": "Translation Template",
+        "fr": "Template de traduction"
+      },
+      "parascriptural/x-tcore": {
+        "en": "tC4 checks",
+        "fr": "Vérifications tC4",
+        "es": "Comprobaciones de tC4"
+      },
+      "parascriptural/x-bcvarticles": {
+        "en": "Articles by Verse",
+        "fr": "Articles par verset",
+        "id": "Artikel-artikel per ayat"
+      },
+      "parascriptural/x-bcvquestions": {
+        "en": "Questions by Verse",
+        "fr": "Questions par verset",
+        "id": "Pertanyaan-pertanyaan per ayat"
+      },
+      "parascriptural/x-bcvQuestions": {
+        "en": "Questions by Verse",
+        "fr": "Questions par verset",
+        "id": "Pertanyaan-pertanyaan per ayat"
+      },
+      "parascriptural/x-bcvnotes": {
+        "en": "Notes by Verse",
+        "fr": "Notes par verset",
+        "id": "Catatan-catatan per Ayat"
+      },
+      "parascriptural/x-bnotes": {
+        "en": "Book Notes",
+        "fr": "Notes par livre",
+        "id": "Catatan-catatan per Buku"
+      },
+      "scripture/x-juxtalinear": {
+        "en": "Juxtalinear",
+        "fr": "Juxtalinéaire",
+        "id": "Linier Kolum-kolum"
+      },
+      "scripture/textTranslation": {
+        "en": "Scripture (Text)",
+        "fr": "Écriture (texte)",
+        "id": "Kitab Suci (Secara Tertulis)",
+        "grc": "Γραφή"
+      },
+      "scripture/audioTranslation": {
+        "en": "Scripture (Audio)",
+        "fr": "Écriture (audio)",
+        "id": "Kitab Suci (Secara Suara)"
+      },
+      "parascriptural/x-bcvimages": {
+        "en": "Images by Verse",
+        "fr": "Images par verset",
+        "id": "Gambar-gambar per Ayat"
+      },
+      "parascriptural/x-juxtalinear": {
+        "en": "Juxtalinear Diglot",
+        "fr": "Juxtalinéaire bilangue",
+        "id": "Dwibahasa Linier Kolum-kolum"
+      },
+      "parascriptural/x-parallel": {
+        "en": "Parallel Gospels",
+        "fr": "Évangiles en parallèle",
+        "id": "Paralel Kitab Suci Injil"
+      },
+      "gloss/textStories": {
+        "en": "Text Stories",
+        "fr": "Récits bibliques (texte)",
+        "id": "Cerita-cerita Secara Tertulis"
+      },
+      "peripheral/x-obsquestions": {
+        "en": "OBS Questions",
+        "fr": "Questions OBS",
+        "id": "Pertanyaan-pertanyaan CAT"
+      },
+      "peripheral/x-obsnotes": {
+        "en": "OBS Notes",
+        "fr": "Notes OBS",
+        "id": "Catatan-catatan CAT"
+      },
+      "peripheral/x-obsarticles": {
+        "en": "OBS Articles",
+        "fr": "Articles OBS",
+        "id": "Artikel-artikel CAT"
+      },
+      "peripheral/x-obsimages": {
+        "en": "OBS Images",
+        "fr": "Images OBS",
+        "id": "Gambar-gambar CAT"
+      },
+      "peripheral/x-lexicon": {
+        "en": "Lexicon",
+        "fr": "Lexique"
+      },
+      "peripheral/x-peripheralArticles": {
+        "en": "Peripheral articles",
+        "fr": "Articles périphérique"
+      },
+      "peripheral/x-printspec": {
+        "en": "Print project",
+        "fr": "Projet d'impression"
+      }
+    }
+  },
+  "fonts": {},
+  "branding": {
+    "software": {
+      "name": {
+        "en": "A Pankosmia App"
+      }
+    }
+  }
+}
