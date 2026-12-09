@@ -33,6 +33,9 @@ struct MainParams {
     #[arg(short, long)]
     repo_dir: Option<String>,
 
+    /// Delete and remake working directory (does not delete repos unless they were forced into working directory with the -r flag)
+    #[arg(short, long, action=ArgAction::SetTrue)]
+    delete_working_dir: Option<bool>
 }
 
 #[derive(Deserialize, Debug, Clone)]
@@ -44,6 +47,7 @@ struct MainConfigJson {
     app_resources_path: String,
     log_path: String,
     truncate_log: bool,
+    delete_working_dir: bool
 }
 
 #[rocket::main]
@@ -102,6 +106,18 @@ pub async fn main() -> Result<(), rocket::Error> {
     };
     if params.verbose {
         println!("   working_dir: '{}'", &working_dir);
+    };
+
+    // Delete working dir flag is from CLI or config path JSON or hardcoded default (true)
+    let delete_working_dir = match params.delete_working_dir {
+        Some(v) => v,
+        None => match loaded_conf.clone() {
+            Some(c) => c.delete_working_dir,
+            None => false,
+        },
+    };
+    if params.verbose {
+        println!("   delete_working_dir: {}", &delete_working_dir);
     };
 
     // Log path is from CLI or config path JSON or hardcoded default
@@ -172,7 +188,8 @@ pub async fn main() -> Result<(), rocket::Error> {
         "app_resources_path": app_resources_path,
         "log_path": log_path,
         "truncate_log": truncate_log,
-        "repo_dir": repo_dir
+        "repo_dir": repo_dir,
+        "delete_working_dir": delete_working_dir
     });
 
     // Launch Rocket server asynchronously using config

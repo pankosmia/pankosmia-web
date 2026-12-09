@@ -13,5 +13,6 @@ pub(crate) fn make_test_conf() -> Value {
     };
     let reader = BufReader::new(file);
     let conf_json = serde_json::from_reader(reader).unwrap();
+    println!("{}", serde_json::to_string(&conf_json).unwrap());
     conf_json
 }

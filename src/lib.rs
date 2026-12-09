@@ -116,6 +116,19 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         working_dir_path = launch_working_dir.clone();
     };
 
+    // Delete existing working dir if config flag is set
+    let launch_delete_working_dir = match launch_config["delete_working_dir"].as_bool() {
+        Some(b) =>b,
+        None => false
+    };
+    println!("delete {}, path {}", &launch_delete_working_dir, &working_dir_path);
+    if launch_delete_working_dir && Path::new(&working_dir_path).is_dir() {
+        match std::fs::remove_dir_all(&working_dir_path) {
+            Ok(_) => {},
+            Err(e) => panic!("Could not delete existing working dir at {}: {}", &working_dir_path, e)
+        }
+    }
+
     // Make new working dir if necessary, otherwise clear temp dir
     if !Path::new(&working_dir_path).is_dir() {
         let app_resources_dir = get_string_value_by_key(&launch_config, "app_resources_path");

@@ -1,5 +1,7 @@
 {
-  "working_dir": ".",
+  "working_dir": "./test_data/working",
+  "delete_working_dir": true,
+  "repo_dir": "./test_data/working",
   "webfont_path": "./test_data/resources/webfonts",
   "app_setup_path": "./test_data/app_setup.json",
   "local_setup_path": "./test_data/resources/lib/setup/local_setup.json",
