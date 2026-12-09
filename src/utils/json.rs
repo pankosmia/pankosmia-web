@@ -11,3 +11,10 @@ pub(crate) fn get_string_value_by_key<'a>(value: &'a Value, key: &'a str) -> &'a
         }
     }
 }
+
+pub(crate) fn maybe_get_string_value_by_key<'a>(value: &'a Value, key: &'a str) -> Option<&'a String> {
+    match &value[key] {
+        Value::String(v) => Some(v),
+        _ => None
+        }
+}

@@ -1,14 +1,14 @@
 use clap::{ArgAction, Parser};
 use rocket::fs::relative;
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{json, Value};
 use std::env;
 use std::io::BufReader;
 
 /// A Pankosmia local server, based on Pankosmia Web
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
-struct Params {
+struct MainParams {
     /// Read config from JSON file at given path
     #[arg(short, long)]
     config_path: Option<String>,
@@ -28,10 +28,15 @@ struct Params {
     /// Path to working directory
     #[arg(default_value = None)]
     working_dir: Option<String>,
+
+    /// Path to repo dir, only used when remaking working dir
+    #[arg(short, long)]
+    repo_dir: Option<String>,
+
 }
 
 #[derive(Deserialize, Debug, Clone)]
-struct ConfigJson {
+struct MainConfigJson {
     working_dir: String,
     webfont_path: String,
     app_setup_path: String,
@@ -43,7 +48,7 @@ struct ConfigJson {
 
 #[rocket::main]
 pub async fn main() -> Result<(), rocket::Error> {
-    let params = Params::parse();
+    let params = MainParams::parse();
 
     if params.verbose {
         println!("Pankosmia local server launching!");
@@ -51,7 +56,7 @@ pub async fn main() -> Result<(), rocket::Error> {
 
     // Read config path JSON if provided, use as defaults for other options
     // JSON must conform to ConfigJson struct, should panic informatively if not
-    let loaded_conf: Option<ConfigJson>;
+    let loaded_conf: Option<MainConfigJson>;
     if params.config_path.is_some() {
         if params.verbose {
             println!("   Loading from config_path");
@@ -150,6 +155,14 @@ pub async fn main() -> Result<(), rocket::Error> {
         println!("   truncate_log: {}", &truncate_log);
     };
 
+    let repo_dir = match params.repo_dir {
+        Some(rd) => Value::String(rd.clone()),
+        None => Value::Null,
+    };
+    if params.verbose {
+        println!("   repo_dir: {}", &repo_dir);
+    };
+
     // Build untyped JSON of settings
     let conf = json!({
         "working_dir": working_dir,
@@ -158,7 +171,8 @@ pub async fn main() -> Result<(), rocket::Error> {
         "local_setup_path": local_setup_path,
         "app_resources_path": app_resources_path,
         "log_path": log_path,
-        "truncate_log": truncate_log
+        "truncate_log": truncate_log,
+        "repo_dir": repo_dir
     });
 
     // Launch Rocket server asynchronously using config

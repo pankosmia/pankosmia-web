@@ -2,18 +2,22 @@ use crate::utils::client::Clients;
 use crate::utils::files::{copy_and_customize_webfont_css, customize_and_copy_template_file};
 use crate::utils::files::{load_and_substitute_json, load_json};
 use crate::utils::json::get_string_value_by_key;
-use crate::utils::paths::{app_setup_path, app_state_path, maybe_os_quoted_path_str, OS_SLASH, user_settings_path, i18n_path, client_build_path};
+use crate::utils::paths::{
+    OS_SLASH, app_setup_path, app_state_path, client_build_path, i18n_path,
+    maybe_os_quoted_path_str, user_settings_path,
+};
 use copy_dir::copy_dir;
-use serde_json::{json, Map, Value};
+use json_value_merge::Merge;
+use serde_json::{Map, Value, json};
 use std::io::Write;
 use std::path::Path;
 use std::{fmt, fs};
-use json_value_merge::Merge;
 
 pub(crate) fn initialize_working_dir(
     pankosmia_dir_path: &String,
     app_resources_dir_path: &String,
     working_dir_path: &String,
+    repo_path: Option<&String>,
 ) -> () {
     // Make working dir
     match fs::create_dir_all(working_dir_path) {
@@ -45,15 +49,21 @@ pub(crate) fn initialize_working_dir(
         }
     };
     // Copy user_settings file to working dir
-    let user_settings_template_path =
-        format!("{}templates{}user_settings.json", &app_resources_dir_path, OS_SLASH);
+    let user_settings_template_path = format!(
+        "{}templates{}user_settings.json",
+        &app_resources_dir_path, OS_SLASH
+    );
     let user_settings = user_settings_path(working_dir_path);
     match customize_and_copy_template_file(
         &user_settings_template_path,
         &user_settings,
         &working_dir_path,
         &app_resources_dir_path,
-        &pankosmia_dir_path,
+        match repo_path {
+            Some(p) => p,
+            None => &pankosmia_dir_path,
+        },
+        repo_path
     ) {
         Ok(_) => {}
         Err(e) => {
@@ -72,6 +82,7 @@ pub(crate) fn initialize_working_dir(
         &working_dir_path,
         &app_resources_dir_path,
         &pankosmia_dir_path,
+        None
     ) {
         Ok(_) => {}
         Err(e) => {
@@ -183,12 +194,7 @@ pub(crate) fn copy_and_customize_webfonts(
             }
         };
         for font_name in features_json.keys() {
-            let font_filename = format!(
-                "{}{}pankosmia-{}.css",
-                &target_path,
-                OS_SLASH,
-                font_name
-            );
+            let font_filename = format!("{}{}pankosmia-{}.css", &target_path, OS_SLASH, font_name);
             if Path::new(&font_filename).is_file() {
                 match copy_and_customize_webfont_css(
                     template_path,
@@ -291,32 +297,29 @@ pub(crate) fn build_client_record(app_resources_path: &String, client_record: &V
     let mut client_path = get_string_value_by_key(&client_record, "path").to_string();
     if !std::fs::exists(&client_path).unwrap() {
         client_path = format!(
-                "{}{}clients{}{}",
-                app_resources_path,
-                OS_SLASH,
-                OS_SLASH,
-                client_path
-            );
+            "{}{}clients{}{}",
+            app_resources_path, OS_SLASH, OS_SLASH, client_path
+        );
     };
     let client_metadata_path = format!("{}{}pankosmia_metadata.json", client_path, OS_SLASH);
     let metadata_json = match load_json(client_metadata_path.as_str()) {
         Ok(json) => json,
         Err(e) => {
-                    panic!(
+            panic!(
                 "Could not read and parse metadata JSON file for '{}': {}",
-                client_path,
-                e
-                )}
-            };
+                client_path, e
+            )
+        }
+    };
     // Get storage_id
     let client_storage_id_path = format!("{}{}storage_id.json", client_path, OS_SLASH);
     let storage_id_string = match load_json(client_storage_id_path.as_str()) {
         Ok(json) => {
             let storage_id = json["id"].as_str().expect("storage_id as str");
             Some(format!("{}", &storage_id))
-        },
-        Err(_) => None
-            };
+        }
+        Err(_) => None,
+    };
 
     // Check that server and client versions are compatible
     let min_server_version: Option<&str> = metadata_json["minServerVersion"].as_str();
@@ -359,13 +362,19 @@ pub(crate) fn build_client_record(app_resources_path: &String, client_record: &V
         }
     }
     let mut debug_flag = false;
-    let md_require = metadata_json["require"].as_object().expect("md require as ob");
+    let md_require = metadata_json["require"]
+        .as_object()
+        .expect("md require as ob");
     if md_require.contains_key("debug") {
-        debug_flag = md_require.clone()["debug"].as_bool().expect("require debug as bool");
+        debug_flag = md_require.clone()["debug"]
+            .as_bool()
+            .expect("require debug as bool");
     }
     let mut beta_flag = false;
     if md_require.contains_key("beta") {
-        beta_flag = md_require.clone()["beta"].as_bool().expect("require beta as bool");
+        beta_flag = md_require.clone()["beta"]
+            .as_bool()
+            .expect("require beta as bool");
     }
     let requires = json!({
         "net": md_require.clone()["net"].as_bool().unwrap(),
@@ -373,11 +382,7 @@ pub(crate) fn build_client_record(app_resources_path: &String, client_record: &V
         "beta": beta_flag
     });
     // Get url from package.json
-    let package_json_path = format!(
-        "{}{}package.json",
-        &client_path,
-        OS_SLASH
-    );
+    let package_json_path = format!("{}{}package.json", &client_path, OS_SLASH);
     let package_json = match load_json(package_json_path.as_str()) {
         Ok(json) => json,
         Err(e) => {
@@ -405,7 +410,7 @@ pub(crate) fn build_clients_and_i18n(
     app_resources_path: &String,
     working_dir_path: &String,
     i18n_overrides_json: &Value,
-    product_homepage: String
+    product_homepage: String,
 ) -> Clients {
     let clients_value = serde_json::to_value(clients_merged_array).unwrap();
     let clients: Clients = match serde_json::from_value(clients_value) {
@@ -447,11 +452,8 @@ pub(crate) fn build_clients_and_i18n(
                 client_record.id
             );
         }
-        let client_metadata_path = format!(
-            "{}{}pankosmia_metadata.json",
-            &client_record.path,
-            OS_SLASH
-        );
+        let client_metadata_path =
+            format!("{}{}pankosmia_metadata.json", &client_record.path, OS_SLASH);
         let metadata_json = match load_json(client_metadata_path.as_str()) {
             Ok(json) => json,
             Err(e) => {
@@ -476,7 +478,7 @@ pub(crate) fn build_clients_and_i18n(
     if !i18n_file_exists {
         // Do not overwrite for now
         let mut merged_i18n = Value::Object(i18n_json_map);
-        merged_i18n.merge(i18n_overrides_json); 
+        merged_i18n.merge(i18n_overrides_json);
         let mut i18n_file_handle = match fs::File::create(&i18n_target_path) {
             Ok(h) => h,
             Err(e) => {
@@ -498,7 +500,10 @@ pub(crate) fn build_clients_and_i18n(
     }
     // Throw if no main found
     if !found_homepage {
-        panic!("Could not find the declared homepage client {} among clients in settings file", product_homepage);
+        panic!(
+            "Could not find the declared homepage client {} among clients in settings file",
+            product_homepage
+        );
     };
     clients
 }

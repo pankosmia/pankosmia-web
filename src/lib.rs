@@ -4,8 +4,8 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, VecDeque};
 use std::env;
 use std::path::Path;
-use std::sync::{Arc, Mutex};
 use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex};
 
 mod structs;
 mod utils;
@@ -14,9 +14,14 @@ use crate::utils::bootstrap::{
     initialize_working_dir, load_configs, maybe_make_repo_dir, merged_clients,
 };
 use crate::utils::files::load_json;
-use crate::utils::json::get_string_value_by_key;
-use crate::utils::launch::{add_app_settings, add_catchers, add_routes, add_static_routes, add_logging};
-use crate::utils::paths::{check_sys_path_string_components, home_dir_string, OS_SLASH, source_local_setup_path, webfonts_path};
+use crate::utils::json::{get_string_value_by_key, maybe_get_string_value_by_key};
+use crate::utils::launch::{
+    add_app_settings, add_catchers, add_logging, add_routes, add_static_routes,
+};
+use crate::utils::paths::{
+    check_sys_path_string_components, home_dir_string, source_local_setup_path, webfonts_path,
+    OS_SLASH,
+};
 pub mod endpoints;
 mod static_vars;
 #[allow(unused_imports)]
@@ -41,19 +46,13 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         .unwrap();
     let mut product_path = format!(
         "{}{}lib{}app_resources{}product{}product.json",
-        binary_parent_dir_path,
-        OS_SLASH,
-        OS_SLASH,
-        OS_SLASH,
-        OS_SLASH,
+        binary_parent_dir_path, OS_SLASH, OS_SLASH, OS_SLASH, OS_SLASH,
     );
     if !std::fs::exists(&product_path).expect("product exists") {
         let app_resources_path = get_string_value_by_key(&launch_config, "app_resources_path");
         product_path = format!(
             "{}{}product{}product.json",
-            app_resources_path,
-            OS_SLASH,
-            OS_SLASH,
+            app_resources_path, OS_SLASH, OS_SLASH,
         );
     };
     let product_json = match load_json(product_path.as_str()) {
@@ -82,11 +81,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     // Maybe get client_config JSON
     let client_config_path = format!(
         "{}{}lib{}app_resources{}product{}client_config.json",
-        binary_parent_dir_path,
-        OS_SLASH,
-        OS_SLASH,
-        OS_SLASH,
-        OS_SLASH,
+        binary_parent_dir_path, OS_SLASH, OS_SLASH, OS_SLASH, OS_SLASH,
     );
     let client_config_json = match load_json(client_config_path.as_str()) {
         Ok(j) => j,
@@ -126,6 +121,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         let app_resources_dir = get_string_value_by_key(&launch_config, "app_resources_path");
         let local_setup_json = load_json(source_local_setup_path(app_resources_dir).as_str())
             .expect("local setup json");
+        let repo_dir = maybe_get_string_value_by_key(&launch_config, "repo_dir");
         initialize_working_dir(
             &local_setup_json["local_pankosmia_path"]
                 .as_str()
@@ -133,6 +129,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
                 .to_string(),
             &app_resources_dir,
             &working_dir_path,
+            repo_dir
         );
     } else {
         let temp_dir_path = format!("{}{}temp", &working_dir_path, OS_SLASH);
@@ -189,21 +186,14 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     // Get i18n overrides
     let mut i18n_overrides_path = format!(
         "{}{}lib{}app_resources{}product{}i18n-overrides.json",
-        binary_parent_dir_path,
-        OS_SLASH,
-        OS_SLASH,
-        OS_SLASH,
-        OS_SLASH,
+        binary_parent_dir_path, OS_SLASH, OS_SLASH, OS_SLASH, OS_SLASH,
     );
     let i18n_overrides_json: Value;
     if !std::fs::exists(&i18n_overrides_path).expect("i18n_overrides_path exists test") {
         let app_resources_path = get_string_value_by_key(&launch_config, "app_resources_path");
         i18n_overrides_path = format!(
             "{}{}app_resources{}product{}i18n-overrides.json",
-            app_resources_path,
-            OS_SLASH,
-            OS_SLASH,
-            OS_SLASH,
+            app_resources_path, OS_SLASH, OS_SLASH, OS_SLASH,
         );
     }
     i18n_overrides_json = match load_json(i18n_overrides_path.as_str()) {
@@ -236,7 +226,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     };
     // - Extract server section as Value
     let server_i18n_value = match whole_i18n_value["server"].as_object_mut() {
-        Some(si) =>si,
+        Some(si) => si,
         None => {
             panic!("Could not read server i18n as object");
         }
@@ -247,12 +237,18 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         for (term_key, term_trads) in cat_value.as_object_mut().expect("i18n category as object") {
             let full_key = format!("{}--{}", cat_key, term_key);
             let mut term_trad_tree: BTreeMap<String, String> = BTreeMap::new();
-            for (term_lang, term_trad) in term_trads.as_object_mut().expect("i18n term languages as object") {
-                term_trad_tree.insert(term_lang.as_str().to_string(), term_trad.as_str().expect("term trad as str").to_string());
+            for (term_lang, term_trad) in term_trads
+                .as_object_mut()
+                .expect("i18n term languages as object")
+            {
+                term_trad_tree.insert(
+                    term_lang.as_str().to_string(),
+                    term_trad.as_str().expect("term trad as str").to_string(),
+                );
             }
             server_i18n_lookup.insert(full_key, term_trad_tree);
         }
-    };
+    }
 
     // *** LAUNCH ROCKET ***
     let mut my_rocket = rocket::build();
@@ -276,12 +272,17 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
             if !check_sys_path_string_components(s.to_string()) {
                 panic!("Provided log path '{}' is potentially unsafe", &s);
             };
-            if s == "" {None} else {Some(s.to_string())}},
-        None => None
+            if s == "" {
+                None
+            } else {
+                Some(s.to_string())
+            }
+        }
+        None => None,
     };
     let truncate_log_flag = match launch_config["truncate_log"].as_bool() {
         Some(tl) => tl,
-        None => false
+        None => false,
     };
     my_rocket = add_logging(my_rocket, log_path.clone(), truncate_log_flag);
 
@@ -296,7 +297,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         &product_json,
         client_config,
         log_path,
-        server_i18n_lookup
+        server_i18n_lookup,
     );
     let msg_queue = MsgQueue::new(Mutex::new(VecDeque::new()));
     my_rocket = my_rocket.manage(msg_queue).manage(clients);
