@@ -121,9 +121,9 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         Some(b) =>b,
         None => false
     };
-    println!("delete {}, path {}", &launch_delete_working_dir, &working_dir_path);
     if launch_delete_working_dir && Path::new(&working_dir_path).is_dir() {
-        match std::fs::remove_dir_all(&working_dir_path) {
+        println!("INFO: Deleting working dir at {}", &working_dir_path);
+                match std::fs::remove_dir_all(&working_dir_path) {
             Ok(_) => {},
             Err(e) => panic!("Could not delete existing working dir at {}: {}", &working_dir_path, e)
         }

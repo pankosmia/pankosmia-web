@@ -171,6 +171,7 @@ pub async fn main() -> Result<(), rocket::Error> {
         println!("   truncate_log: {}", &truncate_log);
     };
 
+    // Repo dir value is from CLI or null
     let repo_dir = match params.repo_dir {
         Some(rd) => Value::String(rd.clone()),
         None => Value::Null,

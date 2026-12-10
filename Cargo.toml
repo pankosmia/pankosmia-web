@@ -16,7 +16,6 @@ crate-type = [
     "lib"
 ]
 path = "src/lib.rs"
-test = false
 
 [[bin]]
 name = "pankosmia_web"
