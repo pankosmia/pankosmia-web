@@ -25,7 +25,7 @@ use crate::utils::burrito::{destination_parent, ingredients_metadata_from_files,
 ///
 /// Writes a document, where the document is provided as JSON with a 'payload' key. The ipath parameter is required. There are two optional parameters:
 /// - update_ingredients to rewrite the metadata (default is false)
-/// - no_bak to write bak files (default is true)
+/// - no_bak to not write bak files (default is true, ie do write bak file)
 
 #[post(
     "/ingredient/raw/<repo_path..>?<ipath>&<update_ingredients>&<no_bak>",

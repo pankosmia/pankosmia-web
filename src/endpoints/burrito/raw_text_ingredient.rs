@@ -46,7 +46,7 @@ pub async fn raw_text_ingredient(
             }
             Err(e) => not_ok_i18n_json_response(
                 state,
-                Status::BadRequest,
+                Status::NotFound,
                 "burrito",
                 "ingredient_content_read_error",
                 vec![e.to_string()],
