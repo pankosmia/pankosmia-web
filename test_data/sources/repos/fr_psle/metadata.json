@@ -1,0 +1,102 @@
+{
+  "format": "scripture burrito",
+  "meta": {
+    "category": "source",
+    "dateCreated": "2026-11-04T16:36:42.000Z",
+    "defaultLocale": "fr",
+    "generator": {
+      "softwareName": "Burrito Truck by MVH Solutions",
+      "softwareVersion": "0.0.1",
+      "userName": "Mark Howe"
+    },
+    "normalization": "NFC",
+    "version": "1.0.0"
+  },
+  "idAuthorities": {
+    "BurritoTruck": {
+      "id": "https://git.door43.org/BurritoTruck",
+      "name": { "en": "Door43 Burrito Truck" }
+    }
+  },
+  "identification": {
+    "abbreviation": { "en": "PSLE" },
+    "description": { "en": "Une traduction littéralement plus simple" },
+    "name": { "en": "Pain Sur Les Eaux" },
+    "primary": {
+      "BurritoTruck": {
+        "PSLE": {
+          "revision": "3e618d91-897e-4f1d-b7f3-b1c9160c8b50",
+          "timestamp": "2026-11-04T16:36:42.000Z"
+        }
+      }
+    }
+  },
+  "languages": [
+    { "tag": "fr", "name": { "en": "Français" }, "scriptDirection": "ltr" }
+  ],
+  "type": {
+    "flavorType": {
+      "currentScope": {
+        "3JN": []
+      },
+      "flavor": {
+        "audience": "common",
+        "name": "textTranslation",
+        "projectType": "standard",
+        "translationType": "revision",
+        "usfmVersion": "3.0"
+      },
+      "name": "scripture"
+    }
+  },
+  "confidential": false,
+  "localizedNames": {
+    "book-jud": {
+      "abbr": { "fr": "Jud" },
+      "long": { "fr": "La lettre de Jude" },
+      "short": { "fr": "Jude" }
+    },
+    "book-mrk": {
+      "abbr": { "fr": "Mc" },
+      "long": { "fr": "La Bonne Nouvelle selon Marc" },
+      "short": { "fr": "Marc" }
+    },
+    "book-php": {
+      "abbr": { "fr": "Ph" },
+      "long": { "fr": "Lettre de Paul aux Philippiens" },
+      "short": { "fr": "Philippiens" }
+    },
+    "book-tit": {
+      "abbr": { "fr": "Ti" },
+      "long": { "fr": "Lettre de Paul à Tite" },
+      "short": { "fr": "Tite" }
+    }
+  },
+  "ingredients": {
+    "ingredients/3JN.usfm": {
+      "checksum": { "md5": "715fd6f944857eb2203c419a40799af3" },
+      "mimeType": "text/plain",
+      "size": 2143,
+      "scope": { "3JN": [] }
+    },
+    "ingredients/LICENSE.md": {
+      "checksum": { "md5": "9a98ff386aea48656c59fd9669bd1c82" },
+      "mimeType": "text/markdown",
+      "size": 1143
+    },
+    "ingredients/vrs.json": {
+      "checksum": { "md5": "958d6aab1e648e34c80aabf7de3a8b45" },
+      "mimeType": "application/json",
+      "size": 14696
+    }
+  },
+  "copyright": {
+    "shortStatements": [
+      {
+        "lang": "en",
+        "mimetype": "text/plain",
+        "statement": "© MVH Solutions 2023-2025, CC BY-SA 4.0"
+      }
+    ]
+  }
+}
