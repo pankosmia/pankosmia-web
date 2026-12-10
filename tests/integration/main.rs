@@ -1,6 +1,6 @@
 mod common;
 
 mod atomics;
+mod burrito;
 mod clients;
-mod metadata;
 mod version;
