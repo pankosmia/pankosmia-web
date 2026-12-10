@@ -1,5 +1,4 @@
-mod common;
-use common::make_test_conf;
+use crate::common::make_test_conf;
 
 use pankosmia_web::rocket as my_rocket;
 use rocket::http::ContentType;
