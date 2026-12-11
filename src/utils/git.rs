@@ -48,21 +48,27 @@ pub(crate) fn init_repo(
 }
 
 pub(crate) fn add_and_commit_repo(repo: Repository, message: &String) -> Result<(), PankosmiaError> {
-    // Add and commit
-    repo
-        .index()
-        .expect("repo index")
-        .add_all(&["."], git2::IndexAddOption::DEFAULT, None)
-        .expect("add all");
-    repo.index().expect("repo index 2").write().expect("repo write");
-    let sig = repo.signature().expect("repo sig");
-    let tree_id = {
-        let mut index = repo.index().expect("repo index 3");
-        index.write_tree().expect("write tree")
+    let git_err = |context: &str| {
+        let context = context.to_string();
+        move |e: git2::Error| PankosmiaError(format!("Could not {}: {}", context, e))
     };
-    let tree = repo.find_tree(tree_id).expect("find tree");
-    repo
-        .commit(Some("HEAD"), &sig, &sig, message.as_str(), &tree, &[])
-        .expect("repo commit");
+    let mut index = repo.index().map_err(git_err("open repo index"))?;
+    index
+        .add_all(&["."], git2::IndexAddOption::DEFAULT, None)
+        .map_err(git_err("add files to index"))?;
+    index.write().map_err(git_err("write index"))?;
+    let tree_id = index.write_tree().map_err(git_err("write tree"))?;
+    let tree = repo.find_tree(tree_id).map_err(git_err("find tree"))?;
+    let sig = repo.signature().map_err(git_err("get signature"))?;
+    // No HEAD commit yet (unborn branch) means this is the initial commit
+    let parent = repo.head().ok().and_then(|head| head.peel_to_commit().ok());
+    if let Some(parent_commit) = &parent {
+        if parent_commit.tree_id() == tree_id {
+            return Ok(());
+        }
+    }
+    let parents: Vec<&git2::Commit> = parent.iter().collect();
+    repo.commit(Some("HEAD"), &sig, &sig, message.as_str(), &tree, &parents)
+        .map_err(git_err("commit"))?;
     Ok(())
 }
