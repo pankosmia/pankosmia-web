@@ -6,7 +6,7 @@ use crate::utils::burrito_metadata_edit::{
 use crate::utils::git::add_and_commit_repo;
 use crate::utils::paths::{check_path_components, repo_metadata_path};
 use crate::utils::response::{
-    not_ok_burrito_metadata_shape_error_json_response,
+    not_ok_burrito_metadata_shape_error_json_response, not_ok_ingredients_metadata_error_json_response,
     not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
     not_ok_metadata_to_json_error_json_response,
@@ -81,11 +81,17 @@ pub async fn add_and_commit(
             );
         }
         // Remake ingredients metadata
-        remake_burrito_metadata_ingredients(
+        if let Err(e) = remake_burrito_metadata_ingredients(
             &mut metadata_struct,
             &state.app_resources_dir,
             &repo_path_string,
-        );
+        ) {
+            return not_ok_ingredients_metadata_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            );
+        }
         // Write metadata
         let new_metadata_string = match serde_json::to_string(&metadata_struct) {
             Ok(s) => s,

@@ -104,8 +104,7 @@ pub(crate) fn check_basic_shape(burrito_path: String) -> Vec<CheckReport> {
                 let entry_string = match wrapped_entry {
                     Ok(entry) => {
                         let v = entry.file_name();
-                        let v2 =  v.to_str().unwrap();
-                        v2.to_string()
+                        v.to_string_lossy().to_string()
                     },
                     Err(e) => {
                         reports.push(CheckReport {

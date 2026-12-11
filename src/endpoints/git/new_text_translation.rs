@@ -6,7 +6,7 @@ use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
-    not_ok_language_name_not_found_json_response,
+    not_ok_language_name_not_found_json_response, not_ok_missing_field_json_response,
     not_ok_metadata_template_load_error_json_response,
     not_ok_metadata_template_write_error_json_response,
     not_ok_i18n_json_response, not_ok_new_repo_paths_error_json_response, not_ok_json_response,
@@ -191,8 +191,7 @@ pub fn new_text_translation_repo(
         .replace("%%CREATED_TIMESTAMP%%", now_time.to_string().as_str())
         .replace(
             "%%LANGUAGE%%",
-            serde_json::to_string(&language_json)
-                .expect("language json")
+            language_json.to_string()
                 .as_str(),
         );
 
@@ -212,7 +211,22 @@ pub fn new_text_translation_repo(
 
     // Make new book if necessary:
     if json_form.add_book {
-        let scope_string = format!("\"{}\": []", json_form.book_code.clone().unwrap().as_str());
+        let (book_code, book_title, book_abbr, add_cv) = match (
+            &json_form.book_code,
+            &json_form.book_title,
+            &json_form.book_abbr,
+            json_form.add_cv,
+        ) {
+            (Some(code), Some(title), Some(abbr), Some(cv)) => (code, title, abbr, cv),
+            _ => {
+                return not_ok_missing_field_json_response(
+                    state,
+                    Status::BadRequest,
+                    vec!["book_code, book_title, book_abbr, add_cv".to_string()],
+                )
+            }
+        };
+        let scope_string = format!("\"{}\": []", book_code);
         metadata_string = metadata_string.replace("%%SCOPE%%", scope_string.as_str());
         // - Read and customize USFM template
         let path_to_usfm_template = format!(
@@ -236,21 +250,12 @@ pub fn new_text_translation_repo(
             }
         };
         usfm_string = usfm_string
-            .replace(
-                "%%BOOKCODE%%",
-                json_form.book_code.clone().unwrap().as_str(),
-            )
-            .replace(
-                "%%BOOKNAME%%",
-                json_form.book_title.clone().unwrap().as_str(),
-            )
+            .replace("%%BOOKCODE%%", book_code.as_str())
+            .replace("%%BOOKNAME%%", book_title.as_str())
             .replace("%%CONTENTNAME%%", json_form.content_name.clone().as_str())
-            .replace(
-                "%%BOOKABBR%%",
-                json_form.book_abbr.clone().unwrap().as_str(),
-            );
+            .replace("%%BOOKABBR%%", book_abbr.as_str());
         // - If ve
-        if json_form.add_cv.unwrap() {
+        if add_cv {
             // Generate cv USFM
             let mut cv_bits = Vec::new();
             let versification_ob = match &versification_schema {
@@ -277,7 +282,7 @@ pub fn new_text_translation_repo(
                     )
                 }
             };
-            let book_max_verses_arr = match &max_verses_ob[&json_form.book_code.clone().unwrap()] {
+            let book_max_verses_arr = match &max_verses_ob[book_code] {
                 Value::Array(a) => a,
                 _ => {
                     return not_ok_i18n_json_response(
@@ -286,7 +291,7 @@ pub fn new_text_translation_repo(
                         "git",
                         "book_max_verses_not_found",
                         vec![
-                            json_form.book_code.clone().unwrap().to_string(),
+                            book_code.to_string(),
                             json_form.versification.to_string(),
                         ],
                     )
@@ -297,7 +302,18 @@ pub fn new_text_translation_repo(
                 chapter_number += 1;
                 cv_bits.push(format!("\\c {}", chapter_number));
                 cv_bits.push("\\p".to_string());
-                let max_verse_number = max_verse.as_str().unwrap().parse::<i32>().unwrap();
+                let max_verse_number = match max_verse.as_str().and_then(|v| v.parse::<i32>().ok()) {
+                    Some(n) => n,
+                    None => {
+                        return not_ok_i18n_json_response(
+                            state,
+                            Status::InternalServerError,
+                            "git",
+                            "book_max_verses_not_found",
+                            vec![book_code.to_string(), json_form.versification.to_string()],
+                        )
+                    }
+                };
                 for verse_number in 1..=max_verse_number {
                     cv_bits.push(format!("\\v {} ___", verse_number));
                 }
@@ -308,17 +324,17 @@ pub fn new_text_translation_repo(
             usfm_string = usfm_string.replace("%%STUBCONTENT%%", "\\c 1\n\\p\n\\v 1\n___");
         }
         // - add ingredient to metadata
-        let versification_string = serde_json::to_string(&versification_schema).unwrap();
+        let versification_string = versification_schema.to_string();
         let ingredient_json = json!(
             {
-                format!("ingredients/{}.usfm", json_form.book_code.clone().unwrap()): {
+                format!("ingredients/{}.usfm", book_code): {
                     "checksum": {
                         "md5": format!("{:?}", md5::compute(&usfm_string))
                     },
                     "mimeType": "text/plain",
                     "size": usfm_string.len(),
                     "scope": {
-                        format!("{}", json_form.book_code.clone().unwrap()): []
+                        format!("{}", book_code): []
                     }
                 },
                 "ingredients/vrs.json": {
@@ -340,7 +356,7 @@ pub fn new_text_translation_repo(
             &path_to_new_repo,
             OS_SLASH,
             OS_SLASH,
-            json_form.book_code.clone().unwrap(),
+            book_code,
         );
         match std::fs::write(path_to_usfm_destination, usfm_string) {
             Ok(_) => (),

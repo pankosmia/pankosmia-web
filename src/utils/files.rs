@@ -116,10 +116,16 @@ pub(crate) fn copy_and_customize_webfont_css(
     user_settings: &Value,
     font_name: &String,
 ) -> Result<(), PankosmiaError> {
-    let typography_json = user_settings["typography"].as_object().unwrap();
-    let features_json = typography_json["features"].as_object().unwrap();
-    let feature_json = match &features_json[font_name] {
-        Value::Array(f) => f,
+    let features_json = match user_settings["typography"]["features"].as_object() {
+        Some(f) => f,
+        None => {
+            return Err(PankosmiaError(
+                "No typography features object in user_settings".to_string(),
+            ));
+        }
+    };
+    let feature_json = match features_json.get(font_name) {
+        Some(Value::Array(f)) => f,
         _ => {
             return Err(PankosmiaError(format!(
                 "No feature data in user_settings for font {}",

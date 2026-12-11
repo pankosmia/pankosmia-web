@@ -7,7 +7,7 @@ use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
-    not_ok_language_name_not_found_json_response,
+    not_ok_language_name_not_found_json_response, not_ok_missing_field_json_response,
     not_ok_metadata_template_load_error_json_response,
     not_ok_metadata_template_write_error_json_response,
     not_ok_i18n_json_response, not_ok_new_repo_paths_error_json_response, not_ok_json_response,
@@ -234,8 +234,7 @@ pub fn new_bcv_resource_repo(
         .replace("%%CREATED_TIMESTAMP%%", now_time.to_string().as_str())
         .replace(
             "%%LANGUAGE%%",
-            serde_json::to_string(&language_json)
-                .expect("language json")
+            language_json.to_string()
                 .as_str(),
         );
 
@@ -255,7 +254,17 @@ pub fn new_bcv_resource_repo(
 
     // Make new book if necessary:
     if json_form.add_book {
-        let scope_string = format!("\"{}\": []", json_form.book_code.clone().unwrap().as_str());
+        let book_code = match &json_form.book_code {
+            Some(code) => code,
+            None => {
+                return not_ok_missing_field_json_response(
+                    state,
+                    Status::BadRequest,
+                    vec!["book_code".to_string()],
+                )
+            }
+        };
+        let scope_string = format!("\"{}\": []", book_code);
         metadata_string = metadata_string.replace("%%SCOPE%%", scope_string.as_str());
         // - Read TSV template
         let path_to_tsv_template = format!(
@@ -279,17 +288,17 @@ pub fn new_bcv_resource_repo(
             }
         };
         // - add ingredient to metadata
-        let versification_string = serde_json::to_string(&versification_schema).unwrap();
+        let versification_string = versification_schema.to_string();
         let ingredient_json = json!(
             {
-                format!("ingredients/{}.tsv", json_form.book_code.clone().unwrap()): {
+                format!("ingredients/{}.tsv", book_code): {
                     "checksum": {
                         "md5": format!("{:?}", md5::compute(&tsv_string))
                     },
                     "mimeType": "text/tab-separated-values",
                     "size": tsv_string.len(),
                     "scope": {
-                        format!("{}", json_form.book_code.clone().unwrap()): []
+                        format!("{}", book_code): []
                     }
                 },
                 "ingredients/vrs.json": {
@@ -311,7 +320,7 @@ pub fn new_bcv_resource_repo(
             &path_to_new_repo,
             OS_SLASH,
             OS_SLASH,
-            json_form.book_code.clone().unwrap(),
+            book_code,
         );
         match std::fs::write(path_to_tsv_destination, tsv_string) {
             Ok(_) => (),

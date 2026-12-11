@@ -176,8 +176,7 @@ pub fn new_obs_resource_repo(
         .replace("%%CREATED_TIMESTAMP%%", now_time.to_string().as_str())
         .replace(
             "%%LANGUAGE%%",
-            serde_json::to_string(&language_json)
-                .expect("language json")
+            language_json.to_string()
                 .as_str(),
         );
 

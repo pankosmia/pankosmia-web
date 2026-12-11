@@ -19,6 +19,14 @@ pub(crate) fn git_repo_path(repo_dir: String, repo_url: String) -> Option<String
     Some(repo_path)
 }
 
+/// Converts an error into a PankosmiaError that says what was being attempted
+pub(crate) fn with_context<T, E: std::fmt::Display>(
+    result: Result<T, E>,
+    context: &str,
+) -> Result<T, PankosmiaError> {
+    result.map_err(|e| PankosmiaError(format!("{}: {}", context, e)))
+}
+
 pub(crate) fn init_repo(
     repo_dir: &String,
     branch_name: Option<String>
@@ -33,18 +41,24 @@ pub(crate) fn init_repo(
             return Err(PankosmiaError(format!("Could not create repo: {}", e)));
         }
     };
-    // Set up local user info
-    let mut config = new_repo.config().expect("new repo config");
-    config
-        .set_str("user.name", whoami::username().expect("user name 1").as_str())
-        .expect("config user name");
-    config
-        .set_str(
-            "user.email",
-            format!("{}@localhost", whoami::username().expect("user name 2").as_str()).as_str(),
-        )
-        .expect("config user email");
+    set_local_user(&new_repo)?;
     Ok(new_repo)
+}
+
+/// Sets user.name and user.email in the local config of a repo
+pub(crate) fn set_local_user(repo: &Repository) -> Result<(), PankosmiaError> {
+    let user_name = whoami::username()
+        .map_err(|e| PankosmiaError(format!("Could not get user name: {}", e)))?;
+    let mut config = repo
+        .config()
+        .map_err(|e| PankosmiaError(format!("Could not open repo config: {}", e)))?;
+    config
+        .set_str("user.name", user_name.as_str())
+        .map_err(|e| PankosmiaError(format!("Could not set user.name: {}", e)))?;
+    config
+        .set_str("user.email", format!("{}@localhost", user_name).as_str())
+        .map_err(|e| PankosmiaError(format!("Could not set user.email: {}", e)))?;
+    Ok(())
 }
 
 pub(crate) fn add_and_commit_repo(repo: Repository, message: &String) -> Result<(), PankosmiaError> {

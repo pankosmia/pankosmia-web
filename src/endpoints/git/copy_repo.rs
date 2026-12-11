@@ -88,7 +88,7 @@ pub async fn copy_repo(
             }
         }
         // Maybe add gitignore file
-        if add_ignore.is_some() && add_ignore.unwrap() {
+        if add_ignore == Some(true) {
             let path_to_gitignore_template = format!(
                 "{}{}templates{}content_templates{}gitignore.txt",
                 &state.app_resources_dir,

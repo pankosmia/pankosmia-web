@@ -31,12 +31,10 @@ pub(crate) fn check_path_components1(path_components: &mut Components<'_>, min_l
         return false;
     }
     for path_component in path_components {
-        let path_string = path_component
-            .clone()
-            .as_os_str()
-            .to_str()
-            .unwrap()
-            .to_string();
+        let path_string = match path_component.as_os_str().to_str() {
+            Some(s) => s.to_string(),
+            None => return false,
+        };
         if path_string.starts_with(".") {
             return false;
         }
@@ -53,12 +51,10 @@ pub(crate) fn check_local_path_components(path_components: &mut Components<'_>) 
     }
     let mut path_n = 0;
     for path_component in path_components {
-        let path_string = path_component
-            .clone()
-            .as_os_str()
-            .to_str()
-            .unwrap()
-            .to_string();
+        let path_string = match path_component.as_os_str().to_str() {
+            Some(s) => s.to_string(),
+            None => return false,
+        };
         if (path_n < 2) && (path_string != "_local_".to_string()) {
             return false;
         }

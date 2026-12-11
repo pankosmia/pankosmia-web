@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
+    not_ok_git_operation_error_json_response, not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
     json_payload_response, not_ok_bad_repo_json_response, not_ok_i18n_json_response,
 };
 use git2::Repository;
@@ -51,13 +51,31 @@ pub async fn list_branches_for_repo(
                         )
                     }
                 };
-                let head = repo.head().expect("Could not locate head");
-                let head_branch_name = head.name().expect("Could not get branch name from head");
+                let head = match repo.head() {
+                    Ok(h) => h,
+                    Err(e) => {
+                        return not_ok_git_operation_error_json_response(
+                            state,
+                            Status::InternalServerError,
+                            vec![format!("Could not locate head: {}", e)],
+                        )
+                    }
+                };
+                let head_branch_name = match head.name() {
+                    Ok(n) => n,
+                    Err(e) => {
+                        return not_ok_git_operation_error_json_response(
+                            state,
+                            Status::InternalServerError,
+                            vec![format!("Could not get branch name from head: {}", e)],
+                        )
+                    }
+                };
                 let branch_vec: Vec<Value> = branches
                     .map(|b| -> Value {
                         match b {
                             Ok(v) => {
-                                let bname = v.0.name().unwrap().unwrap_or("??");
+                                let bname = v.0.name().ok().flatten().unwrap_or("??");
                                 let is_head =
                                     head_branch_name.ends_with(format!("/{}", bname).as_str());
                                 json!({"name": bname, "is_head": is_head })

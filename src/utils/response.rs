@@ -104,6 +104,9 @@ simple_i18n_helper!(not_ok_ffmpeg_not_found_json_response, Status::InternalServe
 i18n_helper!(not_ok_user_settings_write_error_json_response, "settings", "user_settings_write_error");
 i18n_helper!(not_ok_repo_dir_not_git_json_response, "git", "repo_dir_not_git");
 i18n_helper!(not_ok_repo_open_error_json_response, "git", "repo_open_error");
+i18n_helper!(not_ok_git_operation_error_json_response, "git", "git_operation_error");
+i18n_helper!(not_ok_missing_field_json_response, "general", "missing_field");
+i18n_helper!(not_ok_ingredients_metadata_error_json_response, "burrito", "ingredients_metadata_error");
 i18n_helper!(not_ok_ingredients_dir_create_error_json_response, "git", "ingredients_dir_create_error");
 i18n_helper!(not_ok_language_name_not_found_json_response, "git", "language_name_not_found");
 i18n_helper!(not_ok_new_repo_paths_error_json_response, "git", "new_repo_paths_error");

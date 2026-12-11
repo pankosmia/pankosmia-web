@@ -3,7 +3,7 @@ use crate::utils::files::load_struct;
 use crate::utils::paths::{check_path_components, check_path_string_components, OS_SLASH, repo_ingredient_path};
 use crate::utils::response::{
     not_ok_backup_file_write_error_json_response,
-    not_ok_bad_repo_json_response,
+    not_ok_bad_repo_json_response, not_ok_burrito_metadata_shape_error_json_response, not_ok_ingredients_metadata_error_json_response,
     not_ok_content_dirs_create_error_json_response,
     not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
@@ -15,7 +15,7 @@ use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::serde::json::Json;
 use rocket::{post, State};
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::path::{Components, PathBuf};
 use crate::utils::burrito::{destination_parent, ingredients_metadata_from_files, ingredients_scopes_from_files};
 
@@ -125,16 +125,43 @@ pub async fn post_raw_ingredient(
                 }
             };
             // Add ingredient record and currentScope value for USFM
-            if let mut ingredients = metadata_struct.ingredients.lock().unwrap() {
-                let new_ingredients = ingredients_metadata_from_files(app_resources_dir.clone(), full_repo_path.clone());
-                *ingredients = new_ingredients;
-            }
-            if let type_info = metadata_struct.r#type {
-                let mut type_ob = type_info.as_object().unwrap().clone();
-                let flavor_type_ob = type_ob["flavorType"].as_object_mut().unwrap();
-                let new_current_scope = ingredients_scopes_from_files(app_resources_dir, full_repo_path.clone());
-                flavor_type_ob["currentScope"] = serde_json::from_str(serde_json::to_string(&new_current_scope).unwrap().as_str()).unwrap();
-                metadata_struct.r#type = serde_json::from_str(serde_json::to_string(&type_ob).unwrap().as_str()).unwrap();
+            let new_ingredients = match ingredients_metadata_from_files(app_resources_dir.clone(), full_repo_path.clone()) {
+                Ok(i) => i,
+                Err(e) => {
+                    return not_ok_ingredients_metadata_error_json_response(
+                        state,
+                        Status::InternalServerError,
+                        vec![e.to_string()],
+                    )
+                }
+            };
+            *metadata_struct.ingredients.lock().unwrap_or_else(|e| e.into_inner()) = new_ingredients;
+            let new_current_scope = match ingredients_scopes_from_files(app_resources_dir, full_repo_path.clone()) {
+                Ok(s) => s,
+                Err(e) => {
+                    return not_ok_ingredients_metadata_error_json_response(
+                        state,
+                        Status::InternalServerError,
+                        vec![e.to_string()],
+                    )
+                }
+            };
+
+            match metadata_struct
+                .r#type
+                .get_mut("flavorType")
+                .and_then(|v| v.as_object_mut())
+            {
+                Some(flavor_type_ob) => {
+                    flavor_type_ob.insert("currentScope".to_string(), json!(new_current_scope));
+                }
+                None => {
+                    return not_ok_burrito_metadata_shape_error_json_response(
+                        state,
+                        Status::InternalServerError,
+                        vec!["flavorType".to_string()],
+                    )
+                }
             }
 
             // Write metadata

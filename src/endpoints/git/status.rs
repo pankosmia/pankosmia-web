@@ -97,11 +97,20 @@ pub async fn git_status(
                             continue;
                         }
                         status_changes.push(GitStatusRecord {
-                            path: entry.path().unwrap().to_string(),
+                            path: String::from_utf8_lossy(entry.path_bytes()).to_string(),
                             change_type: i_status.to_string(),
                         });
                     }
-                    ok_json_response(serde_json::to_string_pretty(&status_changes).unwrap())
+                    match serde_json::to_string_pretty(&status_changes) {
+                        Ok(json_string) => ok_json_response(json_string),
+                        Err(e) => not_ok_i18n_json_response(
+                            state,
+                            Status::InternalServerError,
+                            "git",
+                            "status_error",
+                            vec![e.to_string()],
+                        ),
+                    }
                 }
                 Err(e) => not_ok_i18n_json_response(
                     state,
