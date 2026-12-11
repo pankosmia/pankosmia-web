@@ -1,4 +1,4 @@
-use crate::structs::{BurritoMetadata, BurritoMetadataShapeError, EditMetadataRecord};
+use crate::structs::{BurritoMetadata, BurritoMetadataShapeError, EditMetadataRecord, PankosmiaError};
 use crate::utils::burrito::{ingredients_metadata_from_files, language_name_from_code};
 use crate::utils::time::utc_now_timestamp_string;
 use serde_json::{json, Map, Value};
@@ -153,13 +153,14 @@ pub fn remake_burrito_metadata_ingredients(
     metadata: &mut BurritoMetadata,
     app_resources_dir: &String,
     repo_path: &String,
-) {
+) -> Result<(), PankosmiaError> {
     let new_ingredients =
-        ingredients_metadata_from_files(app_resources_dir.clone(), repo_path.clone());
+        ingredients_metadata_from_files(app_resources_dir.clone(), repo_path.clone())?;
     *metadata
         .ingredients
         .get_mut()
         .unwrap_or_else(|e| e.into_inner()) = new_ingredients;
+    Ok(())
 }
 
 #[cfg(test)]

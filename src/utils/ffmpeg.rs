@@ -13,7 +13,7 @@ fn ffmpeg_executable_name() -> &'static str {
 /// Returns `None` if the home directory cannot be found.
 fn bundled_ffmpeg_base_dir(working_dir: String) -> Option<PathBuf> {
     let working_path_buf = PathBuf::from(working_dir);
-    let working_path_parent_buf = working_path_buf.parent().expect("working path parent");
+    let working_path_parent_buf = working_path_buf.parent()?;
     Some(working_path_parent_buf.join("_assets").join("ffmpeg"))
 }
 

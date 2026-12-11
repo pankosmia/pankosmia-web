@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::git::git_repo_path;
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
-    not_ok_repo_dir_not_git_json_response,
+    not_ok_git_operation_error_json_response, not_ok_repo_dir_not_git_json_response,
     not_ok_bad_repo_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
 use git2::{BranchType, Repository};
@@ -55,11 +55,16 @@ pub async fn create_and_set_branch(
                     Err(_) => (),
                 }
                 // Get last commit of current head
-                let head_commit = repo
-                    .head()
-                    .expect("Could not read head")
-                    .peel_to_commit()
-                    .expect("Could not peel head ref to commit");
+                let head_commit = match repo.head().and_then(|h| h.peel_to_commit()) {
+                    Ok(c) => c,
+                    Err(e) => {
+                        return not_ok_git_operation_error_json_response(
+                            state,
+                            Status::InternalServerError,
+                            vec![format!("Could not get head commit: {}", e)],
+                        )
+                    }
+                };
                 // Make new branch
                 match repo.branch(&branch_ref, &head_commit, false) {
                     Ok(_) => (),

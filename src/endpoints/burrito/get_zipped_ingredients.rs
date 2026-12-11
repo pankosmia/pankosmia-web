@@ -44,7 +44,23 @@ pub async fn raw_zipped_ingredient(
                 ),
             );
         }
-        let temp_zip_path = make_zip_file(&path_to_serve);
+        let temp_zip_path = match make_zip_file(&path_to_serve) {
+            Ok(t) => t,
+            Err(e) => {
+                return status::Custom(
+                    Status::InternalServerError,
+                    (
+                        ContentType::JSON,
+                        BytesOrError::Error(make_augmented_bad_json_data_response(do_i18n(
+                            state,
+                            "burrito",
+                            "zip_read_error",
+                            vec![e.to_string()],
+                        ))),
+                    ),
+                )
+            }
+        };
         match std::fs::read(&temp_zip_path) {
             Ok(b) => status::Custom(
                 Status::Ok,

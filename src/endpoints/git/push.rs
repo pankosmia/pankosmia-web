@@ -6,7 +6,7 @@ use crate::utils::paths::{check_path_components, OS_SLASH};
 use crate::utils::response::{
     not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
     not_ok_bad_repo_json_response, not_ok_offline_json_response,
-    not_ok_i18n_json_response, ok_ok_json_response,
+    not_ok_git_operation_error_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
 use git2::{Cred, RemoteCallbacks, Repository};
 use rocket::http::{ContentType, Status};
@@ -81,14 +81,13 @@ pub async fn push_repo(
     };
 
     let git_https_credentials_callback = |_: &str, _: Option<&str>, _: git2::CredentialType| {
-        Cred::userpass_plaintext(
-            &json_form.username.as_ref().expect("No username").as_str(),
-            &json_form
-                .pass_key
-                .as_ref()
-                .expect("No password key")
-                .as_str(),
-        )
+        match (&json_form.username, &json_form.pass_key) {
+            (Some(username), Some(pass_key)) => {
+                Cred::userpass_plaintext(username.as_str(), pass_key.as_str())
+            }
+            (None, _) => Err(git2::Error::from_str("No username")),
+            (_, None) => Err(git2::Error::from_str("No password key")),
+        }
     };
 
     let path_components: Components<'_> = repo_path.components();
@@ -120,8 +119,26 @@ pub async fn push_repo(
                         )
                     }
                 };
-                let head = repo.head().expect("Could not locate head");
-                let head_branch_name = head.name().expect("Could not get branch name from head");
+                let head = match repo.head() {
+                    Ok(h) => h,
+                    Err(e) => {
+                        return not_ok_git_operation_error_json_response(
+                            state,
+                            Status::InternalServerError,
+                            vec![format!("Could not locate head: {}", e)],
+                        )
+                    }
+                };
+                let head_branch_name = match head.name() {
+                    Ok(n) => n,
+                    Err(e) => {
+                        return not_ok_git_operation_error_json_response(
+                            state,
+                            Status::InternalServerError,
+                            vec![format!("Could not get branch name from head: {}", e)],
+                        )
+                    }
+                };
                 let mut remote_callbacks = RemoteCallbacks::new();
                 remote_callbacks.credentials(git_ssh_credentials_callback);
                 let mut push_options = git2::PushOptions::new();

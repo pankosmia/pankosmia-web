@@ -5,7 +5,7 @@ use crate::utils::burrito::{ingredients_metadata_from_files, ingredients_scopes_
 use crate::utils::files::{load_json, load_struct};
 use crate::utils::paths::{check_local_path_components, OS_SLASH};
 use crate::utils::response::{
-    not_ok_metadata_load_error_json_response,
+    not_ok_burrito_metadata_shape_error_json_response, not_ok_ingredients_metadata_error_json_response, not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
     not_ok_metadata_to_json_error_json_response,
     not_ok_metadata_write_error_json_response,
@@ -15,7 +15,7 @@ use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::serde::json::Json;
 use rocket::{post, State};
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::path::{Components, PathBuf, Path};
 use copy_dir::copy_dir;
 
@@ -46,13 +46,14 @@ pub async fn new_scripture_book(
         let app_resources_dir = format!("{}", &state.app_resources_dir);
         // Read metadata
         let repo_dir_path = state.repo_dir.lock().unwrap().clone();
-        let repo_name = path_components
+        let repo_name = match path_components
             .skip(2)
             .next()
-            .unwrap()
-            .as_os_str()
-            .to_str()
-            .unwrap();
+            .and_then(|c| c.as_os_str().to_str())
+        {
+            Some(name) => name,
+            None => return not_ok_bad_repo_json_response(state),
+        };
         let full_repo_dir = format!(
             "{}{}_local_{}_local_{}{}",
             repo_dir_path,
@@ -160,7 +161,7 @@ pub async fn new_scripture_book(
                     OS_SLASH,
                     OS_SLASH,
                     OS_SLASH,
-                    json_form.vrs_name.clone().unwrap(),
+                    vrs_name,
                 );
                 // -- is there a template file for that vrs_name? If not die
                 let template_vrs_found = Path::new(&path_to_template_vrs).is_file();
@@ -230,7 +231,18 @@ pub async fn new_scripture_book(
                 chapter_number += 1;
                 cv_bits.push(format!("\\c {}", chapter_number));
                 cv_bits.push("\\p".to_string());
-                let max_verse_number = max_verse.as_str().unwrap().parse::<i32>().unwrap();
+                let max_verse_number = match max_verse.as_str().and_then(|v| v.parse::<i32>().ok()) {
+                    Some(n) => n,
+                    None => {
+                        return not_ok_i18n_json_response(
+                            state,
+                            Status::InternalServerError,
+                            "git",
+                            "repo_book_max_verses_not_found",
+                            vec![json_form.book_code.to_string()],
+                        )
+                    }
+                };
                 for verse_number in 1..=max_verse_number {
                     cv_bits.push(format!("\\v {} ___", verse_number));
                 }
@@ -266,16 +278,42 @@ pub async fn new_scripture_book(
             }
         }
         // Add ingredient record and currentScope value for USFM
-        if let mut ingredients = metadata_struct.ingredients.lock().unwrap() {
-            let new_ingredients = ingredients_metadata_from_files(app_resources_dir.clone(), full_repo_dir.clone());
-            *ingredients = new_ingredients;
-        }
-        if let type_info = metadata_struct.r#type {
-            let mut type_ob = type_info.as_object().unwrap().clone();
-            let flavor_type_ob = type_ob["flavorType"].as_object_mut().unwrap();
-            let new_current_scope = ingredients_scopes_from_files(app_resources_dir, full_repo_dir.clone());
-            flavor_type_ob["currentScope"] = serde_json::from_str(serde_json::to_string(&new_current_scope).unwrap().as_str()).unwrap();
-            metadata_struct.r#type = serde_json::from_str(serde_json::to_string(&type_ob).unwrap().as_str()).unwrap();
+        let new_ingredients = match ingredients_metadata_from_files(app_resources_dir.clone(), full_repo_dir.clone()) {
+            Ok(i) => i,
+            Err(e) => {
+                return not_ok_ingredients_metadata_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec![e.to_string()],
+                )
+            }
+        };
+        *metadata_struct.ingredients.lock().unwrap_or_else(|e| e.into_inner()) = new_ingredients;
+        let new_current_scope = match ingredients_scopes_from_files(app_resources_dir, full_repo_dir.clone()) {
+            Ok(s) => s,
+            Err(e) => {
+                return not_ok_ingredients_metadata_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec![e.to_string()],
+                )
+            }
+        };
+        match metadata_struct
+            .r#type
+            .get_mut("flavorType")
+            .and_then(|v| v.as_object_mut())
+        {
+            Some(flavor_type_ob) => {
+                flavor_type_ob.insert("currentScope".to_string(), json!(new_current_scope));
+            }
+            None => {
+                return not_ok_burrito_metadata_shape_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec!["flavorType".to_string()],
+                )
+            }
         }
 
         // Write metadata

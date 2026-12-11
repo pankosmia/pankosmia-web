@@ -3,7 +3,7 @@ use crate::utils::files::load_struct;
 use crate::utils::burrito::{ingredients_metadata_from_files, ingredients_scopes_from_files};
 use crate::utils::paths::{check_local_path_components, OS_SLASH, repo_metadata_path};
 use crate::utils::response::{
-    not_ok_metadata_load_error_json_response,
+    not_ok_burrito_metadata_shape_error_json_response, not_ok_ingredients_metadata_error_json_response, not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
     not_ok_metadata_to_json_error_json_response,
     not_ok_metadata_write_error_json_response,
@@ -14,6 +14,7 @@ use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::serde::json::Json;
 use rocket::{post, State};
+use serde_json::json;
 use std::path::{Components, Path, PathBuf};
 
 /// *`POST /new-scripture-book/<repo_path>`*
@@ -43,13 +44,14 @@ pub async fn new_bcv_resource_book(
         let app_resources_dir = format!("{}", &state.app_resources_dir);
         // Read metadata
         let repo_dir_path = state.repo_dir.lock().unwrap().clone();
-        let repo_name = path_components
+        let repo_name = match path_components
             .skip(2)
             .next()
-            .unwrap()
-            .as_os_str()
-            .to_str()
-            .unwrap();
+            .and_then(|c| c.as_os_str().to_str())
+        {
+            Some(name) => name,
+            None => return not_ok_bad_repo_json_response(state),
+        };
         let full_repo_dir = format!(
             "{}{}_local_{}_local_{}{}",
             repo_dir_path,
@@ -91,11 +93,16 @@ pub async fn new_bcv_resource_book(
         }
         // Make empty book TSV
         // Find flavor so we can load correct template
-        let type_info = metadata_struct.r#type.clone();
-        let type_ob = type_info.as_object().expect("Metadata type as object");
-        let flavor_type_ob = type_ob["flavorType"].as_object().expect("flavorType as object");
-        let flavor_ob = flavor_type_ob["flavor"].as_object().expect("Flavor as object");
-        let flavor_string = flavor_ob["name"].as_str().expect("Flavor name as string").to_lowercase();
+        let flavor_string = match metadata_struct.r#type["flavorType"]["flavor"]["name"].as_str() {
+            Some(name) => name.to_lowercase(),
+            None => {
+                return not_ok_burrito_metadata_shape_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec!["flavorType/flavor/name".to_string()],
+                )
+            }
+        };
         let flavor_abbreviation = if flavor_string == "x-bcvnotes" {
             "tn"
         } else if flavor_string == "x-bcvquestions" {
@@ -171,7 +178,7 @@ pub async fn new_bcv_resource_book(
                 OS_SLASH,
                 OS_SLASH,
                 OS_SLASH,
-                json_form.vrs_name.clone().unwrap(),
+                vrs_name,
             );
             // -- is there a template file for that vrs_name? If not die
             let template_vrs_found = Path::new(&path_to_template_vrs).is_file();
@@ -199,19 +206,42 @@ pub async fn new_bcv_resource_book(
             }
         }
         // Add ingredient record and currentScope value for TSV
-        if let mut ingredients = metadata_struct.ingredients.lock().unwrap() {
-            let new_ingredients = ingredients_metadata_from_files(app_resources_dir.clone(), full_repo_dir.clone());
-            *ingredients = new_ingredients;
-        }
-        if let type_info = metadata_struct.r#type {
-            let mut type_ob = type_info.as_object().unwrap().clone();
-            let flavor_type_ob = type_ob["flavorType"].as_object_mut().unwrap();
-            let new_current_scope = ingredients_scopes_from_files(app_resources_dir, full_repo_dir.clone());
-            flavor_type_ob["currentScope"] =
-                serde_json::from_str(serde_json::to_string(&new_current_scope).unwrap().as_str())
-                    .unwrap();
-            metadata_struct.r#type =
-                serde_json::from_str(serde_json::to_string(&type_ob).unwrap().as_str()).unwrap();
+        let new_ingredients = match ingredients_metadata_from_files(app_resources_dir.clone(), full_repo_dir.clone()) {
+            Ok(i) => i,
+            Err(e) => {
+                return not_ok_ingredients_metadata_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec![e.to_string()],
+                )
+            }
+        };
+        *metadata_struct.ingredients.lock().unwrap_or_else(|e| e.into_inner()) = new_ingredients;
+        let new_current_scope = match ingredients_scopes_from_files(app_resources_dir, full_repo_dir.clone()) {
+            Ok(s) => s,
+            Err(e) => {
+                return not_ok_ingredients_metadata_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec![e.to_string()],
+                )
+            }
+        };
+        match metadata_struct
+            .r#type
+            .get_mut("flavorType")
+            .and_then(|v| v.as_object_mut())
+        {
+            Some(flavor_type_ob) => {
+                flavor_type_ob.insert("currentScope".to_string(), json!(new_current_scope));
+            }
+            None => {
+                return not_ok_burrito_metadata_shape_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec!["flavorType".to_string()],
+                )
+            }
         }
 
         // Write metadata

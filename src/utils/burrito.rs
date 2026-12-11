@@ -117,7 +117,15 @@ pub(crate) fn language_name_from_code(
             .collect::<std::collections::VecDeque<&str>>();
         // Attempt to lookup that language code
         let mut language_name = match language_lookup_json[language_code_bits[0]].as_object() {
-            Some(r) => r["en"].as_str().expect("English language name").to_string(),
+            Some(r) => match r["en"].as_str() {
+                Some(name) => name.to_string(),
+                None => {
+                    return Err(PankosmiaError(format!(
+                        "Language code '{}' has no English name in the BCP47 lookup table",
+                        &language_code
+                    )))
+                }
+            },
             None => {return Err(PankosmiaError(format!(
                     "Language code '{}' is not custom (no 'x-') but has not been found in the BCP47 lookup table",
                     &language_code
@@ -146,36 +154,38 @@ pub(crate) fn summary_metadata_from_file(
     for (map_key, _) in current_scope_values.clone().iter() {
         book_codes.push(format!("{}", map_key));
     }
+    let missing = |what: &str| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("Missing or invalid {} in metadata", what),
+        )
+    };
     let primary_obj = raw_metadata_struct["identification"]["primary"]
         .as_object()
-        .expect("identification primary as object"); // Map containing idServer as key
+        .ok_or_else(|| missing("identification primary"))?; // Map containing idServer as key
     let first_primary_obj = primary_obj
         .iter()
         .next()
-        .expect("1st primary value")
-        .1
-        .as_object()
-        .expect("1st primary object"); // Map containing abbreviation as key
+        .and_then(|(_, v)| v.as_object())
+        .ok_or_else(|| missing("first primary value"))?; // Map containing abbreviation as key
     let repo_obj = first_primary_obj
         .iter()
         .next()
-        .expect("1st idServer value")
-        .1
-        .as_object()
-        .expect("1st idServer object");
-    let timestamp_str = repo_obj["timestamp"].as_str().expect("timestamp as str");
+        .and_then(|(_, v)| v.as_object())
+        .ok_or_else(|| missing("first idServer value"))?;
+    let timestamp_str = repo_obj
+        .get("timestamp")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| missing("timestamp"))?;
     let epoch_timestamp: u64 =
         match jiff::fmt::temporal::DateTimeParser::new().parse_timestamp(timestamp_str) {
-            Ok(ts) => ts.as_second().try_into().expect("ts as sec"),
-            Err(_) => Timestamp::UNIX_EPOCH
-                .as_second()
-                .try_into()
-                .expect("unix epoch as second"),
+            Ok(ts) => ts.as_second().try_into().unwrap_or(0),
+            Err(_) => Timestamp::UNIX_EPOCH.as_second().try_into().unwrap_or(0),
         };
     Ok(MetadataSummary {
         name: raw_metadata_struct["identification"]["name"]["en"]
             .as_str()
-            .expect("en name as str")
+            .ok_or_else(|| missing("identification name"))?
             .to_string(),
         description: match raw_metadata_struct["identification"]["description"]["en"].clone() {
             Value::String(v) => v.as_str().to_string(),
@@ -194,19 +204,19 @@ pub(crate) fn summary_metadata_from_file(
         },
         flavor_type: raw_metadata_struct["type"]["flavorType"]["name"]
             .as_str()
-            .expect("flavorType name")
+            .ok_or_else(|| missing("flavorType name"))?
             .to_string(),
         flavor: raw_metadata_struct["type"]["flavorType"]["flavor"]["name"]
             .as_str()
-            .expect("flavor name")
+            .ok_or_else(|| missing("flavor name"))?
             .to_string(),
         language_code: raw_metadata_struct["languages"][0]["tag"]
             .as_str()
-            .expect("first language tag")
+            .ok_or_else(|| missing("first language tag"))?
             .to_string(),
         language_name: raw_metadata_struct["languages"][0]["name"]["en"]
             .as_str()
-            .expect("first language en name")
+            .ok_or_else(|| missing("first language name"))?
             .to_string(),
         script_direction: match raw_metadata_struct["languages"][0]["scriptDirection"].clone() {
             Value::String(v) => v.as_str().to_string(),
@@ -224,7 +234,7 @@ pub(crate) fn summary_metadata_from_file(
 
 pub(crate) fn destination_parent(destination: String) -> String {
     let mut destination_steps: Vec<_> = destination.split("/").collect();
-    destination_steps.pop().expect("destination steps pop");
+    destination_steps.pop();
     let destination_steps_array = destination_steps
         .iter()
         .map(|e| format!("{:?}", e).replace("\"", ""))
@@ -235,11 +245,11 @@ pub(crate) fn destination_parent(destination: String) -> String {
 pub fn ingredients_metadata_from_files(
     app_resources_dir: String,
     repo_path: String,
-) -> BTreeMap<String, BurritoMetadataIngredient> {
+) -> Result<BTreeMap<String, BurritoMetadataIngredient>, PankosmiaError> {
     let mut ingredients = BTreeMap::new();
     for entry in WalkDir::new(&repo_path) {
         let entry_string = entry
-            .expect("ingredients entry string")
+            .map_err(|e| PankosmiaError(format!("Could not read ingredients entry: {}", e)))?
             .path()
             .display()
             .to_string();
@@ -251,11 +261,10 @@ pub fn ingredients_metadata_from_files(
                 let mut ingredient_scope: Option<Value> = None;
                 let entry_copy = truncated_entry_string.clone();
                 let file_path_parts: Vec<_> = entry_copy.split(OS_SLASH).collect();
-                let file_name_parts: Vec<_> = file_path_parts
-                    .last()
-                    .expect("file name parts")
-                    .split(".")
-                    .collect();
+                let file_name_parts: Vec<_> = match file_path_parts.last() {
+                    Some(last_part) => last_part.split(".").collect(),
+                    None => continue,
+                };
                 if file_name_parts.len() < 2 {
                     continue;
                 }
@@ -270,15 +279,20 @@ pub fn ingredients_metadata_from_files(
                 let bible_regex = Regex::new("^[1-6A-Z]{3}$").expect("Bible regex");
                 let book_string = file_part1.to_string();
                 if bible_regex.is_match(&file_part1)
-                    && canonical_book_codes(app_resources_dir.clone()).contains(&book_string)
+                    && canonical_book_codes(app_resources_dir.clone())?.contains(&book_string)
                 {
                     ingredient_scope = Some(json!({file_part1.to_string(): []}));
                 }
                 // Size
-                let ingredient_size = fs::metadata(&entry_string).expect("ingredient size").len();
+                let ingredient_size = fs::metadata(&entry_string)
+                    .map_err(|e| PankosmiaError(format!("Could not read size of {}: {}", entry_string, e)))?
+                    .len();
                 // md5
-                let chk_file = File::open(&entry_string).expect("Open chk file");
-                let ingredient_md5 = chksum(chk_file).expect("ingredient md5").to_string();
+                let chk_file = File::open(&entry_string)
+                    .map_err(|e| PankosmiaError(format!("Could not open {}: {}", entry_string, e)))?;
+                let ingredient_md5 = chksum(chk_file)
+                    .map_err(|e| PankosmiaError(format!("Could not checksum {}: {}", entry_string, e)))?
+                    .to_string();
                 // mimeType
                 let ingredient_mime_type = match mime_infer::from_path(&entry_string).first() {
                     Some(mime_type) => mime_type.to_string(),
@@ -308,62 +322,58 @@ pub fn ingredients_metadata_from_files(
             }
         }
     }
-    ingredients
+    Ok(ingredients)
 }
 
 pub fn ingredients_scopes_from_files(
     app_resources_dir: String,
     repo_path: String,
-) -> BTreeMap<String, Value> {
+) -> Result<BTreeMap<String, Value>, PankosmiaError> {
     let mut scopes = BTreeMap::new();
-    let ingredients_map = ingredients_metadata_from_files(app_resources_dir, repo_path);
+    let ingredients_map = ingredients_metadata_from_files(app_resources_dir, repo_path)?;
     for (_key, value) in ingredients_map.iter() {
-        match value.clone().scope {
-            None => {}
-            Some(_) => {
-                let scope_object_value = value.clone().scope.expect("scope object value");
-                let scope_object = scope_object_value.as_object().expect("scope object");
-                for (jk, jv) in scope_object {
-                    scopes.insert(jk.to_string(), jv.clone());
-                }
+        if let Some(scope_object_value) = &value.scope {
+            let scope_object = scope_object_value
+                .as_object()
+                .ok_or_else(|| PankosmiaError("Ingredient scope is not an object".to_string()))?;
+            for (jk, jv) in scope_object {
+                scopes.insert(jk.to_string(), jv.clone());
             }
         }
     }
-    scopes
+    Ok(scopes)
 }
 
-fn scopes_set(translation_plan_value: Value) -> BTreeSet<String> {
+fn scopes_set(translation_plan_value: Value) -> Result<BTreeSet<String>, PankosmiaError> {
     let mut plan_books = BTreeSet::new();
-    let translation_plan_object = translation_plan_value.as_object().expect("plan as object");
-    let translation_plan_sections = translation_plan_object["sections"]
+    let translation_plan_sections = translation_plan_value["sections"]
         .as_array()
-        .expect("plan sections as array")
-        .to_vec();
+        .ok_or_else(|| PankosmiaError("Translation plan sections is not an array".to_string()))?;
     for section in translation_plan_sections.iter() {
         let book_code = section["bookCode"]
             .as_str()
-            .expect("bookCode as string")
+            .ok_or_else(|| PankosmiaError("Translation plan bookCode is not a string".to_string()))?
             .to_string();
         plan_books.insert(book_code);
     }
-    plan_books
+    Ok(plan_books)
 }
 
-pub fn scopes_string_from_plan(translation_plan_value: Value) -> String {
-    let plan_books = scopes_set(translation_plan_value);
+pub fn scopes_string_from_plan(translation_plan_value: Value) -> Result<String, PankosmiaError> {
+    let plan_books = scopes_set(translation_plan_value)?;
     let scope_string = plan_books
         .iter()
         .map(|b| format!("\"{}\": {{}}", b))
         .collect::<Vec<_>>()
         .join(", ");
-    scope_string
+    Ok(scope_string)
 }
 
-pub fn scopes_from_plan(translation_plan_value: Value) -> BTreeMap<String, Value> {
-    let plan_books = scopes_set(translation_plan_value);
+pub fn scopes_from_plan(translation_plan_value: Value) -> Result<BTreeMap<String, Value>, PankosmiaError> {
+    let plan_books = scopes_set(translation_plan_value)?;
     let mut book_map = BTreeMap::new();
     for book in plan_books {
         book_map.insert(book, json!([]));
     }
-    book_map
+    Ok(book_map)
 }

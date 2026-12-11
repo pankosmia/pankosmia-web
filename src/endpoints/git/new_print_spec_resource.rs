@@ -226,8 +226,7 @@ pub fn new_print_spec_resource_repo(
         .replace("%%CREATED_TIMESTAMP%%", now_time.to_string().as_str())
         .replace(
             "%%LANGUAGE%%",
-            serde_json::to_string(&language_json)
-                .expect("language json")
+            language_json.to_string()
                 .as_str(),
         );
 
@@ -246,7 +245,7 @@ pub fn new_print_spec_resource_repo(
 
     metadata_string = metadata_string.replace(
         "%%INGREDIENTS%%",
-        serde_json::to_string(&ingredient_json).unwrap().as_str(),
+        ingredient_json.to_string().as_str(),
     );
     // Write metadata
     let path_to_repo_metadata = repo_metadata_path(&path_to_new_repo);

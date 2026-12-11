@@ -1,8 +1,9 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
+use crate::utils::git::set_local_user;
 use crate::utils::paths::{check_path_components, OS_SLASH};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_offline_json_response,
+    not_ok_bad_repo_json_response, not_ok_git_operation_error_json_response, not_ok_offline_json_response,
     not_ok_i18n_json_response, ok_ok_json_response,
 };
 use git2::{build::RepoBuilder, AutotagOption, FetchOptions, Repository};
@@ -31,25 +32,16 @@ pub async fn clone_repo(
     }
     let mut path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
-        let source = path_components
-            .next()
-            .unwrap()
-            .as_os_str()
-            .to_str()
-            .unwrap();
-        let org = path_components
-            .next()
-            .unwrap()
-            .as_os_str()
-            .to_str()
-            .unwrap();
-        let mut repo = path_components
-            .next()
-            .unwrap()
-            .as_os_str()
-            .to_str()
-            .unwrap()
-            .to_string();
+        let mut next_component = || -> Option<String> {
+            path_components
+                .next()
+                .and_then(|c| c.as_os_str().to_str())
+                .map(|c| c.to_string())
+        };
+        let (source, org, mut repo) = match (next_component(), next_component(), next_component()) {
+            (Some(source), Some(org), Some(repo)) => (source, org, repo),
+            _ => return not_ok_bad_repo_json_response(state),
+        };
         if repo.ends_with(".git") {
             let repo_vec = repo.split(".").collect::<Vec<&str>>();
             let short_repo = &repo_vec[0..repo_vec.len() - 1];
@@ -79,19 +71,14 @@ pub async fn clone_repo(
 
             match builder.clone(&url, local_path) {
                 Ok(new_repo) => {
-                    // Set up local user info
-                    let mut config = new_repo.config().unwrap();
-                    config
-                        .set_str("user.name", whoami::username().expect("user name").as_str())
-                        .unwrap();
-                    config
-                        .set_str(
-                            "user.email",
-                            format!("{}@localhost", whoami::username().expect("user name 2").as_str()).as_str(),
-                        )
-                        .unwrap();
-
-                    ok_ok_json_response(state)
+                    match set_local_user(&new_repo) {
+                        Ok(_) => ok_ok_json_response(state),
+                        Err(e) => not_ok_git_operation_error_json_response(
+                            state,
+                            Status::InternalServerError,
+                            vec![e.to_string()],
+                        ),
+                    }
                 }
                 Err(e) => not_ok_i18n_json_response(
                     state,
@@ -104,19 +91,14 @@ pub async fn clone_repo(
         } else {
             match Repository::clone(&url, local_path) {
                 Ok(new_repo) => {
-                    // Set up local user info
-                    let mut config = new_repo.config().unwrap();
-                    config
-                        .set_str("user.name", whoami::username().expect("user name 3").as_str())
-                        .unwrap();
-                    config
-                        .set_str(
-                            "user.email",
-                            format!("{}@localhost", whoami::username().expect("user name 4").as_str()).as_str(),
-                        )
-                        .unwrap();
-
-                    ok_ok_json_response(state)
+                    match set_local_user(&new_repo) {
+                        Ok(_) => ok_ok_json_response(state),
+                        Err(e) => not_ok_git_operation_error_json_response(
+                            state,
+                            Status::InternalServerError,
+                            vec![e.to_string()],
+                        ),
+                    }
                 }
                 Err(e) => not_ok_i18n_json_response(
                     state,

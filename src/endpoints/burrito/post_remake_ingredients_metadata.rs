@@ -5,7 +5,8 @@ use crate::utils::burrito::{
 };
 use crate::utils::paths::{check_path_components, OS_SLASH, repo_metadata_path, repo_plan_path};
 use crate::utils::response::{
-    not_ok_bad_repo_json_response, not_ok_metadata_load_error_json_response,
+    not_ok_bad_repo_json_response, not_ok_burrito_metadata_shape_error_json_response,
+    not_ok_ingredients_metadata_error_json_response, not_ok_metadata_load_error_json_response,
     not_ok_metadata_parse_error_json_response,
     not_ok_metadata_to_json_error_json_response,
     not_ok_metadata_write_error_json_response, not_ok_i18n_json_response,
@@ -13,6 +14,7 @@ use crate::utils::response::{
 };
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
+use serde_json::json;
 use rocket::{post, State};
 use std::path::{Components, PathBuf};
 
@@ -59,55 +61,88 @@ pub async fn remake_ingredients_metadata(
             }
         };
         // Add ingredient record and currentScope value for USFM
-        if let mut ingredients = metadata_struct
+        let new_ingredients =
+            match ingredients_metadata_from_files(app_resources_dir.clone(), full_repo_path.clone()) {
+                Ok(i) => i,
+                Err(e) => {
+                    return not_ok_ingredients_metadata_error_json_response(
+                        state,
+                        Status::InternalServerError,
+                        vec![e.to_string()],
+                    )
+                }
+            };
+        *metadata_struct
             .ingredients
             .lock()
-            .expect("ingredients lock")
-        {
-            let new_ingredients =
-                ingredients_metadata_from_files(app_resources_dir.clone(), full_repo_path.clone());
-            *ingredients = new_ingredients;
-        }
-        if let type_info = metadata_struct.r#type {
-            let mut type_ob = type_info.as_object().expect("type object").clone();
-            let flavor_type_ob = type_ob["flavorType"]
-                .as_object_mut()
-                .expect("flavorType mutable object");
-            let flavor_ob = flavor_type_ob["flavor"].as_object().expect("flavor object");
-            let flavor_name = flavor_ob["name"]
-                .as_str()
-                .expect("flavor name")
-                .to_lowercase();
-            let new_current_scope;
-            if flavor_name == "x-translationplan" || flavor_name == "audiotranslation" {
-                // Read the plan as JSON
-                let path_to_repo_plan = repo_plan_path(&full_repo_path);
-                let plan_json = match load_json(&path_to_repo_plan) {
-                    Ok(v) => v,
+            .unwrap_or_else(|e| e.into_inner()) = new_ingredients;
+        let flavor_name = match metadata_struct.r#type["flavorType"]["flavor"]["name"].as_str() {
+            Some(name) => name.to_lowercase(),
+            None => {
+                return not_ok_burrito_metadata_shape_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec!["flavorType/flavor/name".to_string()],
+                )
+            }
+        };
+        let new_current_scope;
+        if flavor_name == "x-translationplan" || flavor_name == "audiotranslation" {
+            // Read the plan as JSON
+            let path_to_repo_plan = repo_plan_path(&full_repo_path);
+            let plan_json = match load_json(&path_to_repo_plan) {
+                Ok(v) => v,
+                Err(e) => {
+                    return not_ok_i18n_json_response(
+                        state,
+                        Status::InternalServerError,
+                        "burrito",
+                        "translation_plan_load_error",
+                        vec![e.to_string()],
+                    )
+                }
+            };
+            // get the scopes info
+            new_current_scope = match scopes_from_plan(plan_json) {
+                Ok(s) => s,
+                Err(e) => {
+                    return not_ok_i18n_json_response(
+                        state,
+                        Status::InternalServerError,
+                        "burrito",
+                        "translation_plan_load_error",
+                        vec![e.to_string()],
+                    )
+                }
+            };
+        } else {
+            new_current_scope =
+                match ingredients_scopes_from_files(app_resources_dir, full_repo_path.clone()) {
+                    Ok(s) => s,
                     Err(e) => {
-                        return not_ok_i18n_json_response(
+                        return not_ok_ingredients_metadata_error_json_response(
                             state,
                             Status::InternalServerError,
-                            "burrito",
-                            "translation_plan_load_error",
                             vec![e.to_string()],
                         )
                     }
                 };
-                // get the scopes info
-                new_current_scope = scopes_from_plan(plan_json);
-            } else {
-                new_current_scope =
-                    ingredients_scopes_from_files(app_resources_dir, full_repo_path.clone());
-            };
-            flavor_type_ob["currentScope"] = serde_json::from_str(
-                serde_json::to_string(&new_current_scope)
-                    .expect("currentScope string")
-                    .as_str(),
-            )
-            .unwrap();
-            metadata_struct.r#type =
-                serde_json::from_str(serde_json::to_string(&type_ob).unwrap().as_str()).unwrap();
+        };
+        match metadata_struct
+            .r#type
+            .get_mut("flavorType")
+            .and_then(|v| v.as_object_mut())
+        {
+            Some(flavor_type_ob) => {
+                flavor_type_ob.insert("currentScope".to_string(), json!(new_current_scope));
+            }
+            None => {
+                return not_ok_burrito_metadata_shape_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec!["flavorType".to_string()],
+                )
+            }
         }
 
         // Write metadata

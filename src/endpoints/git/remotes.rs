@@ -53,14 +53,11 @@ pub async fn list_remotes_for_repo(
                 };
                 let remote_vec: Vec<Value> = remotes
                     .iter()
-                    .map(|r| -> Value {
-                        let remote = repo
-                            .find_remote(r.expect("find remote 1").expect("find remote 2"))
-                            .expect("find remote 3");
-                        let remote_name =
-                            remote.name().expect("remote name").expect("remote_name 2");
-                        let remote_url = remote.url().expect("remote_url");
-                        return json!({"name": remote_name, "url": remote_url});
+                    .flatten()
+                    .flatten()
+                    .filter_map(|remote_name| {
+                        let remote = repo.find_remote(remote_name).ok()?;
+                        Some(json!({"name": remote_name, "url": remote.url().ok()}))
                     })
                     .collect();
                 let return_json = json!({ "remotes": remote_vec });

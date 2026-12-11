@@ -10,7 +10,7 @@ use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir, re
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
-    not_ok_language_name_not_found_json_response,
+    not_ok_language_name_not_found_json_response, not_ok_ingredients_metadata_error_json_response, not_ok_metadata_to_json_error_json_response, not_ok_metadata_parse_error_json_response,
     not_ok_metadata_template_load_error_json_response,
     not_ok_metadata_template_write_error_json_response,
     not_ok_i18n_json_response, not_ok_new_repo_paths_error_json_response, not_ok_json_response,
@@ -206,7 +206,7 @@ pub fn new_translation_plan_resource_repo(
                 "version".to_string(),
                 Value::String("%%VERSION%%".to_string()),
             );
-            serde_json::to_string(&plan_value_object).expect("plan map to string")
+            Value::Object(plan_value_object).to_string()
         }
         None => {
             let path_to_plan_template = format!(
@@ -302,12 +302,29 @@ pub fn new_translation_plan_resource_repo(
             "scriptDirection": &json_form.script_direction.clone().unwrap_or("ltr".to_string())
         }
     );
-    let ingredients_metadata_map = ingredients_metadata_from_files(
+    let ingredients_metadata_map = match ingredients_metadata_from_files(
         format!("{}", &state.app_resources_dir),
         path_to_new_repo.clone(),
-    );
-    let ingredients_metadata_string =
-        serde_json::to_string(&ingredients_metadata_map).expect("ingredients metadata as string");
+    ) {
+        Ok(m) => m,
+        Err(e) => {
+            return not_ok_ingredients_metadata_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            )
+        }
+    };
+    let ingredients_metadata_string = match serde_json::to_string(&ingredients_metadata_map) {
+        Ok(s) => s,
+        Err(e) => {
+            return not_ok_metadata_to_json_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            )
+        }
+    };
     metadata_string = metadata_string
         .replace("%%ABBR%%", json_form.content_abbr.as_str())
         .replace("%%CONTENT_NAME%%", json_form.content_name.as_str())
@@ -322,19 +339,33 @@ pub fn new_translation_plan_resource_repo(
         .replace("%%CREATED_TIMESTAMP%%", now_time.to_string().as_str())
         .replace(
             "%%LANGUAGE%%",
-            serde_json::to_string(&language_json)
-                .expect("language json")
+            language_json.to_string()
                 .as_str(),
         )
         .replace("%%INGREDIENTS%%", ingredients_metadata_string.as_str());
 
     // Scope from plan
-    let translation_plan_value =
-        serde_json::from_str::<Value>(&plan_template_string).expect("plan from str");
-    metadata_string = metadata_string.replace(
-        "%%SCOPE%%",
-        scopes_string_from_plan(translation_plan_value).as_str(),
-    );
+    let translation_plan_value = match serde_json::from_str::<Value>(&plan_template_string) {
+        Ok(v) => v,
+        Err(e) => {
+            return not_ok_metadata_parse_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            )
+        }
+    };
+    let scopes_string = match scopes_string_from_plan(translation_plan_value) {
+        Ok(s) => s,
+        Err(e) => {
+            return not_ok_metadata_parse_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            )
+        }
+    };
+    metadata_string = metadata_string.replace("%%SCOPE%%", scopes_string.as_str());
 
     // Write metadata
     let path_to_repo_metadata = repo_metadata_path(&path_to_new_repo);

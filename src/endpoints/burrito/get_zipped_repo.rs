@@ -46,7 +46,23 @@ pub async fn get_zipped_repo(
                 ),
             );
         }
-        let temp_zip_path = make_zip_file(&path_to_repo);
+        let temp_zip_path = match make_zip_file(&path_to_repo) {
+            Ok(t) => t,
+            Err(e) => {
+                return status::Custom(
+                    Status::InternalServerError,
+                    (
+                        ContentType::JSON,
+                        BytesOrError::Error(make_augmented_bad_json_data_response(do_i18n(
+                            state,
+                            "burrito",
+                            "zip_read_error",
+                            vec![e.to_string()],
+                        ))),
+                    ),
+                )
+            }
+        };
         match std::fs::read(&temp_zip_path) {
             Ok(b) => status::Custom(
                 Status::Ok,
