@@ -32,6 +32,7 @@ fn get_raw_ingredient() {
 fn post_raw_ingredient() {
     let conf = make_test_conf();
     let client = Client::tracked(my_rocket(conf)).unwrap();
+    copy_repo("fr_psle", "_local_/_local_");
 
     //No 2JN
     let mut response = client
@@ -55,5 +56,5 @@ fn post_raw_ingredient() {
     assert_eq!(response.status(), Status::Ok);
     assert_eq!(response.content_type(), Some(ContentType::Text));
     let response_string = response.into_string().expect("raw ingredient as string");
-    assert!(response_string.starts_with("\\id 3JN"));
+    assert!(response_string.starts_with("\\id 2JN"));
 }
