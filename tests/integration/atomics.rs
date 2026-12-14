@@ -1,10 +1,8 @@
-use crate::common::make_test_conf;
+use crate::common::{json_body, make_client};
 
-use pankosmia_web::rocket as my_rocket;
 use rocket::http::ContentType;
 use rocket::http::Status;
 use rocket::local::blocking::Client;
-use serde_json;
 use serial_test::serial;
 
 fn test_atomic(client: &Client, url: &str, method: &str, key: &str, value: bool) -> () {
@@ -16,9 +14,7 @@ fn test_atomic(client: &Client, url: &str, method: &str, key: &str, value: bool)
     }
     assert_eq!(response.status(), Status::Ok);
     assert_eq!(response.content_type(), Some(ContentType::JSON));
-    let response_string = response.into_string().expect("response as string");
-    let response_json = serde_json::from_str::<serde_json::Value>(&response_string)
-        .expect("response as json");
+    let response_json = json_body(response);
     assert_eq!(
         response_json[key].as_bool().expect("response as bool"),
         value
@@ -28,8 +24,7 @@ fn test_atomic(client: &Client, url: &str, method: &str, key: &str, value: bool)
 #[test]
 #[serial]
 fn net() {
-    let conf = make_test_conf();
-    let client = Client::tracked(my_rocket(conf)).unwrap();
+    let client = make_client();
     test_atomic(&client, "/api/net/status", "get", "is_enabled", false);
     test_atomic(&client, "/api/net/enable", "post", "is_good", true);
     test_atomic(&client, "/api/net/status", "get", "is_enabled", true);
@@ -40,8 +35,7 @@ fn net() {
 #[test]
 #[serial]
 fn debug() {
-    let conf = make_test_conf();
-    let client = Client::tracked(my_rocket(conf)).unwrap();
+    let client = make_client();
     test_atomic(&client, "/api/debug/status", "get", "is_enabled", false);
     test_atomic(&client, "/api/debug/enable", "post", "is_good", true);
     test_atomic(&client, "/api/debug/status", "get", "is_enabled", true);
@@ -52,8 +46,7 @@ fn debug() {
 #[test]
 #[serial]
 fn beta() {
-    let conf = make_test_conf();
-    let client = Client::tracked(my_rocket(conf)).unwrap();
+    let client = make_client();
     test_atomic(&client, "/api/beta/status", "get", "is_enabled", false);
     test_atomic(&client, "/api/beta/enable", "post", "is_good", true);
     test_atomic(&client, "/api/beta/status", "get", "is_enabled", true);

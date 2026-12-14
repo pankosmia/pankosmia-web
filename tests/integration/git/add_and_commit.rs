@@ -1,8 +1,6 @@
-use crate::common::make_test_conf;
-use pankosmia_web::rocket as my_rocket;
+use crate::common::make_client;
 use rocket::http::ContentType;
 use rocket::http::Status;
-use rocket::local::blocking::Client;
 use serde::Serialize;
 use serde_json::to_string;
 use serial_test::serial;
@@ -32,8 +30,7 @@ pub struct AddCommitForm {
 #[test]
 #[serial]
 fn create_add_and_commit() {
-    let conf = make_test_conf();
-    let client = Client::tracked(my_rocket(conf)).unwrap();
+    let client = make_client();
 
     let content_form_struct = NewTextTranslationContentForm {
         content_name: "TestText".to_string(),
