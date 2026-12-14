@@ -1,8 +1,8 @@
+use copy_dir::copy_dir;
 use serde_json::Value;
 use std::fs::{File, create_dir_all};
 use std::io::BufReader;
-use std::path::absolute;
-use copy_dir::copy_dir;
+use std::path::{Path, absolute};
 
 pub(crate) fn make_test_conf() -> Value {
     let conf_path = absolute("./test_data/test_config.json").unwrap();
@@ -21,9 +21,29 @@ pub(crate) fn copy_repo(repo_name: &str, dest_parent: &str) -> () {
     let repo_path = format!("./test_data/sources/repos/{}", &repo_name);
     let destination_path_parent = format!("./test_data/working/pankosmia_repos/{}", &dest_parent);
     let destination_path = format!("{}/{}", &destination_path_parent, &repo_name);
+
+    // Maybe create parent dirs
     create_dir_all(&destination_path_parent).expect("create_dir_all in copy_repo");
+
+    // Copy repo
     match copy_dir(&repo_path, &destination_path) {
-        Ok(_) => {},
-        Err(e) => panic!("copy_repo from '{}' to '{}': {}", &repo_path, &destination_path, e)
+        Ok(_) => {}
+        Err(e) => panic!(
+            "copy_repo from '{}' to '{}': {}",
+            &repo_path, &destination_path, e
+        ),
     };
+
+    // If _git directory exists, change it to .git (workaround to avoid nested repo confusion)
+    let protogit_path = format!("{}/{}", &destination_path, "_git");
+    if Path::new(&protogit_path).exists() {
+        let git_path = format!("{}/{}", &destination_path, ".git");
+        match std::fs::rename(&protogit_path, &git_path) {
+            Ok(_) => {}
+            Err(e) => panic!(
+                "rename of _git to .git in copy_repo from '{}' to '{}': {}",
+                &repo_path, &destination_path, e
+            ),
+        };
+    }
 }

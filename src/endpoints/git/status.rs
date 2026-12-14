@@ -1,14 +1,14 @@
 use crate::structs::{AppSettings, GitStatusRecord};
+use crate::utils::git::git_repo_path;
 use crate::utils::response::{
-    not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
-    not_ok_i18n_json_response, ok_json_response,
+    not_ok_i18n_json_response, not_ok_repo_dir_not_git_json_response,
+    not_ok_repo_open_error_json_response, ok_json_response,
 };
 use git2::{Repository, StatusOptions};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
-use rocket::{get, State};
+use rocket::{State, get};
 use std::path::PathBuf;
-use crate::utils::git::git_repo_path;
 
 /// *`GET /status/<repo_path>`*
 ///
@@ -31,18 +31,15 @@ pub async fn git_status(
 ) -> status::Custom<(ContentType, String)> {
     let repo_dir_string = state.repo_dir.lock().unwrap().clone();
     let repo_url_string = repo_path.display().to_string();
-    let repo_path_string = match git_repo_path(
-        repo_dir_string.clone(),
-        repo_url_string.clone()
-    ) {
+    let repo_path_string = match git_repo_path(repo_dir_string.clone(), repo_url_string.clone()) {
         Some(s) => s,
         None => {
             return not_ok_repo_dir_not_git_json_response(
-                    state,
-                    Status::BadRequest,
-                    vec![repo_url_string.to_string()],
-                );
-            }
+                state,
+                Status::BadRequest,
+                vec![repo_url_string.to_string()],
+            );
+        }
     };
     match Repository::open(repo_path_string) {
         Ok(repo) => {
@@ -90,7 +87,12 @@ pub async fn git_status(
                             {
                                 "type_change"
                             }
-                            _ => "",
+                            s if s.contains(git2::Status::CONFLICTED)
+                                || s.contains(git2::Status::WT_TYPECHANGE) =>
+                            {
+                                "conflicted"
+                            }
+                            _ => "not_handled",
                         };
 
                         if entry.status().contains(git2::Status::IGNORED) {
