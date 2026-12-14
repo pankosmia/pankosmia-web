@@ -1,7 +1,6 @@
 use crate::common::{copy_repo, make_client};
 
-use rocket::http::ContentType;
-use rocket::http::Status;
+use rocket::http::{ContentType, Status};
 use serde_json::json;
 use serial_test::serial;
 
