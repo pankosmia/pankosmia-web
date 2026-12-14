@@ -1,10 +1,8 @@
-use crate::common::make_test_conf;
+use crate::common::{json_body, make_client};
 use serde_json::to_string;
 use serde::Serialize;
-use pankosmia_web::rocket as my_rocket;
 use rocket::http::ContentType;
 use rocket::http::Status;
-use rocket::local::blocking::Client;
 use serial_test::serial;
 
 #[derive(Serialize)]
@@ -27,8 +25,7 @@ pub struct NewTextTranslationContentForm {
 #[test]
 #[serial]
 fn new_text_translation() {
-    let conf = make_test_conf();
-    let client = Client::tracked(my_rocket(conf)).unwrap();
+    let client = make_client();
 
     let content_form_struct = NewTextTranslationContentForm {
         content_name: "TestText".to_string(),
@@ -56,11 +53,7 @@ fn new_text_translation() {
     response = client.get("/api/burrito/metadata/summaries").dispatch();
     assert_eq!(response.status(), Status::Ok);
     assert_eq!(response.content_type(), Some(ContentType::JSON));
-    let response_string = response
-        .into_string()
-        .expect("summaries response as string");
-    let response_json = serde_json::from_str::<serde_json::Value>(&response_string)
-        .expect("summaries response as json");
+    let response_json = json_body(response);
     assert!(
         response_json
             .as_object()

@@ -1,16 +1,13 @@
-use crate::common::{make_test_conf, copy_repo};
+use crate::common::{json_body, make_client, copy_repo};
 
-use pankosmia_web::rocket as my_rocket;
 use rocket::http::{ContentType, Status};
-use rocket::local::blocking::Client;
-use serde_json::{json, Value};
+use serde_json::json;
 use serial_test::serial;
 
 #[test]
 #[serial]
 fn edit_metadata() {
-    let conf = make_test_conf();
-    let client = Client::tracked(my_rocket(conf)).unwrap();
+    let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
     let payload = json!({
         "name": "NEW NAME",
@@ -32,6 +29,6 @@ fn edit_metadata() {
         .get("/api/burrito/metadata/summary/_local_/_local_/fr_psle")
         .dispatch();
     assert_eq!(response.status(), Status::Ok);
-    let v: Value = serde_json::from_str(&response.into_string().unwrap()).unwrap();
+    let v = json_body(response);
     assert_eq!(v["name"].as_str().unwrap(), "NEW NAME");
 }
