@@ -29,6 +29,6 @@ fn edit_metadata() {
         .get("/api/burrito/metadata/summary/_local_/_local_/fr_psle")
         .dispatch();
     assert_eq!(response.status(), Status::Ok);
-    let v = json_body(response);
-    assert_eq!(v["name"].as_str().unwrap(), "NEW NAME");
+    let body = json_body(response);
+    assert_eq!(body["name"].as_str().unwrap(), "NEW NAME");
 }
