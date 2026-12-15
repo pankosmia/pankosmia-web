@@ -133,7 +133,7 @@ pub fn edit_burrito_metadata_copyright(
         .ok_or_else(|| {
             BurritoMetadataShapeError::NotObject("copyright.shortStatements[0]".to_string())
         })?
-        .insert("en".to_string(), Value::String(edits.copyright.clone()));
+        .insert("statement".to_string(), Value::String(edits.copyright.clone()));
     Ok(())
 }
 
@@ -276,7 +276,7 @@ mod tests {
     fn copyright_adds_missing_short_statements() {
         let mut md = metadata_from(good_identification(), json!({}));
         edit_burrito_metadata_copyright(&mut md, &edits()).expect("copyright");
-        assert_eq!(md.copyright["shortStatements"][0]["en"], "C");
+        assert_eq!(md.copyright["shortStatements"][0]["statement"], "C");
     }
 
     #[test]
