@@ -100,10 +100,7 @@ fn create_set_and_delete_branch() {
     assert!(branches.contains(&(original_branch.clone(), false)));
 
     // Creating an existing branch fails and leaves HEAD alone
-    assert_eq!(
-        post_branch_op(&client, "new-branch", "feature"),
-        Status::InternalServerError
-    );
+    assert_eq!(post_branch_op(&client, "new-branch", "feature"), Status::Conflict);
     assert_eq!(head_name(&open_repo()), "refs/heads/feature");
 
     // The current branch cannot be deleted
