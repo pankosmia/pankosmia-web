@@ -2,7 +2,7 @@ use crate::structs::AppSettings;
 use crate::utils::burrito::{copy_gitignore_template, language_name_from_code};
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir, repo_plan_path};
+use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir, repo_spec_path};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
@@ -148,7 +148,7 @@ pub fn new_print_spec_resource_repo(
     };
 
     // Use default spec template or make supplied spec
-    let path_to_repo_spec = repo_plan_path(&path_to_new_repo);
+    let path_to_repo_spec = repo_spec_path(&path_to_new_repo);
     let spec_string = match json_form.spec.clone() {
         Some(s) => match serde_json::from_str(&s) {
             Ok(sv) => sv,
