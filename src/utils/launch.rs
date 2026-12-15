@@ -130,6 +130,7 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
                 endpoints::git::branches::list_branches_for_repo,
                 endpoints::git::set_branch::set_branch,
                 endpoints::git::create_and_set_branch::create_and_set_branch,
+                endpoints::git::delete_branch::delete_branch,
                 endpoints::git::pull_repo::pull_repo,
                 endpoints::git::new_bcv_resource_book::new_bcv_resource_book,
                 endpoints::git::new_translation_plan_resource::new_translation_plan_resource_repo,

@@ -46,7 +46,7 @@ pub async fn create_and_set_branch(
                     Ok(_) => {
                         return not_ok_i18n_json_response(
                             state,
-                            Status::InternalServerError,
+                            Status::Conflict,
                             "git",
                             "branch_exists",
                             vec![branch_ref.to_string()],
