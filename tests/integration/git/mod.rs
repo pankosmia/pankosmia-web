@@ -11,3 +11,4 @@ mod new_print_spec_resource;
 mod new_scripture_book;
 mod branches;
 mod repo_copy_fork_delete;
+mod list_local_repos;
