@@ -240,6 +240,21 @@
         "fr": "Impossible de créer la branche {} : {}",
         "es": "No se pudo crear la rama {}: {}"
       },
+      "branch_not_found": {
+        "en": "Could not find branch {}: {}",
+        "fr": "Impossible de trouver la branche {} : {}",
+        "es": "No se pudo encontrar la rama {}: {}"
+      },
+      "branch_is_current": {
+        "en": "Cannot delete branch {} because it is the current branch",
+        "fr": "Impossible de supprimer la branche {} car c'est la branche courante",
+        "es": "No se puede eliminar la rama {} porque es la rama actual"
+      },
+      "branch_delete_error": {
+        "en": "Could not delete branch {}: {}",
+        "fr": "Impossible de supprimer la branche {} : {}",
+        "es": "No se pudo eliminar la rama {}: {}"
+      },
       "head_set_error": {
         "en": "Could not set head: {}",
         "fr": "Impossible de définir HEAD : {}",
