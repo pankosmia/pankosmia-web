@@ -1,4 +1,4 @@
-use crate::common::{json_body, make_client};
+use crate::common::{json_body, make_client, working_repo_path};
 use serde_json::to_string;
 use serde::Serialize;
 use rocket::http::ContentType;
@@ -39,6 +39,10 @@ fn new_print_spec_resource() {
         .body(payload)
         .dispatch();
     assert_eq!(response.status(), Status::Ok);
+
+    // The spec is written where the metadata says it is
+    let spec_path = format!("{}/ingredients/spec.json", working_repo_path("_local_/_local_/TPS"));
+    assert!(std::path::Path::new(&spec_path).is_file());
 
     response = client.get("/api/burrito/metadata/summaries").dispatch();
     assert_eq!(response.status(), Status::Ok);
