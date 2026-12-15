@@ -1,4 +1,4 @@
-use crate::static_vars::NET_IS_ENABLED;
+use crate::static_vars::{DEBUG_IS_ENABLED, NET_IS_ENABLED};
 use crate::structs::AppSettings;
 use crate::utils::git::set_local_user;
 use crate::utils::paths::{check_path_components, OS_SLASH};
@@ -21,13 +21,18 @@ use std::sync::atomic::Ordering;
 ///
 /// An optional branch query parameter can be provided to clone a specific branch.
 /// The request will fail if the specified branch does not exist on the remote.
+///
+/// The source is `https://<repo_path>`. When the debug flag is enabled, it is instead
+/// `file://<working_dir>/<repo_path>` and the net flag is not required, so that tests can
+/// clone from a local directory.
 #[post("/clone-repo/<repo_path..>?<branch>")]
 pub async fn clone_repo(
     state: &State<AppSettings>,
     repo_path: PathBuf,
     branch: Option<String>,
 ) -> status::Custom<(ContentType, String)> {
-    if !NET_IS_ENABLED.load(Ordering::Relaxed) {
+    let debug_is_enabled = DEBUG_IS_ENABLED.load(Ordering::Relaxed);
+    if !debug_is_enabled && !NET_IS_ENABLED.load(Ordering::Relaxed) {
         return not_ok_offline_json_response(state);
     }
     let mut path_components: Components<'_> = repo_path.components();
@@ -48,7 +53,21 @@ pub async fn clone_repo(
             let short_repo_string = short_repo.join("/");
             repo = short_repo_string.as_str().to_owned();
         }
-        let url = state.clone_url_base.clone() + &repo_path.display().to_string().replace("\\", "/");
+        let url_base = if debug_is_enabled {
+            match std::path::absolute(&state.working_dir) {
+                Ok(p) => format!("file://{}/", p.display().to_string().replace("\\", "/")),
+                Err(e) => {
+                    return not_ok_git_operation_error_json_response(
+                        state,
+                        Status::InternalServerError,
+                        vec![e.to_string()],
+                    )
+                }
+            }
+        } else {
+            "https://".to_string()
+        };
+        let url = url_base + &repo_path.display().to_string().replace("\\", "/");
         let local_path_str = format!(
             "{}{}{}{}{}{}{}",
             state.repo_dir.lock().unwrap().clone(),

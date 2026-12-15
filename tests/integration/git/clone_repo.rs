@@ -1,45 +1,36 @@
-use crate::common::{json_body, make_test_conf, repo_remotes};
+use crate::common::{json_body, make_client, repo_remotes};
 use copy_dir::copy_dir;
-use pankosmia_web::rocket as my_rocket;
 use rocket::http::Status;
 use rocket::local::blocking::Client;
-use serde_json::json;
 use serial_test::serial;
 use std::fs::{create_dir_all, rename};
 use std::path::{absolute, Path};
 
-// The endpoint clones from clone_url_base + repo path, so the base points at a local
-// directory (inside the git-ignored working dir) holding a "parent" repo.
+// With the debug flag enabled, the endpoint clones from <working_dir>/<repo_path>, so a "parent"
+// repo is created there, next to (not inside) pankosmia_repos. The working dir is git-ignored.
 // The parent is created after the client because making a client empties the working dir.
 fn make_client_with_local_parent() -> (Client, String) {
-    let parents_dir = absolute("./test_data/working/clone_parents")
-        .unwrap()
-        .to_str()
-        .unwrap()
-        .to_string();
-    let mut conf = make_test_conf();
-    conf["clone_url_base"] = json!(format!("file://{}/", parents_dir));
-    let client = Client::tracked(my_rocket(conf)).unwrap();
-
-    let org_dir = format!("{}/local/org", parents_dir);
+    let client = make_client();
+    let working_dir = absolute("./test_data/working").unwrap().to_str().unwrap().to_string();
+    let org_dir = format!("{}/local/org", working_dir);
     let parent_path = format!("{}/fr_psle", org_dir);
     create_dir_all(&org_dir).unwrap();
     copy_dir("./test_data/sources/repos/fr_psle", &parent_path).unwrap();
     rename(format!("{}/_git", parent_path), format!("{}/.git", parent_path)).unwrap();
-    (client, parents_dir)
+    (client, working_dir)
 }
 
 #[test]
 #[serial]
 fn clone_repo() {
-    let (client, parents_dir) = make_client_with_local_parent();
+    let (client, working_dir) = make_client_with_local_parent();
 
-    // Net is disabled by default
+    // Refused unless debug (or net) is enabled
     let response = client.post("/api/git/clone-repo/local/org/fr_psle").dispatch();
     assert_ne!(response.status(), Status::Ok);
     assert!(!Path::new("./test_data/working/pankosmia_repos/local/org/fr_psle").exists());
 
-    let response = client.post("/api/net/enable").dispatch();
+    let response = client.post("/api/debug/enable").dispatch();
     assert_eq!(response.status(), Status::Ok);
 
     // Too few path components
@@ -70,7 +61,7 @@ fn clone_repo() {
     assert_eq!(remotes[0]["name"].as_str().unwrap(), "origin");
     assert_eq!(
         remotes[0]["url"].as_str().unwrap().trim_end_matches('/'),
-        format!("file://{}/local/org/fr_psle", parents_dir)
+        format!("file://{}/local/org/fr_psle", working_dir)
     );
 
     // Clean status and a local user
@@ -81,5 +72,5 @@ fn clone_repo() {
         git2::Repository::open("./test_data/working/pankosmia_repos/local/org/fr_psle").unwrap();
     assert!(repo.config().unwrap().get_string("user.name").is_ok());
 
-    client.post("/api/net/disable").dispatch();
+    client.post("/api/debug/disable").dispatch();
 }
