@@ -48,7 +48,7 @@ pub async fn clone_repo(
             let short_repo_string = short_repo.join("/");
             repo = short_repo_string.as_str().to_owned();
         }
-        let url = "https://".to_string() + &repo_path.display().to_string().replace("\\", "/");
+        let url = state.clone_url_base.clone() + &repo_path.display().to_string().replace("\\", "/");
         let local_path_str = format!(
             "{}{}{}{}{}{}{}",
             state.repo_dir.lock().unwrap().clone(),

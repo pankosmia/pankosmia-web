@@ -299,6 +299,17 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     };
     my_rocket = add_logging(my_rocket, log_path.clone(), truncate_log_flag);
 
+    // Base URL for clones, "https://" unless overridden (eg for local tests)
+    let clone_url_base = match launch_config["clone_url_base"].as_str() {
+        Some(s) => {
+            if !(s.starts_with("https://") || s.starts_with("file://")) {
+                panic!("Provided clone_url_base '{}' must start with https:// or file://", &s);
+            }
+            s.to_string()
+        }
+        None => "https://".to_string(),
+    };
+
     // State
     my_rocket = add_app_settings(
         my_rocket,
@@ -310,6 +321,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         &product_json,
         client_config,
         log_path,
+        clone_url_base,
         server_i18n_lookup,
     );
     let msg_queue = MsgQueue::new(Mutex::new(VecDeque::new()));

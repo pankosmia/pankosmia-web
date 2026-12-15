@@ -228,6 +228,7 @@ pub(crate) fn add_app_settings(
     product_json: &Value,
     client_config: BTreeMap<String, Vec<ClientConfigSection>>,
     log_path: Option<String>,
+    clone_url_base: String,
     i18n: BTreeMap<std::string::String, BTreeMap<std::string::String, std::string::String>>
 ) -> Rocket<Build> {
     let default_bcv_json = json!({
@@ -317,6 +318,7 @@ pub(crate) fn add_app_settings(
         client_config,
         dev_settings: Mutex::new(json!({"force_os": null})),
         log_path: log_path,
+        clone_url_base: clone_url_base,
         i18n: i18n
     })
 }
