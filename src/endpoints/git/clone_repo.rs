@@ -23,7 +23,7 @@ use std::sync::atomic::Ordering;
 /// The request will fail if the specified branch does not exist on the remote.
 ///
 /// The source is `https://<repo_path>`. When the debug flag is enabled, it is instead
-/// `file://<working_dir>/<repo_path>` and the net flag is not required, so that tests can
+/// `file://<working_dir>/<repo_path>` and the net flag is not checked (it is only required for http(s) sources), so that tests can
 /// clone from a local directory.
 #[post("/clone-repo/<repo_path..>?<branch>")]
 pub async fn clone_repo(
@@ -32,9 +32,6 @@ pub async fn clone_repo(
     branch: Option<String>,
 ) -> status::Custom<(ContentType, String)> {
     let debug_is_enabled = DEBUG_IS_ENABLED.load(Ordering::Relaxed);
-    if !debug_is_enabled && !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_offline_json_response(state);
-    }
     let mut path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
         let mut next_component = || -> Option<String> {
@@ -67,6 +64,10 @@ pub async fn clone_repo(
         } else {
             "https://".to_string()
         };
+        // The net flag only matters for the http(s) transport
+        if url_base.starts_with("https://") && !NET_IS_ENABLED.load(Ordering::Relaxed) {
+            return not_ok_offline_json_response(state);
+        }
         let url = url_base + &repo_path.display().to_string().replace("\\", "/");
         let local_path_str = format!(
             "{}{}{}{}{}{}{}",

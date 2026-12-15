@@ -20,6 +20,15 @@ fn make_client_with_local_parent() -> (Client, String) {
     (client, working_dir)
 }
 
+// Disables the process-wide debug flag when dropped, even if an assertion fails
+struct DebugGuard<'a>(&'a Client);
+
+impl Drop for DebugGuard<'_> {
+    fn drop(&mut self) {
+        self.0.post("/api/debug/disable").dispatch();
+    }
+}
+
 #[test]
 #[serial]
 fn clone_repo() {
@@ -31,6 +40,7 @@ fn clone_repo() {
     assert!(!Path::new("./test_data/working/pankosmia_repos/local/org/fr_psle").exists());
 
     let response = client.post("/api/debug/enable").dispatch();
+    let _debug_guard = DebugGuard(&client);
     assert_eq!(response.status(), Status::Ok);
 
     // Too few path components
@@ -72,5 +82,4 @@ fn clone_repo() {
         git2::Repository::open("./test_data/working/pankosmia_repos/local/org/fr_psle").unwrap();
     assert!(repo.config().unwrap().get_string("user.name").is_ok());
 
-    client.post("/api/debug/disable").dispatch();
 }
