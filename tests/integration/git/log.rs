@@ -77,5 +77,6 @@ fn log_repo_without_commits() {
     create_dir_all(&path).unwrap();
     Repository::init(&path).unwrap();
     let response = client.get("/api/git/log/local/org/empty").dispatch();
-    assert_eq!(response.status(), Status::InternalServerError);
+    assert_eq!(response.status(), Status::Ok);
+    assert!(json_body(response).as_array().unwrap().is_empty());
 }

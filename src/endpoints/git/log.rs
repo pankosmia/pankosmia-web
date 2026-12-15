@@ -44,7 +44,12 @@ struct CommitJson {
 fn collect_log(repo: &Repository) -> Result<Vec<CommitJson>, PankosmiaError> {
     let mut revwalk = with_context(repo.revwalk(), "Could not revwalk repository")?;
     with_context(revwalk.set_sorting(git2::Sort::TIME), "Could not set sorting")?;
-    let head = with_context(repo.head(), "Could not locate head")?;
+    let head = match repo.head() {
+        Ok(h) => h,
+        // A repo with no commits has no log
+        Err(e) if e.code() == git2::ErrorCode::UnbornBranch => return Ok(vec![]),
+        Err(e) => return Err(PankosmiaError(format!("Could not locate head: {}", e))),
+    };
     let head_branch_name = with_context(head.name(), "Could not get branch name from head")?;
     let rev_spec = with_context(repo.revparse(head_branch_name), "Could not rev_parse")?;
     let from = rev_spec
@@ -89,7 +94,7 @@ fn collect_log(repo: &Repository) -> Result<Vec<CommitJson>, PankosmiaError> {
 ///
 /// Typically mounted as **`/api/git/log/<repo_path>`**
 ///
-/// Returns the log of the repo.
+/// Returns the log of the repo, newest commit first. The log is empty for a repo with no commits.
 #[get("/log/<repo_path..>")]
 pub async fn log_repo(
     state: &State<AppSettings>,
