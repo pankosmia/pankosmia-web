@@ -1,4 +1,4 @@
-use crate::common::{copy_repo, make_client, working_repo_path};
+use crate::common::{copy_repo, json_body, make_client, working_repo_path};
 use git2::build::CheckoutBuilder;
 use git2::{Oid, Repository, Signature};
 use rocket::http::{ContentType, Status};
@@ -71,6 +71,14 @@ fn push(client: &Client) -> Status {
         .body(r#"{"remote": "origin", "cred_type": "https"}"#)
         .dispatch()
         .status()
+}
+
+fn pull(client: &Client) -> serde_json::Value {
+    let response = client
+        .post(format!("/api/git/pull-repo/origin/{}", LOCAL_PATH))
+        .dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    json_body(response)
 }
 
 fn open(repo_path: &str) -> Repository {
@@ -158,4 +166,45 @@ fn push_conflicting_changes_fails() {
     assert_ne!(push(&client), Status::Ok);
     assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
     assert_eq!(head_id(&open(LOCAL_PATH)), local_head);
+}
+
+#[test]
+#[serial]
+fn push_after_pull_fast_forward() {
+    let client = make_client();
+    let _guard = setup(&client);
+    let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
+    assert_ne!(push(&client), Status::Ok);
+
+    // Pull fast-forwards local, after which there is nothing left to push
+    let pulled = pull(&client);
+    assert_eq!(pulled["has_conflicts"].as_bool().unwrap(), false);
+    assert_eq!(head_id(&open(LOCAL_PATH)), remote_head);
+    assert_eq!(push(&client), Status::Ok);
+    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
+}
+
+#[test]
+#[serial]
+fn push_after_pull_merge() {
+    let client = make_client();
+    let _guard = setup(&client);
+    let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
+    let local_head = commit_file(&open(LOCAL_PATH), "local.txt", "local");
+
+    // Diverged, so a direct push is rejected
+    assert_ne!(push(&client), Status::Ok);
+    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
+
+    // Pull merges the non-conflicting changes into a merge commit, which can then be pushed
+    let pulled = pull(&client);
+    assert_eq!(pulled["has_conflicts"].as_bool().unwrap(), false);
+    let local = open(LOCAL_PATH);
+    let merge_commit = local.head().unwrap().peel_to_commit().unwrap();
+    assert_eq!(merge_commit.parent_count(), 2);
+    assert!(merge_commit.parent_ids().any(|id| id == local_head));
+    assert!(merge_commit.parent_ids().any(|id| id == remote_head));
+    assert!(Path::new(&working_repo_path(LOCAL_PATH)).join("remote.txt").exists());
+    assert_eq!(push(&client), Status::Ok);
+    assert_eq!(head_id(&open(REMOTE_PATH)), merge_commit.id());
 }

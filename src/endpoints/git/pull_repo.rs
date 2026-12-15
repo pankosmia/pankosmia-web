@@ -50,6 +50,11 @@ fn normal_merge(
     }
     let result_tree = repo.find_tree(idx.write_tree_to(repo)?)?;
     // now create the merge commit
+    // Update index and working tree while HEAD is still the pre-merge commit (safe: keeps local edits)
+    repo.checkout_tree(
+        result_tree.as_object(),
+        Some(git2::build::CheckoutBuilder::new().safe()),
+    )?;
     let msg = format!("Merge: {} into {}", remote.id(), local.id());
     let sig = repo.signature()?;
     let local_commit = repo.find_commit(local.id())?;
@@ -63,8 +68,6 @@ fn normal_merge(
         &result_tree,
         &[&local_commit, &remote_commit],
     )?;
-    // Set working tree to match head.
-    repo.checkout_head(None)?;
     Ok(false)
 }
 
