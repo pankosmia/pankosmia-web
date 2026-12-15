@@ -425,6 +425,16 @@
         "fr": "Impossible de pousser (push) le dépôt : {}",
         "es": "No se pudo enviar (push) el repositorio: {}"
       },
+      "push_not_fast_forward": {
+        "en": "Pull remote changes before pushing.",
+        "fr": "Récupérez (pull) les modifications distantes avant de pousser (push).",
+        "es": "Obtenga (pull) los cambios remotos antes de enviar (push)."
+      },
+      "push_uncommitted_changes": {
+        "en": "Uncommitted changes detected. Commit your changes before pushing.",
+        "fr": "Modifications non validées détectées. Validez vos modifications (commit) avant de pousser (push).",
+        "es": "Se detectaron cambios sin confirmar. Confirme sus cambios (commit) antes de enviar (push)."
+      },
       "branch_resolve_error": {
         "en": "Could not resolve branch: {}",
         "fr": "Impossible de résoudre la branche : {}",

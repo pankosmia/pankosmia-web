@@ -65,12 +65,15 @@ fn setup(client: &Client) -> FlagsGuard<'_> {
 }
 
 fn push(client: &Client) -> Status {
+    push_response(client).status()
+}
+
+fn push_response(client: &Client) -> rocket::local::blocking::LocalResponse<'_> {
     client
         .post(format!("/api/git/push/{}", LOCAL_PATH))
         .header(ContentType::JSON)
         .body(r#"{"remote": "origin", "cred_type": "https"}"#)
         .dispatch()
-        .status()
 }
 
 fn pull(client: &Client) -> serde_json::Value {
@@ -126,9 +129,23 @@ fn push_remote_has_changes() {
     // Local is behind: nothing of ours to push, so the remote must be left untouched
     let local_head = head_id(&open(LOCAL_PATH));
     assert_ne!(local_head, remote_head);
-    push(&client);
+    assert_eq!(push(&client), Status::Conflict);
     assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
     assert_eq!(head_id(&open(LOCAL_PATH)), local_head);
+}
+
+#[test]
+#[serial]
+fn push_not_fast_forward_message() {
+    let client = make_client();
+    let _guard = setup(&client);
+    commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
+    let response = push_response(&client);
+    assert_eq!(response.status(), Status::Conflict);
+    assert_eq!(
+        json_body(response)["reason"].as_str().unwrap(),
+        "Pull remote changes before pushing."
+    );
 }
 
 #[test]
@@ -163,7 +180,7 @@ fn push_conflicting_changes_fails() {
     let _guard = setup(&client);
     let remote_head = commit_file(&open(REMOTE_PATH), "conflict.txt", "remote");
     let local_head = commit_file(&open(LOCAL_PATH), "conflict.txt", "local");
-    assert_ne!(push(&client), Status::Ok);
+    assert_eq!(push(&client), Status::Conflict);
     assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
     assert_eq!(head_id(&open(LOCAL_PATH)), local_head);
 }
@@ -174,7 +191,7 @@ fn push_after_pull_fast_forward() {
     let client = make_client();
     let _guard = setup(&client);
     let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
-    assert_ne!(push(&client), Status::Ok);
+    assert_eq!(push(&client), Status::Conflict);
 
     // Pull fast-forwards local, after which there is nothing left to push
     let pulled = pull(&client);
@@ -193,7 +210,7 @@ fn push_after_pull_merge() {
     let local_head = commit_file(&open(LOCAL_PATH), "local.txt", "local");
 
     // Diverged, so a direct push is rejected
-    assert_ne!(push(&client), Status::Ok);
+    assert_eq!(push(&client), Status::Conflict);
     assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
 
     // Pull merges the non-conflicting changes into a merge commit, which can then be pushed

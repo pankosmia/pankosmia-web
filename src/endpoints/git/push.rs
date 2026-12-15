@@ -33,7 +33,7 @@ pub struct PushForm {
 /// - pass_key is the optional passkey for the SSH key or the required password for plaintext
 /// - username is required for HTTPS only
 ///
-/// Fails with 409 if the repo has uncommitted changes.
+/// Fails with 409 if the repo has uncommitted changes, or if the remote has changes that must be pulled first.
 #[post("/push/<repo_path..>", format = "json", data = "<json_form>")]
 pub async fn push_repo(
     state: &State<AppSettings>,
@@ -131,7 +131,7 @@ pub async fn push_repo(
                         state,
                         Status::Conflict,
                         "git",
-                        "uncommitted_changes",
+                        "push_uncommitted_changes",
                         vec![],
                     );
                 }
@@ -178,6 +178,15 @@ pub async fn push_repo(
                 push_options.remote_callbacks(remote_callbacks);
                 match remote_object.push::<&str>(&[head_branch_name], Some(&mut push_options)) {
                     Ok(_) => ok_ok_json_response(state),
+                    Err(e) if e.code() == git2::ErrorCode::NotFastForward => {
+                        not_ok_i18n_json_response(
+                            state,
+                            Status::Conflict,
+                            "git",
+                            "push_not_fast_forward",
+                            vec![],
+                        )
+                    }
                     Err(e) => not_ok_i18n_json_response(
                         state,
                         Status::InternalServerError,
