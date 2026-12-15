@@ -1,0 +1,64 @@
+{
+  "format": "scripture burrito",
+  "meta": {
+    "version": "1.0.0",
+    "category": "source",
+    "generator": {
+      "softwareName": "Pankosmia Web by MVH Solutions",
+      "softwareVersion": "0.0.1",
+      "userName": "A Pankosmia Web User"
+    },
+    "defaultLocale": "en",
+    "dateCreated": "2026-12-15T14:13:04.000Z",
+    "normalization": "NFC"
+  },
+  "idAuthorities": {
+    "local": {
+      "id": "http://_local_",
+      "name": {
+        "en": "Local Project"
+      }
+    }
+  },
+  "identification": {
+    "primary": {
+      "_local_": {
+        "en_testbcv": {
+          "revision": "1",
+          "timestamp": "2026-12-15T14:13:04.000Z"
+        }
+      }
+    },
+    "name": {
+      "en": "Test BCV Notes"
+    },
+    "description": {
+      "en": "Test BCV Notes"
+    },
+    "abbreviation": {
+      "en": "en_testbcv"
+    }
+  },
+  "languages": [
+  {"name":{"en":"English"},"scriptDirection":"ltr","tag":"en"}
+  ],
+  "type": {
+    "flavorType": {
+      "name": "parascriptural",
+      "flavor": {
+        "name": "x-bcvnotes"
+      },
+      "currentScope": {"TIT": []}
+    }
+  },
+  "confidential": false,
+  "localizedNames": {},
+  "ingredients": {"ingredients/TIT.tsv":{"checksum":{"md5":"6e8ba929bcf00c0d2d4e0df39bd40eab"},"mimeType":"text/tab-separated-values","scope":{"TIT":[]},"size":57},"ingredients/vrs.json":{"checksum":{"md5":"958d6aab1e648e34c80aabf7de3a8b45"},"mimeType":"application/json","size":14696}},
+  "copyright": {
+    "shortStatements": [
+      {
+        "statement": "© Test"
+      }
+]
+  }
+}
