@@ -1,0 +1,161 @@
+use crate::common::{copy_repo, make_client, working_repo_path};
+use git2::build::CheckoutBuilder;
+use git2::{Oid, Repository, Signature};
+use rocket::http::{ContentType, Status};
+use rocket::local::blocking::Client;
+use serial_test::serial;
+use std::fs::{create_dir_all, read_dir, remove_dir, remove_dir_all, remove_file, rename, write};
+use std::path::{Path, PathBuf};
+
+// Remote is a copy of fr_psle placed in <working_dir>/local/org (outside pankosmia_repos, via "..")
+// (made bare) because with the debug flag clone-repo clones from <working_dir>/<repo_path>. Local is a clone of it.
+const REMOTE_PATH: &str = "../local/org/fr_psle";
+const LOCAL_PATH: &str = "local/org/fr_psle";
+
+// Disables the process-wide debug and net flags when dropped, even if an assertion fails
+struct FlagsGuard<'a>(&'a Client);
+
+impl Drop for FlagsGuard<'_> {
+    fn drop(&mut self) {
+        self.0.post("/api/debug/disable").dispatch();
+        self.0.post("/api/net/disable").dispatch();
+    }
+}
+
+// libgit2 can only push to bare repos over the local transport, so turn the copy into one
+fn make_bare(repo_path: &str) {
+    let dir = PathBuf::from(working_repo_path(repo_path));
+    let git_dir = dir.join(".git");
+    for entry in read_dir(&dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path != git_dir {
+            if path.is_dir() {
+                remove_dir_all(&path).unwrap();
+            } else {
+                remove_file(&path).unwrap();
+            }
+        }
+    }
+    for entry in read_dir(&git_dir).unwrap() {
+        let path = entry.unwrap().path();
+        rename(&path, dir.join(path.file_name().unwrap())).unwrap();
+    }
+    remove_dir(&git_dir).unwrap();
+    // Empty dirs are missing from the fixture
+    create_dir_all(dir.join("objects/pack")).unwrap();
+    Repository::open(&dir)
+        .unwrap()
+        .config()
+        .unwrap()
+        .set_bool("core.bare", true)
+        .unwrap();
+}
+
+fn setup(client: &Client) -> FlagsGuard<'_> {
+    copy_repo("fr_psle", "../local/org");
+    make_bare(REMOTE_PATH);
+    let guard = FlagsGuard(client);
+    assert_eq!(client.post("/api/debug/enable").dispatch().status(), Status::Ok);
+    assert_eq!(client.post("/api/net/enable").dispatch().status(), Status::Ok);
+    let response = client
+        .post(format!("/api/git/clone-repo/{}", LOCAL_PATH))
+        .dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    guard
+}
+
+fn push(client: &Client) -> Status {
+    client
+        .post(format!("/api/git/push/{}", LOCAL_PATH))
+        .header(ContentType::JSON)
+        .body(r#"{"remote": "origin", "cred_type": "https"}"#)
+        .dispatch()
+        .status()
+}
+
+fn open(repo_path: &str) -> Repository {
+    Repository::open(working_repo_path(repo_path)).unwrap()
+}
+
+fn head_id(repo: &Repository) -> Oid {
+    repo.head().unwrap().peel_to_commit().unwrap().id()
+}
+
+fn commit_file(repo: &Repository, file_name: &str, content: &str) -> Oid {
+    let parent = repo.head().unwrap().peel_to_commit().unwrap();
+    let blob = repo.blob(content.as_bytes()).unwrap();
+    let mut builder = repo.treebuilder(Some(&parent.tree().unwrap())).unwrap();
+    builder.insert(file_name, blob, 0o100644).unwrap();
+    let tree = repo.find_tree(builder.write().unwrap()).unwrap();
+    let sig = Signature::now("Test", "test@example.com").unwrap();
+    let oid = repo
+        .commit(Some("HEAD"), &sig, &sig, "test commit", &tree, &[&parent])
+        .unwrap();
+    // Keep the index and working tree of non-bare repos in sync with the new commit
+    if !repo.is_bare() {
+        repo.checkout_head(Some(CheckoutBuilder::new().force())).unwrap();
+    }
+    oid
+}
+
+#[test]
+#[serial]
+fn push_no_op() {
+    let client = make_client();
+    let _guard = setup(&client);
+    let before = head_id(&open(REMOTE_PATH));
+    assert_eq!(push(&client), Status::Ok);
+    assert_eq!(head_id(&open(REMOTE_PATH)), before);
+    assert_eq!(head_id(&open(LOCAL_PATH)), before);
+}
+
+#[test]
+#[serial]
+fn push_remote_has_changes() {
+    let client = make_client();
+    let _guard = setup(&client);
+    let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
+    // Local is behind: nothing of ours to push, so the remote must be left untouched
+    let local_head = head_id(&open(LOCAL_PATH));
+    assert_ne!(local_head, remote_head);
+    push(&client);
+    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
+    assert_eq!(head_id(&open(LOCAL_PATH)), local_head);
+}
+
+#[test]
+#[serial]
+fn push_local_has_changes() {
+    let client = make_client();
+    let _guard = setup(&client);
+    let local_head = commit_file(&open(LOCAL_PATH), "local.txt", "local");
+    assert_eq!(push(&client), Status::Ok);
+    assert_eq!(head_id(&open(REMOTE_PATH)), local_head);
+}
+
+#[test]
+#[serial]
+fn push_local_dirty_fails() {
+    let client = make_client();
+    let _guard = setup(&client);
+    let remote_head = head_id(&open(REMOTE_PATH));
+    write(
+        Path::new(&working_repo_path(LOCAL_PATH)).join("metadata.json"),
+        "dirty",
+    )
+    .unwrap();
+    assert_eq!(push(&client), Status::Conflict);
+    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
+}
+
+#[test]
+#[serial]
+fn push_conflicting_changes_fails() {
+    let client = make_client();
+    let _guard = setup(&client);
+    let remote_head = commit_file(&open(REMOTE_PATH), "conflict.txt", "remote");
+    let local_head = commit_file(&open(LOCAL_PATH), "conflict.txt", "local");
+    assert_ne!(push(&client), Status::Ok);
+    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
+    assert_eq!(head_id(&open(LOCAL_PATH)), local_head);
+}

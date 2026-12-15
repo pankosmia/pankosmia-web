@@ -8,7 +8,7 @@ use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_offline_json_response,
     not_ok_git_operation_error_json_response, not_ok_i18n_json_response, ok_ok_json_response,
 };
-use git2::{Cred, RemoteCallbacks, Repository};
+use git2::{Cred, RemoteCallbacks, Repository, StatusOptions};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::serde::json::Json;
@@ -32,6 +32,8 @@ pub struct PushForm {
 /// - cred_type is the type of SSH key, eg 'rsa', or 'https'
 /// - pass_key is the optional passkey for the SSH key or the required password for plaintext
 /// - username is required for HTTPS only
+///
+/// Fails with 409 if the repo has uncommitted changes.
 #[post("/push/<repo_path..>", format = "json", data = "<json_form>")]
 pub async fn push_repo(
     state: &State<AppSettings>,
@@ -107,6 +109,32 @@ pub async fn push_repo(
         };
         match Repository::open(repo_path_string) {
             Ok(repo) => {
+                // Refuse to push from a dirty repo
+                let mut status_opts = StatusOptions::new();
+                status_opts
+                    .include_untracked(true)
+                    .recurse_untracked_dirs(true);
+                let is_dirty = match repo.statuses(Some(&mut status_opts)) {
+                    Ok(statuses) => !statuses.is_empty(),
+                    Err(e) => {
+                        return not_ok_i18n_json_response(
+                            state,
+                            Status::InternalServerError,
+                            "git",
+                            "status_error",
+                            vec![e.to_string()],
+                        )
+                    }
+                };
+                if is_dirty {
+                    return not_ok_i18n_json_response(
+                        state,
+                        Status::Conflict,
+                        "git",
+                        "uncommitted_changes",
+                        vec![],
+                    );
+                }
                 let mut remote_object = match repo.find_remote(&json_form.remote.as_str()) {
                     Ok(ro) => ro,
                     Err(e) => {
