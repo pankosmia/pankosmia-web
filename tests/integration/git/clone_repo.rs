@@ -6,7 +6,7 @@ use serial_test::serial;
 use std::fs::{create_dir_all, rename};
 use std::path::{absolute, Path};
 
-// With the debug flag enabled, the endpoint clones from <working_dir>/<repo_path>, so a "parent"
+// With the file transport, the endpoint clones from <working_dir>/<repo_path>, so a "parent"
 // repo is created there, next to (not inside) pankosmia_repos. The working dir is git-ignored.
 // The parent is created after the client because making a client empties the working dir.
 fn make_client_with_local_parent() -> (Client, String) {
@@ -20,46 +20,45 @@ fn make_client_with_local_parent() -> (Client, String) {
     (client, working_dir)
 }
 
-// Disables the process-wide debug flag when dropped, even if an assertion fails
-struct DebugGuard<'a>(&'a Client);
-
-impl Drop for DebugGuard<'_> {
-    fn drop(&mut self) {
-        self.0.post("/api/debug/disable").dispatch();
-    }
-}
-
 #[test]
 #[serial]
 fn clone_repo() {
     let (client, working_dir) = make_client_with_local_parent();
 
-    // Refused unless debug (or net) is enabled
+    // The https (default) and http transports require the net flag
     let response = client.post("/api/git/clone-repo/local/org/fr_psle").dispatch();
     assert_ne!(response.status(), Status::Ok);
     assert!(!Path::new("./test_data/working/pankosmia_repos/local/org/fr_psle").exists());
 
-    let response = client.post("/api/debug/enable").dispatch();
-    let _debug_guard = DebugGuard(&client);
-    assert_eq!(response.status(), Status::Ok);
+    let response = client
+        .post("/api/git/clone-repo/local/org/fr_psle?transport=http")
+        .dispatch();
+    assert_ne!(response.status(), Status::Ok);
+
+    // Unknown transport
+    let response = client
+        .post("/api/git/clone-repo/local/org/fr_psle?transport=ftp")
+        .dispatch();
+    assert_eq!(response.status(), Status::BadRequest);
+    assert_eq!(json_body(response)["reason_key"], "bad_transport");
 
     // Too few path components
-    let response = client.post("/api/git/clone-repo/local/org").dispatch();
+    let response = client.post("/api/git/clone-repo/local/org?transport=file").dispatch();
     assert_eq!(response.status(), Status::BadRequest);
 
     // Source repo does not exist
-    let response = client.post("/api/git/clone-repo/local/org/nope").dispatch();
+    let response = client.post("/api/git/clone-repo/local/org/nope?transport=file").dispatch();
     assert_eq!(response.status(), Status::BadRequest);
 
     // Nonexistent branch
     let response = client
-        .post("/api/git/clone-repo/local/org/fr_psle?branch=nope")
+        .post("/api/git/clone-repo/local/org/fr_psle?branch=nope&transport=file")
         .dispatch();
     assert_eq!(response.status(), Status::BadRequest);
     let _ = std::fs::remove_dir_all("./test_data/working/pankosmia_repos/local/org/fr_psle");
 
     // Clone
-    let response = client.post("/api/git/clone-repo/local/org/fr_psle").dispatch();
+    let response = client.post("/api/git/clone-repo/local/org/fr_psle?transport=file").dispatch();
     assert_eq!(response.status(), Status::Ok);
     assert!(
         Path::new("./test_data/working/pankosmia_repos/local/org/fr_psle/metadata.json").exists()

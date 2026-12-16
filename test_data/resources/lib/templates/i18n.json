@@ -195,6 +195,11 @@
         "fr": "Impossible de cloner le dépôt : {}",
         "es": "No se pudo clonar el repositorio: {}"
       },
+      "bad_transport": {
+        "en": "Bad transport '{}': expected https, http or file",
+        "fr": "Transport '{}' incorrect : https, http ou file attendu",
+        "es": "Transporte '{}' incorrecto: se esperaba https, http o file"
+      },
       "clone_branch_error": {
         "en": "Could not clone branch {}: {}",
         "fr": "Impossible de cloner la branche {} : {}",
