@@ -173,7 +173,6 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
                 endpoints::burrito::get_zipped_ingredients::raw_zipped_ingredient,
                 endpoints::burrito::get_zipped_repo::get_zipped_repo,
                 endpoints::burrito::post_zipped_repo::post_zipped_repo,
-                endpoints::burrito::remake_burrito_from_zip::remake_burrito_from_zip,
                 endpoints::burrito::post_edit_metadata::post_edit_metadata
 
             ],
