@@ -19,15 +19,15 @@ pub struct Upload<'f> {
     file: TempFile<'f>,
 }
 
-/// Returns a root depth if the zip looks a bit like a burrito
-fn check_burrito_zip(path: &NamedTempFile) -> Option<usize> {
-    let zip_file = File::open(path).expect("open zip archive file to check");
-    let mut archive = ZipArchive::new(zip_file).expect("new archive to check");
+/// Returns a root depth if the zip looks a bit like a burrito, or an error if it cannot be read as a zip
+fn check_burrito_zip(path: &NamedTempFile) -> Result<Option<usize>, String> {
+    let zip_file = File::open(path).map_err(|e| e.to_string())?;
+    let mut archive = ZipArchive::new(zip_file).map_err(|e| e.to_string())?;
     // Iterate over archive files, looking for metadata and ingredients
     let mut metadata_found: Option<String> = None;
     let mut ingredients_found: Option<String> = None;
     for i in 0..archive.len() {
-        let file = archive.by_index(i).expect("file from zip to check");
+        let file = archive.by_index(i).map_err(|e| e.to_string())?;
         let out_path = match file.enclosed_name() {
             Some(p) => p,
             None => continue,
@@ -48,9 +48,9 @@ fn check_burrito_zip(path: &NamedTempFile) -> Option<usize> {
     }
     let found = metadata_found.is_some() && ingredients_found.is_some() && ingredients_found.clone().unwrap().starts_with(metadata_found.clone().unwrap().as_str());
     if found {
-        Some(metadata_found.unwrap().chars().filter(|c| *c == '/' || *c == '\\').count())
+        Ok(Some(metadata_found.unwrap().chars().filter(|c| *c == '/' || *c == '\\').count()))
     } else {
-        None
+        Ok(None)
     }
 }
 
@@ -115,20 +115,50 @@ pub async fn post_zipped_repo(
             );
         }
         // Copy upload to temp file we manage
-        let file_path = NamedTempFile::new().expect("tempfile");
-        form.file.move_copy_to(&file_path).await.expect("copy zip");
-
-        // Check burrito
-        let burrito_zip_depth = check_burrito_zip(&file_path);
-        if burrito_zip_depth.is_none() {
+        let file_path = match NamedTempFile::new() {
+            Ok(f) => f,
+            Err(e) => {
+                return not_ok_i18n_json_response(
+                    state,
+                    Status::InternalServerError,
+                    "burrito",
+                    "zip_write_error",
+                    vec![e.to_string()],
+                )
+            }
+        };
+        if let Err(e) = form.file.move_copy_to(&file_path).await {
             return not_ok_i18n_json_response(
                 state,
-                Status::BadRequest,
+                Status::InternalServerError,
                 "burrito",
-                "zip_not_burrito",
-                vec![],
+                "zip_write_error",
+                vec![e.to_string()],
             );
         }
+
+        // Check burrito
+        let burrito_zip_depth = match check_burrito_zip(&file_path) {
+            Ok(Some(depth)) => Some(depth),
+            Ok(None) => {
+                return not_ok_i18n_json_response(
+                    state,
+                    Status::BadRequest,
+                    "burrito",
+                    "zip_not_burrito",
+                    vec![],
+                )
+            }
+            Err(e) => {
+                return not_ok_i18n_json_response(
+                    state,
+                    Status::BadRequest,
+                    "burrito",
+                    "zip_read_error",
+                    vec![e],
+                )
+            }
+        };
 
         match std::fs::create_dir_all(&full_repo_path) {
             Ok(_) => (),
