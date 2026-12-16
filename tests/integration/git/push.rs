@@ -8,16 +8,15 @@ use std::fs::{create_dir_all, read_dir, remove_dir, remove_dir_all, remove_file,
 use std::path::{Path, PathBuf};
 
 // Remote is a copy of fr_psle placed in <working_dir>/local/org (outside pankosmia_repos, via "..")
-// (made bare) because with the debug flag clone-repo clones from <working_dir>/<repo_path>. Local is a clone of it.
+// (made bare) because with the file transport clone-repo clones from <working_dir>/<repo_path>. Local is a clone of it.
 const REMOTE_PATH: &str = "../local/org/fr_psle";
 const LOCAL_PATH: &str = "local/org/fr_psle";
 
-// Disables the process-wide debug and net flags when dropped, even if an assertion fails
+// Disables the process-wide net flag when dropped, even if an assertion fails
 struct FlagsGuard<'a>(&'a Client);
 
 impl Drop for FlagsGuard<'_> {
     fn drop(&mut self) {
-        self.0.post("/api/debug/disable").dispatch();
         self.0.post("/api/net/disable").dispatch();
     }
 }
@@ -55,10 +54,9 @@ fn setup(client: &Client) -> FlagsGuard<'_> {
     copy_repo("fr_psle", "../local/org");
     make_bare(REMOTE_PATH);
     let guard = FlagsGuard(client);
-    assert_eq!(client.post("/api/debug/enable").dispatch().status(), Status::Ok);
     assert_eq!(client.post("/api/net/enable").dispatch().status(), Status::Ok);
     let response = client
-        .post(format!("/api/git/clone-repo/{}", LOCAL_PATH))
+        .post(format!("/api/git/clone-repo/{}?transport=file", LOCAL_PATH))
         .dispatch();
     assert_eq!(response.status(), Status::Ok);
     guard

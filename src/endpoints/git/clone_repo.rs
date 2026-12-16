@@ -1,4 +1,4 @@
-use crate::static_vars::{DEBUG_IS_ENABLED, NET_IS_ENABLED};
+use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
 use crate::utils::git::set_local_user;
 use crate::utils::paths::{check_path_components, OS_SLASH};
@@ -13,25 +13,30 @@ use rocket::{post, State};
 use std::path::{Components, Path, PathBuf};
 use std::sync::atomic::Ordering;
 
-/// POST /clone-repo/<repo_path>?<branch>
+/// POST /clone-repo/<repo_path>?<branch>&<transport>
 ///
-/// Typically mounted as /api/git/clone-repo/<repo_path>?<branch>
+/// Typically mounted as /api/git/clone-repo/<repo_path>?<branch>&<transport>
 ///
 /// Clones a repository locally from the given repo_path.
 ///
 /// An optional branch query parameter can be provided to clone a specific branch.
 /// The request will fail if the specified branch does not exist on the remote.
 ///
-/// The source is `https://<repo_path>`. When the debug flag is enabled, it is instead
-/// `file://<working_dir>/<repo_path>` and the net flag is not checked (it is only required for http(s) sources), so that tests can
-/// clone from a local directory.
-#[post("/clone-repo/<repo_path..>?<branch>")]
+/// The optional transport query parameter selects the source: `http` (default) clones from
+/// `https://<repo_path>` and requires the net flag; `file` clones from
+/// `file://<working_dir>/<repo_path>` and does not require the net flag.
+#[post("/clone-repo/<repo_path..>?<branch>&<transport>")]
 pub async fn clone_repo(
     state: &State<AppSettings>,
     repo_path: PathBuf,
     branch: Option<String>,
+    transport: Option<String>,
 ) -> status::Custom<(ContentType, String)> {
-    let debug_is_enabled = DEBUG_IS_ENABLED.load(Ordering::Relaxed);
+    let use_file_transport = match transport.as_deref() {
+        None | Some("http") => false,
+        Some("file") => true,
+        Some(_) => return not_ok_bad_repo_json_response(state),
+    };
     let mut path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
         let mut next_component = || -> Option<String> {
@@ -50,7 +55,7 @@ pub async fn clone_repo(
             let short_repo_string = short_repo.join("/");
             repo = short_repo_string.as_str().to_owned();
         }
-        let url_base = if debug_is_enabled {
+        let url_base = if use_file_transport {
             match std::path::absolute(&state.working_dir) {
                 Ok(p) => format!("file://{}/", p.display().to_string().replace("\\", "/")),
                 Err(e) => {
@@ -64,8 +69,7 @@ pub async fn clone_repo(
         } else {
             "https://".to_string()
         };
-        // The net flag only matters for the http(s) transport
-        if url_base.starts_with("https://") && !NET_IS_ENABLED.load(Ordering::Relaxed) {
+        if !use_file_transport && !NET_IS_ENABLED.load(Ordering::Relaxed) {
             return not_ok_offline_json_response(state);
         }
         let url = url_base + &repo_path.display().to_string().replace("\\", "/");
