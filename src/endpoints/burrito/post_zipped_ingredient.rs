@@ -24,7 +24,7 @@ pub struct Upload<'f> {
 ///
 /// Typically mounted as **`/api/burrito/ingredient/zipped/<repo_path>?ipath=my_burrito_path`**
 ///
-/// Writes files or directories provided as a zip file.
+/// Writes files or directories provided as a zip file. An existing file that is overwritten is first renamed to a .bak file.
 #[post(
     "/ingredient/zipped/<repo_path..>?<ipath>",
     format = "multipart/form-data",
@@ -64,7 +64,7 @@ pub async fn post_zipped_ingredient(
         form.file.move_copy_to(&file_path).await.expect("copy zip");
 
         // Unpack zip
-        match unpack_zip_file(file_path, destination,None).await {
+        match unpack_zip_file(file_path, destination, None, true).await {
             Ok(_) => ok_ok_json_response(state),
             Err(e) => not_ok_i18n_json_response(
                 state,

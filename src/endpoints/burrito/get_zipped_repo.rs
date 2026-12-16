@@ -46,7 +46,7 @@ pub async fn get_zipped_repo(
                 ),
             );
         }
-        let temp_zip_path = match make_zip_file(&path_to_repo) {
+        let temp_zip_path = match make_zip_file(&path_to_repo, false) {
             Ok(t) => t,
             Err(e) => {
                 return status::Custom(

@@ -94,7 +94,7 @@ fn get_zipped_ingredients() {
 
 #[test]
 #[serial]
-fn get_zipped_ingredients_includes_bak_files() {
+fn get_zipped_ingredients_excludes_bak_files() {
     let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
     let (v1, v2) = (source_file("test_file_v1.txt"), source_file("test_file_v2.txt"));
@@ -104,11 +104,9 @@ fn get_zipped_ingredients_includes_bak_files() {
     let zipped = zip_checksums(get_zipped(&client, FR_PSLE, "media").into_bytes().unwrap());
     assert_eq!(
         zipped,
-        BTreeMap::from([
-            ("test_file.txt".to_string(), checksum(&v2)),
-            ("test_file.txt.bak".to_string(), checksum(&v1)),
-        ])
+        BTreeMap::from([("test_file.txt".to_string(), checksum(&v2))])
     );
+    assert_eq!(bak_checksum(FR_PSLE, "media/test_file.txt"), Some(checksum(&v1)));
 }
 
 #[test]
@@ -137,23 +135,27 @@ fn post_zipped_ingredients() {
 
 #[test]
 #[serial]
-fn post_zipped_ingredients_overwrites_without_bak() {
+fn post_zipped_ingredients_makes_bak_of_previous_version() {
     let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
     let (v1, v2) = (source_file("test_file_v1.txt"), source_file("test_file_v2.txt"));
-    let zip1 = make_zip(&[("test_file.txt", &v1)]);
-    let zip2 = make_zip(&[("test_file.txt", &v2)]);
+    let (a1, a2) = (source_file("test_audio_v1.mp3"), source_file("test_audio_v2.mp3"));
+    let zip1 = make_zip(&[("test_file.txt", &v1), ("sub/test_audio.mp3", &a1)]);
+    let zip2 = make_zip(&[("test_file.txt", &v2), ("sub/test_audio.mp3", &a2)]);
     assert_eq!(post_zipped(&client, FR_PSLE, "imports", &zip1).status(), Status::Ok);
     assert_eq!(post_zipped(&client, FR_PSLE, "imports", &zip2).status(), Status::Ok);
-
-    // Documents current behaviour: unlike /ingredient/bytes, no .bak file is made, so nothing to revert
     assert_eq!(disk_checksum(FR_PSLE, "imports/test_file.txt"), Some(checksum(&v2)));
-    assert_eq!(bak_checksum(FR_PSLE, "imports/test_file.txt"), None);
+    assert_eq!(bak_checksum(FR_PSLE, "imports/test_file.txt"), Some(checksum(&v1)));
+    assert_eq!(disk_checksum(FR_PSLE, "imports/sub/test_audio.mp3"), Some(checksum(&a2)));
+    assert_eq!(bak_checksum(FR_PSLE, "imports/sub/test_audio.mp3"), Some(checksum(&a1)));
+
+    // Revert restores the previous version
     let response = post_empty(
         &client,
         format!("/api/burrito/ingredient/revert/{}?ipath=imports/test_file.txt", FR_PSLE),
     );
-    assert_eq!(response.status(), Status::BadRequest);
+    assert_eq!(response.status(), Status::Ok);
+    assert_eq!(disk_checksum(FR_PSLE, "imports/test_file.txt"), Some(checksum(&v1)));
 }
 
 #[test]

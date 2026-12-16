@@ -14,7 +14,7 @@ use crate::utils::zip::{make_zip_file};
 ///
 /// Typically mounted as **`/api/burrito/ingredient/zipped/<repo_path>?ipath=my_burrito_path`**
 ///
-/// Returns a zip of ingredients under the provided path.
+/// Returns a zip of ingredients under the provided path. .bak files are not included.
 #[get("/ingredient/zipped/<repo_path..>?<ipath>")]
 pub async fn raw_zipped_ingredient(
     state: &State<AppSettings>,
@@ -44,7 +44,7 @@ pub async fn raw_zipped_ingredient(
                 ),
             );
         }
-        let temp_zip_path = match make_zip_file(&path_to_serve) {
+        let temp_zip_path = match make_zip_file(&path_to_serve, true) {
             Ok(t) => t,
             Err(e) => {
                 return status::Custom(

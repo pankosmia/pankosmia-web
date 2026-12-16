@@ -8,7 +8,8 @@ use std::io::{Read, Write};
 use crate::utils::paths::OS_SLASH;
 
 /// Make a zip archive as a temporary file, from ingredients under the specified path, and return the temporary file path.
-pub fn make_zip_file(path_to_zip: &String) -> Result<NamedTempFile, std::io::Error> {
+/// If skip_bak is true, .bak files are left out of the zip.
+pub fn make_zip_file(path_to_zip: &String, skip_bak: bool) -> Result<NamedTempFile, std::io::Error> {
     // Iterate over ingredients, writing zip to temp file on the way
     let ingredient_walkdir = WalkDir::new(&path_to_zip);
     let prefix = std::path::Path::new(&path_to_zip);
@@ -27,6 +28,9 @@ pub fn make_zip_file(path_to_zip: &String) -> Result<NamedTempFile, std::io::Err
             Some(p) => p,
             None => continue,
         };
+        if skip_bak && path.is_file() && path_as_string.ends_with(".bak") {
+            continue;
+        }
         if path.is_file() {
             // println!("file '{}'", path_as_string);
             zip.start_file(path_as_string, options)?;
@@ -45,7 +49,8 @@ pub fn make_zip_file(path_to_zip: &String) -> Result<NamedTempFile, std::io::Err
 
 /// Unpack the zip archive at the specified path to the specified destination. The destination directory's parent must exist.
 /// depth, if present, will ignore the first n levels of subdirectory
-pub async fn unpack_zip_file(archive_path: NamedTempFile, destination: String,only_depth: Option<usize>) -> Result<(), std::io::Error> {
+/// If make_bak is true, an existing file that would be overwritten is first renamed to <name>.bak
+pub async fn unpack_zip_file(archive_path: NamedTempFile, destination: String, only_depth: Option<usize>, make_bak: bool) -> Result<(), std::io::Error> {
     // Make zip struct
     let zip_file = File::open(archive_path)?;
     let mut archive = ZipArchive::new(zip_file)?;
@@ -82,6 +87,9 @@ pub async fn unpack_zip_file(archive_path: NamedTempFile, destination: String,on
             if !out_path_parent.exists() {
                 std::fs::create_dir_all(&out_path_parent)?;
             }
+        }
+        if make_bak && std::path::Path::new(&full_out_path).is_file() {
+            std::fs::rename(&full_out_path, format!("{}.bak", &full_out_path))?;
         }
         let mut out_file = std::fs::File::create(&full_out_path)?;
         std::io::copy(&mut file, &mut out_file)?;

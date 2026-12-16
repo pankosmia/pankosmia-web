@@ -174,7 +174,7 @@ pub async fn post_zipped_repo(
         }
 
         // Unpack zip
-        match unpack_zip_file(file_path, full_repo_path, burrito_zip_depth).await {
+        match unpack_zip_file(file_path, full_repo_path, burrito_zip_depth, false).await {
             Ok(_) => ok_ok_json_response(state),
             Err(e) => not_ok_i18n_json_response(
                 state,
