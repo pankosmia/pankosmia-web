@@ -1,7 +1,7 @@
 use crate::common::{copy_repo, json_body, make_client};
 
 use rocket::http::{ContentType, Status};
-use rocket::local::blocking::Client;
+use rocket::local::blocking::{Client, LocalResponse};
 use serde_json::Value;
 use serial_test::serial;
 use std::fs::remove_dir_all;
@@ -20,7 +20,7 @@ fn raw_metadata(client: &Client, repo_path: &str) -> Value {
     json_body(response)
 }
 
-fn post_zip(client: &Client, repo_path: &str, zip: &[u8]) -> Status {
+fn post_zip_response<'c>(client: &'c Client, repo_path: &str, zip: &[u8]) -> LocalResponse<'c> {
     let boundary = "zippedrepotestboundary";
     let mut body = format!(
         "--{}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"repo.zip\"\r\nContent-Type: application/zip\r\n\r\n",
@@ -36,7 +36,16 @@ fn post_zip(client: &Client, repo_path: &str, zip: &[u8]) -> Status {
         )
         .body(body)
         .dispatch()
-        .status()
+}
+
+fn post_zip(client: &Client, repo_path: &str, zip: &[u8]) -> Status {
+    post_zip_response(client, repo_path, zip).status()
+}
+
+fn imported_reason_key(client: &Client, zip: &[u8]) -> String {
+    let response = post_zip_response(client, IMPORTED, zip);
+    assert_eq!(response.status(), Status::BadRequest);
+    json_body(response)["reason_key"].as_str().unwrap().to_string()
 }
 
 fn zip_without_metadata() -> Vec<u8> {
@@ -72,9 +81,10 @@ fn zipped_repo_round_trip() {
     );
 
     // Not a burrito
+    assert_eq!(imported_reason_key(&client, b"not a zip"), "zip_read_error");
     assert_eq!(
-        post_zip(&client, IMPORTED, &zip_without_metadata()),
-        Status::BadRequest
+        imported_reason_key(&client, &zip_without_metadata()),
+        "zip_not_burrito"
     );
 
     // Delete the repo and import the zip as a sideloaded repo
