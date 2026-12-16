@@ -1,16 +1,15 @@
 use crate::common::{
-    FR_PSLE, bak_checksum, checksum, copy_repo, disk_checksum, json_body, make_client,
-    post_bytes, post_empty, post_multipart, source_file, working_ingredient_path,
+    FR_PSLE, make_zip, bak_md5_on_disk, md5_hex, copy_repo, ingredient_md5_on_disk, json_body, make_client,
+    post_ingredient_bytes, post_ingredient_revert, post_ingredients_delete_dir, post_multipart_file, read_test_file, working_ingredient_path,
 };
 
 use rocket::http::{ContentType, Status};
 use rocket::local::blocking::{Client, LocalResponse};
 use serial_test::serial;
 use std::collections::BTreeMap;
-use std::io::{Cursor, Read, Write};
+use std::io::{Cursor, Read};
 use std::path::Path;
-use zip::write::SimpleFileOptions;
-use zip::{ZipArchive, ZipWriter};
+use zip::ZipArchive;
 
 fn get_zipped<'c>(client: &'c Client, repo_path: &str, ipath: &str) -> LocalResponse<'c> {
     client
@@ -22,20 +21,11 @@ fn get_zipped<'c>(client: &'c Client, repo_path: &str, ipath: &str) -> LocalResp
 }
 
 fn post_zipped<'c>(client: &'c Client, repo_path: &str, ipath: &str, zip: &[u8]) -> LocalResponse<'c> {
-    post_multipart(
+    post_multipart_file(
         client,
         format!("/api/burrito/ingredient/zipped/{}?ipath={}", repo_path, ipath),
         zip,
     )
-}
-
-fn make_zip(files: &[(&str, &[u8])]) -> Vec<u8> {
-    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
-    for (name, bytes) in files {
-        writer.start_file(*name, SimpleFileOptions::default()).unwrap();
-        writer.write_all(bytes).unwrap();
-    }
-    writer.finish().unwrap().into_inner()
 }
 
 /// Checksums of the files in a zip, by name
@@ -48,7 +38,7 @@ fn zip_checksums(zip: Vec<u8>) -> BTreeMap<String, String> {
         if file.is_file() {
             let mut bytes = Vec::new();
             file.read_to_end(&mut bytes).unwrap();
-            checksums.insert(name, checksum(&bytes));
+            checksums.insert(name, md5_hex(&bytes));
         }
     }
     checksums
@@ -63,9 +53,9 @@ fn get_zipped_ingredients() {
     assert_eq!(get_zipped(&client, FR_PSLE, "media").status(), Status::BadRequest);
 
     copy_repo("fr_psle", "_local_/_local_");
-    let (txt, mp3) = (source_file("test_file_v1.txt"), source_file("test_audio_v1.mp3"));
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/sub/test_audio.mp3", &mp3).status(), Status::Ok);
+    let (txt, mp3) = (read_test_file("test_file_v1.txt"), read_test_file("test_audio_v1.mp3"));
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/sub/test_audio.mp3", &mp3).status(), Status::Ok);
 
     let response = get_zipped(&client, FR_PSLE, "media");
     assert_eq!(response.status(), Status::Ok);
@@ -74,8 +64,8 @@ fn get_zipped_ingredients() {
     assert_eq!(
         zipped,
         BTreeMap::from([
-            ("test_file.txt".to_string(), checksum(&txt)),
-            ("sub/test_audio.mp3".to_string(), checksum(&mp3)),
+            ("test_file.txt".to_string(), md5_hex(&txt)),
+            ("sub/test_audio.mp3".to_string(), md5_hex(&mp3)),
         ])
     );
 
@@ -97,23 +87,23 @@ fn get_zipped_ingredients() {
 fn get_zipped_ingredients_excludes_bak_files() {
     let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
-    let (v1, v2) = (source_file("test_file_v1.txt"), source_file("test_file_v2.txt"));
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/test_file.txt", &v1).status(), Status::Ok);
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/test_file.txt", &v2).status(), Status::Ok);
+    let (v1, v2) = (read_test_file("test_file_v1.txt"), read_test_file("test_file_v2.txt"));
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/test_file.txt", &v1).status(), Status::Ok);
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/test_file.txt", &v2).status(), Status::Ok);
 
     let zipped = zip_checksums(get_zipped(&client, FR_PSLE, "media").into_bytes().unwrap());
     assert_eq!(
         zipped,
-        BTreeMap::from([("test_file.txt".to_string(), checksum(&v2))])
+        BTreeMap::from([("test_file.txt".to_string(), md5_hex(&v2))])
     );
-    assert_eq!(bak_checksum(FR_PSLE, "media/test_file.txt"), Some(checksum(&v1)));
+    assert_eq!(bak_md5_on_disk(FR_PSLE, "media/test_file.txt"), Some(md5_hex(&v1)));
 }
 
 #[test]
 #[serial]
 fn post_zipped_ingredients() {
     let client = make_client();
-    let (txt, mp3) = (source_file("test_file_v1.txt"), source_file("test_audio_v1.mp3"));
+    let (txt, mp3) = (read_test_file("test_file_v1.txt"), read_test_file("test_audio_v1.mp3"));
     let zip = make_zip(&[("test_file.txt", &txt), ("sub/test_audio.mp3", &mp3)]);
 
     // No repo
@@ -121,9 +111,9 @@ fn post_zipped_ingredients() {
 
     copy_repo("fr_psle", "_local_/_local_");
     assert_eq!(post_zipped(&client, FR_PSLE, "imports", &zip).status(), Status::Ok);
-    assert_eq!(disk_checksum(FR_PSLE, "imports/test_file.txt"), Some(checksum(&txt)));
-    assert_eq!(disk_checksum(FR_PSLE, "imports/sub/test_audio.mp3"), Some(checksum(&mp3)));
-    assert_eq!(bak_checksum(FR_PSLE, "imports/test_file.txt"), None);
+    assert_eq!(ingredient_md5_on_disk(FR_PSLE, "imports/test_file.txt"), Some(md5_hex(&txt)));
+    assert_eq!(ingredient_md5_on_disk(FR_PSLE, "imports/sub/test_audio.mp3"), Some(md5_hex(&mp3)));
+    assert_eq!(bak_md5_on_disk(FR_PSLE, "imports/test_file.txt"), None);
 
     // Not a zip
     let response = post_zipped(&client, FR_PSLE, "imports", b"not a zip");
@@ -138,24 +128,21 @@ fn post_zipped_ingredients() {
 fn post_zipped_ingredients_makes_bak_of_previous_version() {
     let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
-    let (v1, v2) = (source_file("test_file_v1.txt"), source_file("test_file_v2.txt"));
-    let (a1, a2) = (source_file("test_audio_v1.mp3"), source_file("test_audio_v2.mp3"));
+    let (v1, v2) = (read_test_file("test_file_v1.txt"), read_test_file("test_file_v2.txt"));
+    let (a1, a2) = (read_test_file("test_audio_v1.mp3"), read_test_file("test_audio_v2.mp3"));
     let zip1 = make_zip(&[("test_file.txt", &v1), ("sub/test_audio.mp3", &a1)]);
     let zip2 = make_zip(&[("test_file.txt", &v2), ("sub/test_audio.mp3", &a2)]);
     assert_eq!(post_zipped(&client, FR_PSLE, "imports", &zip1).status(), Status::Ok);
     assert_eq!(post_zipped(&client, FR_PSLE, "imports", &zip2).status(), Status::Ok);
-    assert_eq!(disk_checksum(FR_PSLE, "imports/test_file.txt"), Some(checksum(&v2)));
-    assert_eq!(bak_checksum(FR_PSLE, "imports/test_file.txt"), Some(checksum(&v1)));
-    assert_eq!(disk_checksum(FR_PSLE, "imports/sub/test_audio.mp3"), Some(checksum(&a2)));
-    assert_eq!(bak_checksum(FR_PSLE, "imports/sub/test_audio.mp3"), Some(checksum(&a1)));
+    assert_eq!(ingredient_md5_on_disk(FR_PSLE, "imports/test_file.txt"), Some(md5_hex(&v2)));
+    assert_eq!(bak_md5_on_disk(FR_PSLE, "imports/test_file.txt"), Some(md5_hex(&v1)));
+    assert_eq!(ingredient_md5_on_disk(FR_PSLE, "imports/sub/test_audio.mp3"), Some(md5_hex(&a2)));
+    assert_eq!(bak_md5_on_disk(FR_PSLE, "imports/sub/test_audio.mp3"), Some(md5_hex(&a1)));
 
     // Revert restores the previous version
-    let response = post_empty(
-        &client,
-        format!("/api/burrito/ingredient/revert/{}?ipath=imports/test_file.txt", FR_PSLE),
-    );
+    let response = post_ingredient_revert(&client, FR_PSLE, "imports/test_file.txt");
     assert_eq!(response.status(), Status::Ok);
-    assert_eq!(disk_checksum(FR_PSLE, "imports/test_file.txt"), Some(checksum(&v1)));
+    assert_eq!(ingredient_md5_on_disk(FR_PSLE, "imports/test_file.txt"), Some(md5_hex(&v1)));
 }
 
 #[test]
@@ -163,19 +150,16 @@ fn post_zipped_ingredients_makes_bak_of_previous_version() {
 fn zipped_ingredients_round_trip_via_delete_dir() {
     let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
-    let (txt, mp3) = (source_file("test_file_v2.txt"), source_file("test_audio_v2.mp3"));
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/sub/test_audio.mp3", &mp3).status(), Status::Ok);
+    let (txt, mp3) = (read_test_file("test_file_v2.txt"), read_test_file("test_audio_v2.mp3"));
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/sub/test_audio.mp3", &mp3).status(), Status::Ok);
     let zip = get_zipped(&client, FR_PSLE, "media").into_bytes().unwrap();
 
     // Delete the dir, then restore it from the zip
-    let response = post_empty(
-        &client,
-        format!("/api/burrito/ingredients/delete/{}?ipath=media", FR_PSLE),
-    );
+    let response = post_ingredients_delete_dir(&client, FR_PSLE, "media");
     assert_eq!(response.status(), Status::Ok);
     assert!(!Path::new(&working_ingredient_path(FR_PSLE, "media")).exists());
     assert_eq!(post_zipped(&client, FR_PSLE, "media", &zip).status(), Status::Ok);
-    assert_eq!(disk_checksum(FR_PSLE, "media/test_file.txt"), Some(checksum(&txt)));
-    assert_eq!(disk_checksum(FR_PSLE, "media/sub/test_audio.mp3"), Some(checksum(&mp3)));
+    assert_eq!(ingredient_md5_on_disk(FR_PSLE, "media/test_file.txt"), Some(md5_hex(&txt)));
+    assert_eq!(ingredient_md5_on_disk(FR_PSLE, "media/sub/test_audio.mp3"), Some(md5_hex(&mp3)));
 }

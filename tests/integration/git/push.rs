@@ -1,4 +1,6 @@
-use crate::common::{add_remote, copy_repo, json_body, make_client, working_repo_path};
+use crate::common::{
+    add_remote, copy_repo, head_commit_id, json_body, make_client, open_git_repo, working_repo_path,
+};
 use git2::build::CheckoutBuilder;
 use git2::{Oid, Repository, Signature};
 use rocket::http::{ContentType, Status};
@@ -70,14 +72,6 @@ fn pull(client: &Client) -> serde_json::Value {
     json_body(response)
 }
 
-fn open(repo_path: &str) -> Repository {
-    Repository::open(working_repo_path(repo_path)).unwrap()
-}
-
-fn head_id(repo: &Repository) -> Oid {
-    repo.head().unwrap().peel_to_commit().unwrap().id()
-}
-
 fn commit_file(repo: &Repository, file_name: &str, content: &str) -> Oid {
     let parent = repo.head().unwrap().peel_to_commit().unwrap();
     let blob = repo.blob(content.as_bytes()).unwrap();
@@ -100,10 +94,10 @@ fn commit_file(repo: &Repository, file_name: &str, content: &str) -> Oid {
 fn push_no_op() {
     let client = make_client();
     setup(&client);
-    let before = head_id(&open(REMOTE_PATH));
+    let before = head_commit_id(&open_git_repo(REMOTE_PATH));
     assert_eq!(push(&client), Status::Ok);
-    assert_eq!(head_id(&open(REMOTE_PATH)), before);
-    assert_eq!(head_id(&open(LOCAL_PATH)), before);
+    assert_eq!(head_commit_id(&open_git_repo(REMOTE_PATH)), before);
+    assert_eq!(head_commit_id(&open_git_repo(LOCAL_PATH)), before);
 }
 
 #[test]
@@ -111,13 +105,13 @@ fn push_no_op() {
 fn push_remote_has_changes() {
     let client = make_client();
     setup(&client);
-    let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
+    let remote_head = commit_file(&open_git_repo(REMOTE_PATH), "remote.txt", "remote");
     // Local is behind: nothing of ours to push, so the remote must be left untouched
-    let local_head = head_id(&open(LOCAL_PATH));
+    let local_head = head_commit_id(&open_git_repo(LOCAL_PATH));
     assert_ne!(local_head, remote_head);
     assert_eq!(push(&client), Status::Conflict);
-    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
-    assert_eq!(head_id(&open(LOCAL_PATH)), local_head);
+    assert_eq!(head_commit_id(&open_git_repo(REMOTE_PATH)), remote_head);
+    assert_eq!(head_commit_id(&open_git_repo(LOCAL_PATH)), local_head);
 }
 
 #[test]
@@ -125,7 +119,7 @@ fn push_remote_has_changes() {
 fn push_not_fast_forward_message() {
     let client = make_client();
     setup(&client);
-    commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
+    commit_file(&open_git_repo(REMOTE_PATH), "remote.txt", "remote");
     let response = push_response(&client);
     assert_eq!(response.status(), Status::Conflict);
     assert_eq!(
@@ -139,9 +133,9 @@ fn push_not_fast_forward_message() {
 fn push_local_has_changes() {
     let client = make_client();
     setup(&client);
-    let local_head = commit_file(&open(LOCAL_PATH), "local.txt", "local");
+    let local_head = commit_file(&open_git_repo(LOCAL_PATH), "local.txt", "local");
     assert_eq!(push(&client), Status::Ok);
-    assert_eq!(head_id(&open(REMOTE_PATH)), local_head);
+    assert_eq!(head_commit_id(&open_git_repo(REMOTE_PATH)), local_head);
 }
 
 #[test]
@@ -149,14 +143,14 @@ fn push_local_has_changes() {
 fn push_local_dirty_fails() {
     let client = make_client();
     setup(&client);
-    let remote_head = head_id(&open(REMOTE_PATH));
+    let remote_head = head_commit_id(&open_git_repo(REMOTE_PATH));
     write(
         Path::new(&working_repo_path(LOCAL_PATH)).join("metadata.json"),
         "dirty",
     )
     .unwrap();
     assert_eq!(push(&client), Status::Conflict);
-    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
+    assert_eq!(head_commit_id(&open_git_repo(REMOTE_PATH)), remote_head);
 }
 
 #[test]
@@ -164,11 +158,11 @@ fn push_local_dirty_fails() {
 fn push_conflicting_changes_fails() {
     let client = make_client();
     setup(&client);
-    let remote_head = commit_file(&open(REMOTE_PATH), "conflict.txt", "remote");
-    let local_head = commit_file(&open(LOCAL_PATH), "conflict.txt", "local");
+    let remote_head = commit_file(&open_git_repo(REMOTE_PATH), "conflict.txt", "remote");
+    let local_head = commit_file(&open_git_repo(LOCAL_PATH), "conflict.txt", "local");
     assert_eq!(push(&client), Status::Conflict);
-    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
-    assert_eq!(head_id(&open(LOCAL_PATH)), local_head);
+    assert_eq!(head_commit_id(&open_git_repo(REMOTE_PATH)), remote_head);
+    assert_eq!(head_commit_id(&open_git_repo(LOCAL_PATH)), local_head);
 }
 
 #[test]
@@ -176,15 +170,15 @@ fn push_conflicting_changes_fails() {
 fn push_after_pull_fast_forward() {
     let client = make_client();
     setup(&client);
-    let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
+    let remote_head = commit_file(&open_git_repo(REMOTE_PATH), "remote.txt", "remote");
     assert_eq!(push(&client), Status::Conflict);
 
     // Pull fast-forwards local, after which there is nothing left to push
     let pulled = pull(&client);
     assert_eq!(pulled["has_conflicts"].as_bool().unwrap(), false);
-    assert_eq!(head_id(&open(LOCAL_PATH)), remote_head);
+    assert_eq!(head_commit_id(&open_git_repo(LOCAL_PATH)), remote_head);
     assert_eq!(push(&client), Status::Ok);
-    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
+    assert_eq!(head_commit_id(&open_git_repo(REMOTE_PATH)), remote_head);
 }
 
 #[test]
@@ -192,24 +186,24 @@ fn push_after_pull_fast_forward() {
 fn push_after_pull_merge() {
     let client = make_client();
     setup(&client);
-    let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
-    let local_head = commit_file(&open(LOCAL_PATH), "local.txt", "local");
+    let remote_head = commit_file(&open_git_repo(REMOTE_PATH), "remote.txt", "remote");
+    let local_head = commit_file(&open_git_repo(LOCAL_PATH), "local.txt", "local");
 
     // Diverged, so a direct push is rejected
     assert_eq!(push(&client), Status::Conflict);
-    assert_eq!(head_id(&open(REMOTE_PATH)), remote_head);
+    assert_eq!(head_commit_id(&open_git_repo(REMOTE_PATH)), remote_head);
 
     // Pull merges the non-conflicting changes into a merge commit, which can then be pushed
     let pulled = pull(&client);
     assert_eq!(pulled["has_conflicts"].as_bool().unwrap(), false);
-    let local = open(LOCAL_PATH);
+    let local = open_git_repo(LOCAL_PATH);
     let merge_commit = local.head().unwrap().peel_to_commit().unwrap();
     assert_eq!(merge_commit.parent_count(), 2);
     assert!(merge_commit.parent_ids().any(|id| id == local_head));
     assert!(merge_commit.parent_ids().any(|id| id == remote_head));
     assert!(Path::new(&working_repo_path(LOCAL_PATH)).join("remote.txt").exists());
     assert_eq!(push(&client), Status::Ok);
-    assert_eq!(head_id(&open(REMOTE_PATH)), merge_commit.id());
+    assert_eq!(head_commit_id(&open_git_repo(REMOTE_PATH)), merge_commit.id());
 }
 
 #[test]
