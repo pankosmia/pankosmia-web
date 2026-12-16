@@ -1,6 +1,6 @@
 use crate::common::{
-    checksum, copy_repo, disk_checksum, json_body, make_client, post_bytes, post_empty, post_raw,
-    source_file, working_ingredient_path,
+    md5_hex, copy_repo, ingredient_md5_on_disk, json_body, make_client, post_ingredient_bytes, post_ingredient_delete, post_ingredient_raw, get_raw_metadata, get_paths,
+    read_test_file, working_ingredient_path,
 };
 use rocket::http::{ContentType, Status};
 use rocket::local::blocking::Client;
@@ -21,32 +21,17 @@ fn new_repo(client: &Client, endpoint: &str, body: Value) {
     assert_eq!(response.status(), Status::Ok, "{}", endpoint);
 }
 
-fn metadata(client: &Client, abbr: &str) -> Value {
-    let response = client
-        .get(format!("/api/burrito/metadata/raw/{}", repo_path(abbr)))
-        .dispatch();
-    assert_eq!(response.status(), Status::Ok);
-    json_body(response)
-}
-
 fn remake_url(abbr: &str) -> String {
     format!("/api/burrito/metadata/remake-ingredients/{}", repo_path(abbr))
 }
 
 fn delete_ingredient(client: &Client, abbr: &str, ipath: &str) {
-    let response = post_empty(
-        client,
-        format!(
-            "/api/burrito/ingredient/delete/{}?ipath={}&no_bak",
-            repo_path(abbr),
-            ipath
-        ),
-    );
+    let response = post_ingredient_delete(client, &repo_path(abbr), ipath, "&no_bak");
     assert_eq!(response.status(), Status::Ok, "delete {}", ipath);
 }
 
 fn add_ingredient(client: &Client, abbr: &str, ipath: &str, text: &str) {
-    let response = post_raw(client, &repo_path(abbr), ipath, text, "");
+    let response = post_ingredient_raw(client, &repo_path(abbr), ipath, text, "");
     assert_eq!(response.status(), Status::Ok, "add {}", ipath);
 }
 
@@ -63,10 +48,10 @@ fn ingredient_keys(metadata: &Value) -> BTreeSet<String> {
 /// Calls remake-ingredients and checks that the metadata ingredients now match the files on disk
 /// and that nothing outside ingredients and currentScope changed. Returns the new metadata.
 fn remake_and_check(client: &Client, abbr: &str) -> Value {
-    let before = metadata(client, abbr);
-    let response = post_empty(client, remake_url(abbr));
+    let before = get_raw_metadata(client, &repo_path(abbr));
+    let response = client.post(remake_url(abbr)).dispatch();
     assert_eq!(response.status(), Status::Ok);
-    let after = metadata(client, abbr);
+    let after = get_raw_metadata(client, &repo_path(abbr));
 
     // Everything except ingredients and currentScope is untouched
     let strip = |m: &Value| {
@@ -81,10 +66,8 @@ fn remake_and_check(client: &Client, abbr: &str) -> Value {
     assert_eq!(strip(&after), strip(&before));
 
     // Ingredients are the files on disk, without .bak or hidden files
-    let response = client
-        .get(format!("/api/burrito/paths/{}", repo_path(abbr)))
-        .dispatch();
-    let expected: BTreeSet<String> = json_body(response)
+    let (_, paths) = get_paths(client, &repo_path(abbr));
+    let expected: BTreeSet<String> = paths
         .as_array()
         .unwrap()
         .iter()
@@ -95,7 +78,7 @@ fn remake_and_check(client: &Client, abbr: &str) -> Value {
         let ingredient = &after["ingredients"][key];
         let ipath = key.strip_prefix("ingredients/").unwrap();
         let bytes = std::fs::read(working_ingredient_path(&repo_path(abbr), ipath)).unwrap();
-        assert_eq!(ingredient["checksum"]["md5"], checksum(&bytes), "{}", key);
+        assert_eq!(ingredient["checksum"]["md5"], md5_hex(&bytes), "{}", key);
         assert_eq!(ingredient["size"], bytes.len(), "{}", key);
     }
     after
@@ -115,7 +98,7 @@ fn scripture_form(abbr: &str) -> Value {
 fn remake_text_translation() {
     let client = make_client();
     new_repo(&client, "new-text-translation", scripture_form("TT"));
-    let initial = metadata(&client, "TT");
+    let initial = get_raw_metadata(&client, &repo_path("TT"));
     assert_eq!(initial["type"]["flavorType"]["currentScope"], json!({"GEN": []}));
 
     // Swap GEN for EXO and NUM, and leave a .bak file behind
@@ -155,7 +138,7 @@ fn remake_bcv_resource() {
         }),
     );
     assert_eq!(
-        metadata(&client, "TN")["type"]["flavorType"]["currentScope"],
+        get_raw_metadata(&client, &repo_path("TN"))["type"]["flavorType"]["currentScope"],
         json!({"GEN": []})
     );
 
@@ -191,16 +174,16 @@ fn remake_audio_translation_needs_a_plan() {
     );
 
     // A new audio translation has no plan.json, and for this flavor scope comes from the plan
-    let response = post_empty(&client, remake_url("TA"));
+    let response = client.post(remake_url("TA")).dispatch();
     assert_eq!(response.status(), Status::InternalServerError);
     assert_eq!(json_body(response)["reason_key"], "translation_plan_load_error");
 
     // Add a plan and some audio, and remake
     let plan = json!({"sections": [{"bookCode": "MRK"}, {"bookCode": "ACT"}]});
     add_ingredient(&client, "TA", "plan.json", &plan.to_string());
-    let mp3 = source_file("test_audio_v1.mp3");
+    let mp3 = read_test_file("test_audio_v1.mp3");
     assert_eq!(
-        post_bytes(&client, &repo_path("TA"), "audio/MRK/1.mp3", &mp3).status(),
+        post_ingredient_bytes(&client, &repo_path("TA"), "audio/MRK/1.mp3", &mp3).status(),
         Status::Ok
     );
     let after = remake_and_check(&client, "TA");
@@ -214,7 +197,7 @@ fn remake_audio_translation_needs_a_plan() {
     assert_eq!(after["ingredients"]["ingredients/audio/MRK/1.mp3"]["mimeType"], "audio/mpeg");
     assert_eq!(
         after["ingredients"]["ingredients/audio/MRK/1.mp3"]["checksum"]["md5"],
-        checksum(&mp3)
+        md5_hex(&mp3)
     );
 
     // Changing the plan changes the scope; removing audio removes the ingredient
@@ -238,8 +221,8 @@ fn remake_translation_plan() {
             "content_language_code": "fr", "versification": "eng", "script_direction": "ltr"
         }),
     );
-    assert_eq!(metadata(&client, "TP")["type"]["flavorType"]["currentScope"], json!({}));
-    let old_md5 = metadata(&client, "TP")["ingredients"]["ingredients/plan.json"]["checksum"]["md5"].clone();
+    assert_eq!(get_raw_metadata(&client, &repo_path("TP"))["type"]["flavorType"]["currentScope"], json!({}));
+    let old_md5 = get_raw_metadata(&client, &repo_path("TP"))["ingredients"]["ingredients/plan.json"]["checksum"]["md5"].clone();
 
     let plan = json!({"sections": [{"bookCode": "GEN"}, {"bookCode": "EXO"}, {"bookCode": "GEN"}]});
     add_ingredient(&client, "TP", "plan.json", &plan.to_string());
@@ -255,7 +238,7 @@ fn remake_translation_plan() {
     assert_ne!(after["ingredients"]["ingredients/plan.json"]["checksum"]["md5"], old_md5);
     assert_eq!(
         after["ingredients"]["ingredients/plan.json"]["checksum"]["md5"].as_str().map(String::from),
-        disk_checksum(&repo_path("TP"), "plan.json")
+        ingredient_md5_on_disk(&repo_path("TP"), "plan.json")
     );
 }
 
@@ -271,7 +254,7 @@ fn remake_obs_resource() {
             "content_language_code": "fr"
         }),
     );
-    let initial = ingredient_keys(&metadata(&client, "TO"));
+    let initial = ingredient_keys(&get_raw_metadata(&client, &repo_path("TO")));
     // The new-obs-resource template keys ingredients without the "ingredients/" prefix
     assert!(initial.contains("content/01.md"));
 
@@ -318,12 +301,11 @@ fn remake_ingredients_errors() {
     let client = make_client();
 
     // No repo
-    assert_eq!(post_empty(&client, remake_url("fr_psle")).status(), Status::BadRequest);
+    assert_eq!(client.post(remake_url("fr_psle")).dispatch().status(), Status::BadRequest);
     // Bad repo path
-    let response = post_empty(
-        &client,
-        "/api/burrito/metadata/remake-ingredients/_local_/../fr_psle".to_string(),
-    );
+    let response = client
+        .post("/api/burrito/metadata/remake-ingredients/_local_/../fr_psle")
+        .dispatch();
     assert_eq!(response.status(), Status::BadRequest);
 
     // Repo without metadata
@@ -334,7 +316,7 @@ fn remake_ingredients_errors() {
     ))
     .unwrap();
     assert_eq!(
-        post_empty(&client, remake_url("fr_psle")).status(),
+        client.post(remake_url("fr_psle")).dispatch().status(),
         Status::InternalServerError
     );
 }

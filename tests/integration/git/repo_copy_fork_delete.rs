@@ -1,7 +1,6 @@
-use crate::common::{copy_repo, json_body, make_client, working_repo_path};
+use crate::common::{copy_repo, get_metadata_summary, make_client, working_repo_path};
 use rocket::http::{ContentType, Status};
-use rocket::local::blocking::Client;
-use serde_json::{json, Value};
+use serde_json::json;
 use serial_test::serial;
 use std::path::Path;
 
@@ -9,14 +8,6 @@ const SRC: &str = "_local_/_local_/fr_psle";
 
 fn repo_exists(repo_path: &str) -> bool {
     Path::new(&working_repo_path(repo_path)).join("metadata.json").is_file()
-}
-
-fn summary(client: &Client, repo_path: &str) -> Value {
-    let response = client
-        .get(format!("/api/burrito/metadata/summary/{}", repo_path))
-        .dispatch();
-    assert_eq!(response.status(), Status::Ok);
-    json_body(response)
 }
 
 #[test]
@@ -32,7 +23,7 @@ fn copy_repo_endpoint() {
     assert_eq!(response.status(), Status::Ok);
     assert!(repo_exists(SRC));
     assert!(repo_exists("_local_/_local_/copy1"));
-    assert_eq!(summary(&client, "_local_/_local_/copy1"), summary(&client, SRC));
+    assert_eq!(get_metadata_summary(&client, "_local_/_local_/copy1"), get_metadata_summary(&client, SRC));
 
     // Target must not already exist
     let response = client
@@ -65,7 +56,7 @@ fn copy_repo_endpoint() {
 fn fork_repo_endpoint() {
     let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
-    let before = summary(&client, SRC);
+    let before = get_metadata_summary(&client, SRC);
     assert_eq!(before["name"], "Pain Sur Les Eaux");
     assert_eq!(before["language_code"], "fr");
 
@@ -85,7 +76,7 @@ fn fork_repo_endpoint() {
         .dispatch();
     assert_eq!(response.status(), Status::Ok);
 
-    let forked = summary(&client, "_local_/_local_/forked");
+    let forked = get_metadata_summary(&client, "_local_/_local_/forked");
     assert_eq!(forked["name"], "Brot Auf Dem Wasser");
     assert_eq!(forked["description"], "Eine neue Beschreibung");
     assert_eq!(forked["abbreviation"], "BADW");
@@ -98,8 +89,8 @@ fn fork_repo_endpoint() {
     assert_eq!(forked["book_codes"], before["book_codes"]);
 
     // The source is untouched
-    assert_eq!(summary(&client, SRC)["name"], "Pain Sur Les Eaux");
-    assert_eq!(summary(&client, SRC)["copyright"], before["copyright"]);
+    assert_eq!(get_metadata_summary(&client, SRC)["name"], "Pain Sur Les Eaux");
+    assert_eq!(get_metadata_summary(&client, SRC)["copyright"], before["copyright"]);
 
     // Target must not already exist
     let response = client

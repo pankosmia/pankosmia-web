@@ -1,5 +1,5 @@
 use crate::common::{
-    FR_PSLE, copy_repo, json_body, make_client, post_bytes, post_empty, post_raw, source_file,
+    FR_PSLE, copy_repo, get_paths, json_body, make_client, post_ingredient_bytes, post_ingredient_delete, post_ingredient_raw, read_test_file,
     working_ingredient_path, working_repo_path,
 };
 
@@ -8,15 +8,6 @@ use rocket::local::blocking::Client;
 use serde_json::Value;
 use serial_test::serial;
 use std::time::{SystemTime, UNIX_EPOCH};
-
-fn get_paths(client: &Client, repo_path: &str) -> (Status, Value) {
-    let response = client
-        .get(format!("/api/burrito/paths/{}", repo_path))
-        .dispatch();
-    let status = response.status();
-    assert_eq!(response.content_type(), Some(ContentType::JSON));
-    (status, json_body(response))
-}
 
 fn get_paths_info(client: &Client, repo_path: &str) -> (Status, Value) {
     let response = client
@@ -83,12 +74,12 @@ fn get_paths_of_repo() {
 fn get_paths_includes_nested_files_and_ignores_bak_and_hidden() {
     let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
-    let (txt, mp3) = (source_file("test_file_v1.txt"), source_file("test_audio_v1.mp3"));
+    let (txt, mp3) = (read_test_file("test_file_v1.txt"), read_test_file("test_audio_v1.mp3"));
 
     // Nested files, and overwrites which make .bak files
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/sub/test_audio.mp3", &mp3).status(), Status::Ok);
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/sub/test_audio.mp3", &mp3).status(), Status::Ok);
     // Hidden files and dirs cannot be created via the API, so write them directly
     for hidden in [".hidden.txt", "media/.hidden.txt", ".hidden_dir/file.txt", "media/.hidden_dir/file.txt"] {
         let path = working_ingredient_path(FR_PSLE, hidden);
@@ -109,12 +100,9 @@ fn get_paths_includes_nested_files_and_ignores_bak_and_hidden() {
     assert_eq!(sorted_info_paths(&body), expected);
 
     // A deleted file with .bak is no longer listed; a no_bak post makes no .bak
-    let response = post_empty(
-        &client,
-        format!("/api/burrito/ingredient/delete/{}?ipath=media/test_file.txt", FR_PSLE),
-    );
+    let response = post_ingredient_delete(&client, FR_PSLE, "media/test_file.txt", "");
     assert_eq!(response.status(), Status::Ok);
-    assert_eq!(post_raw(&client, FR_PSLE, "new.txt", "hello", "&no_bak").status(), Status::Ok);
+    assert_eq!(post_ingredient_raw(&client, FR_PSLE, "new.txt", "hello", "&no_bak").status(), Status::Ok);
     let (_, body) = get_paths(&client, FR_PSLE);
     assert_eq!(
         sorted_paths(&body),
@@ -133,9 +121,9 @@ fn get_paths_info_of_repo() {
     assert_eq!(body["reason_key"], "repo_not_located");
 
     copy_repo("fr_psle", "_local_/_local_");
-    let (txt, mp3) = (source_file("test_file_v1.txt"), source_file("test_audio_v1.mp3"));
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
-    assert_eq!(post_bytes(&client, FR_PSLE, "media/test_audio.mp3", &mp3).status(), Status::Ok);
+    let (txt, mp3) = (read_test_file("test_file_v1.txt"), read_test_file("test_audio_v1.mp3"));
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/test_file.txt", &txt).status(), Status::Ok);
+    assert_eq!(post_ingredient_bytes(&client, FR_PSLE, "media/test_audio.mp3", &mp3).status(), Status::Ok);
 
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
     let (status, body) = get_paths_info(&client, FR_PSLE);

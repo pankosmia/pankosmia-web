@@ -1,4 +1,4 @@
-use crate::common::{copy_repo, json_body, make_client, working_repo_path};
+use crate::common::{copy_repo, json_body, make_client, open_git_repo, working_repo_path};
 use git2::{Repository, Signature, Time};
 use rocket::http::{ContentType, Status};
 use serial_test::serial;
@@ -45,7 +45,7 @@ fn log_single_commit() {
 fn log_several_commits_newest_first() {
     let client = make_client();
     copy_repo("fr_psle", "local/org");
-    let repo = Repository::open(working_repo_path(REPO_PATH)).unwrap();
+    let repo = open_git_repo(REPO_PATH);
     let first = commit_at(&repo, "first", 2_000_000_000);
     let second = commit_at(&repo, "second", 2_000_000_100);
 

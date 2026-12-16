@@ -1,4 +1,4 @@
-use crate::common::{copy_repo, json_body, make_client, working_repo_path};
+use crate::common::{copy_repo, head_commit_id, json_body, make_client, open_git_repo, working_repo_path};
 use git2::{BranchType, Repository, StatusOptions};
 use rocket::http::Status;
 use rocket::local::blocking::Client;
@@ -32,10 +32,6 @@ fn listed_branches(client: &Client) -> Vec<(String, bool)> {
     branches
 }
 
-fn open_repo() -> Repository {
-    Repository::open(working_repo_path(REPO)).expect("open repo")
-}
-
 fn head_name(repo: &Repository) -> String {
     repo.head().unwrap().name().unwrap().to_string()
 }
@@ -64,7 +60,7 @@ fn list_branches_head_flag_uses_exact_name() {
     let original_branch = listed_branches(&client)[0].0.clone();
     // Branch names containing "/" can't be made through the API, so use git2
     let new_branch = format!("feature/{}", original_branch);
-    let repo = open_repo();
+    let repo = open_git_repo(REPO);
     let tip = repo.head().unwrap().peel_to_commit().unwrap();
     repo.branch(&new_branch, &tip, false).unwrap();
     repo.set_head(&format!("refs/heads/{}", new_branch)).unwrap();
@@ -79,11 +75,11 @@ fn create_set_and_delete_branch() {
     let client = make_client();
     copy_repo("fr_psle", "_local_/_local_");
     let original_branch = listed_branches(&client)[0].0.clone();
-    let original_tip = open_repo().head().unwrap().peel_to_commit().unwrap().id();
+    let original_tip = head_commit_id(&open_git_repo(REPO));
 
     // Create and switch: new branch starts at the old tip and is now HEAD
     assert_eq!(post_branch_op(&client, "new-branch", "feature"), Status::Ok);
-    let repo = open_repo();
+    let repo = open_git_repo(REPO);
     assert_eq!(head_name(&repo), "refs/heads/feature");
     let feature_tip = repo
         .find_branch("feature", BranchType::Local)
@@ -101,7 +97,7 @@ fn create_set_and_delete_branch() {
 
     // Creating an existing branch fails and leaves HEAD alone
     assert_eq!(post_branch_op(&client, "new-branch", "feature"), Status::Conflict);
-    assert_eq!(head_name(&open_repo()), "refs/heads/feature");
+    assert_eq!(head_name(&open_git_repo(REPO)), "refs/heads/feature");
 
     // The current branch cannot be deleted
     assert_eq!(post_branch_op(&client, "delete-branch", "feature"), Status::Conflict);
@@ -109,7 +105,7 @@ fn create_set_and_delete_branch() {
 
     // Switch back
     assert_eq!(post_branch_op(&client, "branch", &original_branch), Status::Ok);
-    let repo = open_repo();
+    let repo = open_git_repo(REPO);
     assert_eq!(head_name(&repo), format!("refs/heads/{}", original_branch));
     assert_clean(&repo);
     assert!(listed_branches(&client).contains(&(original_branch.clone(), true)));
@@ -123,7 +119,7 @@ fn create_set_and_delete_branch() {
 
     // Delete the other branch
     assert_eq!(post_branch_op(&client, "delete-branch", "feature"), Status::Ok);
-    let repo = open_repo();
+    let repo = open_git_repo(REPO);
     assert!(repo.find_branch("feature", BranchType::Local).is_err());
     assert_eq!(repo.head().unwrap().peel_to_commit().unwrap().id(), original_tip);
     assert_clean(&repo);
@@ -146,5 +142,5 @@ fn set_branch_refuses_dirty_repo() {
     )
     .expect("write untracked file");
     assert_eq!(post_branch_op(&client, "branch", &original_branch), Status::Conflict);
-    assert_eq!(head_name(&open_repo()), "refs/heads/feature");
+    assert_eq!(head_name(&open_git_repo(REPO)), "refs/heads/feature");
 }
