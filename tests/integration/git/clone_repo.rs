@@ -40,6 +40,7 @@ fn clone_repo() {
         .post("/api/git/clone-repo/local/org/fr_psle?transport=ftp")
         .dispatch();
     assert_eq!(response.status(), Status::BadRequest);
+    assert_eq!(json_body(response)["reason_key"], "bad_transport");
 
     // Too few path components
     let response = client.post("/api/git/clone-repo/local/org?transport=file").dispatch();

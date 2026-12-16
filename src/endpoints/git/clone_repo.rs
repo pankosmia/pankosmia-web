@@ -35,7 +35,13 @@ pub async fn clone_repo(
 ) -> status::Custom<(ContentType, String)> {
     let transport = transport.unwrap_or_else(|| "https".to_string());
     if !["https", "http", "file"].contains(&transport.as_str()) {
-        return not_ok_bad_repo_json_response(state);
+        return not_ok_i18n_json_response(
+            state,
+            Status::BadRequest,
+            "git",
+            "bad_transport",
+            vec![transport],
+        );
     }
     let use_file_transport = transport == "file";
     let mut path_components: Components<'_> = repo_path.components();
