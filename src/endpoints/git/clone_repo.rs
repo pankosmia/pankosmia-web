@@ -22,9 +22,10 @@ use std::sync::atomic::Ordering;
 /// An optional branch query parameter can be provided to clone a specific branch.
 /// The request will fail if the specified branch does not exist on the remote.
 ///
-/// The optional transport query parameter selects the source: `http` (default) clones from
-/// `https://<repo_path>` and requires the net flag; `file` clones from
-/// `file://<working_dir>/<repo_path>` and does not require the net flag.
+/// The optional transport query parameter selects the source: `https` (default) clones from
+/// `https://<repo_path>` and `http` from `http://<repo_path>`; both require the net flag.
+/// `file` clones from `file://<working_dir>/<repo_path>` and does not require the net flag.
+/// The working dir is absolute, so on Linux the URL starts with `file:///`.
 #[post("/clone-repo/<repo_path..>?<branch>&<transport>")]
 pub async fn clone_repo(
     state: &State<AppSettings>,
@@ -32,11 +33,11 @@ pub async fn clone_repo(
     branch: Option<String>,
     transport: Option<String>,
 ) -> status::Custom<(ContentType, String)> {
-    let use_file_transport = match transport.as_deref() {
-        None | Some("http") => false,
-        Some("file") => true,
-        Some(_) => return not_ok_bad_repo_json_response(state),
-    };
+    let transport = transport.unwrap_or_else(|| "https".to_string());
+    if !["https", "http", "file"].contains(&transport.as_str()) {
+        return not_ok_bad_repo_json_response(state);
+    }
+    let use_file_transport = transport == "file";
     let mut path_components: Components<'_> = repo_path.components();
     if check_path_components(&mut path_components.clone()) {
         let mut next_component = || -> Option<String> {
@@ -57,7 +58,12 @@ pub async fn clone_repo(
         }
         let url_base = if use_file_transport {
             match std::path::absolute(&state.working_dir) {
-                Ok(p) => format!("file://{}/", p.display().to_string().replace("\\", "/")),
+                Ok(p) => {
+                    let dir = p.display().to_string().replace("\\", "/");
+                    // Windows absolute paths (C:/...) have no leading slash of their own
+                    let sep = if dir.starts_with('/') { "" } else { "/" };
+                    format!("file://{}{}/", sep, dir)
+                }
                 Err(e) => {
                     return not_ok_git_operation_error_json_response(
                         state,
@@ -67,7 +73,7 @@ pub async fn clone_repo(
                 }
             }
         } else {
-            "https://".to_string()
+            format!("{}://", transport)
         };
         if !use_file_transport && !NET_IS_ENABLED.load(Ordering::Relaxed) {
             return not_ok_offline_json_response(state);

@@ -25,10 +25,15 @@ fn make_client_with_local_parent() -> (Client, String) {
 fn clone_repo() {
     let (client, working_dir) = make_client_with_local_parent();
 
-    // The http transport (the default) requires the net flag
+    // The https (default) and http transports require the net flag
     let response = client.post("/api/git/clone-repo/local/org/fr_psle").dispatch();
     assert_ne!(response.status(), Status::Ok);
     assert!(!Path::new("./test_data/working/pankosmia_repos/local/org/fr_psle").exists());
+
+    let response = client
+        .post("/api/git/clone-repo/local/org/fr_psle?transport=http")
+        .dispatch();
+    assert_ne!(response.status(), Status::Ok);
 
     // Unknown transport
     let response = client
