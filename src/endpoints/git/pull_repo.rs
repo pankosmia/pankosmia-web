@@ -1,6 +1,6 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
-use crate::utils::git::git_repo_path;
+use crate::utils::git::{git_repo_path, remote_needs_net};
 use crate::utils::paths::check_path_components;
 use crate::utils::response::{
     not_ok_repo_dir_not_git_json_response, not_ok_repo_open_error_json_response,
@@ -8,7 +8,6 @@ use crate::utils::response::{
     not_ok_git_operation_error_json_response, not_ok_i18n_json_response, ok_json_response,
 };
 use git2::{AutotagOption, FetchOptions, RemoteUpdateFlags, Repository};
-use regex::Regex;
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use rocket::{post, State};
@@ -140,7 +139,8 @@ fn merge_fetched(
 ///
 /// Typically mounted as **`/api/git/pull-repo/<remote_name>/<repo_path>`**
 ///
-/// Pulls (fetches and merges) for a repo.
+/// Pulls (fetches and merges) for a repo. The net flag is required only if the remote url is a
+/// network transport (http, https, ssh).
 #[post("/pull-repo/<remote_name>/<repo_path..>")]
 pub async fn pull_repo(
     state: &State<AppSettings>,
@@ -162,20 +162,6 @@ pub async fn pull_repo(
                 );
             }
         };
-        let remote_transport_regex = match Regex::new(r"^(https?|ssh)://|git@") {
-            Ok(re) => re,
-            Err(e) => {
-                return not_ok_git_operation_error_json_response(
-                    state,
-                    Status::InternalServerError,
-                    vec![e.to_string()],
-                )
-            }
-        };
-        if remote_transport_regex.is_match(&remote_name) && !NET_IS_ENABLED.load(Ordering::Relaxed)
-        {
-            return not_ok_offline_json_response(state);
-        }
         match Repository::open(&repo_path_string) {
             Ok(repo) => {
                 let mut remote = match repo
@@ -191,6 +177,11 @@ pub async fn pull_repo(
                         )
                     }
                 };
+                if remote_needs_net(remote.url().unwrap_or(remote_name))
+                    && !NET_IS_ENABLED.load(Ordering::Relaxed)
+                {
+                    return not_ok_offline_json_response(state);
+                }
                 let mut fo = FetchOptions::new();
                 match remote.download(&[] as &[&str], Some(&mut fo)) {
                     Ok(_) => {}

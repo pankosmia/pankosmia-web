@@ -1,4 +1,4 @@
-use crate::common::{copy_repo, json_body, make_client, working_repo_path};
+use crate::common::{add_remote, copy_repo, json_body, make_client, working_repo_path};
 use git2::build::CheckoutBuilder;
 use git2::{Oid, Repository, Signature};
 use rocket::http::{ContentType, Status};
@@ -11,15 +11,6 @@ use std::path::{Path, PathBuf};
 // (made bare) because with the file transport clone-repo clones from <working_dir>/<repo_path>. Local is a clone of it.
 const REMOTE_PATH: &str = "../local/org/fr_psle";
 const LOCAL_PATH: &str = "local/org/fr_psle";
-
-// Disables the process-wide net flag when dropped, even if an assertion fails
-struct FlagsGuard<'a>(&'a Client);
-
-impl Drop for FlagsGuard<'_> {
-    fn drop(&mut self) {
-        self.0.post("/api/net/disable").dispatch();
-    }
-}
 
 // libgit2 can only push to bare repos over the local transport, so turn the copy into one
 fn make_bare(repo_path: &str) {
@@ -50,16 +41,13 @@ fn make_bare(repo_path: &str) {
         .unwrap();
 }
 
-fn setup(client: &Client) -> FlagsGuard<'_> {
+fn setup(client: &Client) {
     copy_repo("fr_psle", "../local/org");
     make_bare(REMOTE_PATH);
-    let guard = FlagsGuard(client);
-    assert_eq!(client.post("/api/net/enable").dispatch().status(), Status::Ok);
     let response = client
         .post(format!("/api/git/clone-repo/{}?transport=file", LOCAL_PATH))
         .dispatch();
     assert_eq!(response.status(), Status::Ok);
-    guard
 }
 
 fn push(client: &Client) -> Status {
@@ -111,7 +99,7 @@ fn commit_file(repo: &Repository, file_name: &str, content: &str) -> Oid {
 #[serial]
 fn push_no_op() {
     let client = make_client();
-    let _guard = setup(&client);
+    setup(&client);
     let before = head_id(&open(REMOTE_PATH));
     assert_eq!(push(&client), Status::Ok);
     assert_eq!(head_id(&open(REMOTE_PATH)), before);
@@ -122,7 +110,7 @@ fn push_no_op() {
 #[serial]
 fn push_remote_has_changes() {
     let client = make_client();
-    let _guard = setup(&client);
+    setup(&client);
     let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
     // Local is behind: nothing of ours to push, so the remote must be left untouched
     let local_head = head_id(&open(LOCAL_PATH));
@@ -136,7 +124,7 @@ fn push_remote_has_changes() {
 #[serial]
 fn push_not_fast_forward_message() {
     let client = make_client();
-    let _guard = setup(&client);
+    setup(&client);
     commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
     let response = push_response(&client);
     assert_eq!(response.status(), Status::Conflict);
@@ -150,7 +138,7 @@ fn push_not_fast_forward_message() {
 #[serial]
 fn push_local_has_changes() {
     let client = make_client();
-    let _guard = setup(&client);
+    setup(&client);
     let local_head = commit_file(&open(LOCAL_PATH), "local.txt", "local");
     assert_eq!(push(&client), Status::Ok);
     assert_eq!(head_id(&open(REMOTE_PATH)), local_head);
@@ -160,7 +148,7 @@ fn push_local_has_changes() {
 #[serial]
 fn push_local_dirty_fails() {
     let client = make_client();
-    let _guard = setup(&client);
+    setup(&client);
     let remote_head = head_id(&open(REMOTE_PATH));
     write(
         Path::new(&working_repo_path(LOCAL_PATH)).join("metadata.json"),
@@ -175,7 +163,7 @@ fn push_local_dirty_fails() {
 #[serial]
 fn push_conflicting_changes_fails() {
     let client = make_client();
-    let _guard = setup(&client);
+    setup(&client);
     let remote_head = commit_file(&open(REMOTE_PATH), "conflict.txt", "remote");
     let local_head = commit_file(&open(LOCAL_PATH), "conflict.txt", "local");
     assert_eq!(push(&client), Status::Conflict);
@@ -187,7 +175,7 @@ fn push_conflicting_changes_fails() {
 #[serial]
 fn push_after_pull_fast_forward() {
     let client = make_client();
-    let _guard = setup(&client);
+    setup(&client);
     let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
     assert_eq!(push(&client), Status::Conflict);
 
@@ -203,7 +191,7 @@ fn push_after_pull_fast_forward() {
 #[serial]
 fn push_after_pull_merge() {
     let client = make_client();
-    let _guard = setup(&client);
+    setup(&client);
     let remote_head = commit_file(&open(REMOTE_PATH), "remote.txt", "remote");
     let local_head = commit_file(&open(LOCAL_PATH), "local.txt", "local");
 
@@ -222,4 +210,24 @@ fn push_after_pull_merge() {
     assert!(Path::new(&working_repo_path(LOCAL_PATH)).join("remote.txt").exists());
     assert_eq!(push(&client), Status::Ok);
     assert_eq!(head_id(&open(REMOTE_PATH)), merge_commit.id());
+}
+
+#[test]
+#[serial]
+fn push_and_pull_http_remote_need_net() {
+    let client = make_client();
+    setup(&client);
+    add_remote(&client, LOCAL_PATH, "web", "https://example.invalid/org/repo");
+    let response = client
+        .post(format!("/api/git/push/{}", LOCAL_PATH))
+        .header(ContentType::JSON)
+        .body(r#"{"remote": "web", "cred_type": "https"}"#)
+        .dispatch();
+    assert_eq!(response.status(), Status::BadRequest);
+    assert_eq!(json_body(response)["reason_key"], "offline_mode");
+    let response = client
+        .post(format!("/api/git/pull-repo/web/{}", LOCAL_PATH))
+        .dispatch();
+    assert_eq!(response.status(), Status::BadRequest);
+    assert_eq!(json_body(response)["reason_key"], "offline_mode");
 }

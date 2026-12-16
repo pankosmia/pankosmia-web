@@ -1,6 +1,6 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::AppSettings;
-use crate::utils::git::git_repo_path;
+use crate::utils::git::{git_repo_path, remote_needs_net};
 use crate::utils::paths::home_dir_string;
 use crate::utils::paths::{check_path_components, OS_SLASH};
 use crate::utils::response::{
@@ -33,6 +33,8 @@ pub struct PushForm {
 /// - pass_key is the optional passkey for the SSH key or the required password for plaintext
 /// - username is required for HTTPS only
 ///
+/// The net flag is required only if the remote url is a network transport (http, https, ssh).
+///
 /// Fails with 409 if the repo has uncommitted changes, or if the remote has changes that must be pulled first.
 #[post("/push/<repo_path..>", format = "json", data = "<json_form>")]
 pub async fn push_repo(
@@ -40,9 +42,6 @@ pub async fn push_repo(
     repo_path: PathBuf,
     json_form: Json<PushForm>,
 ) -> status::Custom<(ContentType, String)> {
-    if !NET_IS_ENABLED.load(Ordering::Relaxed) {
-        return not_ok_offline_json_response(state);
-    }
     let git_ssh_credentials_callback = |_user: &str,
                                         _user_from_url: Option<&str>,
                                         _cred: git2::CredentialType|
@@ -147,6 +146,9 @@ pub async fn push_repo(
                         )
                     }
                 };
+                if remote_needs_net(remote_object.url().unwrap_or("")) && !NET_IS_ENABLED.load(Ordering::Relaxed) {
+                    return not_ok_offline_json_response(state);
+                }
                 let head = match repo.head() {
                     Ok(h) => h,
                     Err(e) => {
