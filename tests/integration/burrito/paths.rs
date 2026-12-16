@@ -1,6 +1,6 @@
 use crate::common::{
     FR_PSLE, copy_repo, json_body, make_client, post_bytes, post_empty, post_raw, source_file,
-    working_ingredient_path,
+    working_ingredient_path, working_repo_path,
 };
 
 use rocket::http::{ContentType, Status};
@@ -54,15 +54,24 @@ fn sorted_info_paths(body: &Value) -> Vec<String> {
 fn get_paths_of_repo() {
     let client = make_client();
 
-    // No repo gives an empty list
+    // No repo
     let (status, body) = get_paths(&client, FR_PSLE);
-    assert_eq!(status, Status::Ok);
-    assert_eq!(body, serde_json::json!([]));
+    assert_eq!(status, Status::NotFound);
+    assert_eq!(body["reason_key"], "repo_not_located");
 
     copy_repo("fr_psle", "_local_/_local_");
     let (status, body) = get_paths(&client, FR_PSLE);
     assert_eq!(status, Status::Ok);
     assert_eq!(sorted_paths(&body), vec!["3JN.usfm", "LICENSE.md", "vrs.json"]);
+
+    // Repo without an ingredients dir gives an empty list
+    std::fs::remove_dir_all(working_repo_path(FR_PSLE) + "/ingredients").unwrap();
+    let (status, body) = get_paths(&client, FR_PSLE);
+    assert_eq!(status, Status::Ok);
+    assert_eq!(body, serde_json::json!([]));
+    let (status, body) = get_paths_info(&client, FR_PSLE);
+    assert_eq!(status, Status::Ok);
+    assert_eq!(body, serde_json::json!([]));
 
     // Bad repo path
     let (status, _) = get_paths(&client, "_local_/../fr_psle");
@@ -118,10 +127,10 @@ fn get_paths_includes_nested_files_and_ignores_bak_and_hidden() {
 fn get_paths_info_of_repo() {
     let client = make_client();
 
-    // No repo gives an empty list
+    // No repo
     let (status, body) = get_paths_info(&client, FR_PSLE);
-    assert_eq!(status, Status::Ok);
-    assert_eq!(body, serde_json::json!([]));
+    assert_eq!(status, Status::NotFound);
+    assert_eq!(body["reason_key"], "repo_not_located");
 
     copy_repo("fr_psle", "_local_/_local_");
     let (txt, mp3) = (source_file("test_file_v1.txt"), source_file("test_audio_v1.mp3"));
