@@ -19,6 +19,22 @@ pub(crate) fn git_repo_path(repo_dir: String, repo_url: String) -> Option<String
     Some(repo_path)
 }
 
+/// Whether fetching from or pushing to a remote URL needs the Internet.
+/// http(s), git and ssh URLs do (including scp-style `user@host:path`); file URLs and local paths do not.
+pub(crate) fn remote_needs_net(url: &str) -> bool {
+    if url.starts_with("file://") {
+        return false;
+    }
+    if url.contains("://") {
+        return true;
+    }
+    // scp-style: a colon before any slash, with more than a single drive letter before it
+    match (url.find(':'), url.find(|c| c == '/' || c == '\\')) {
+        (Some(colon), slash) => colon > 1 && slash.map_or(true, |s| colon < s),
+        _ => false,
+    }
+}
+
 /// Converts an error into a PankosmiaError that says what was being attempted
 pub(crate) fn with_context<T, E: std::fmt::Display>(
     result: Result<T, E>,
@@ -85,4 +101,24 @@ pub(crate) fn add_and_commit_repo(repo: Repository, message: &String) -> Result<
     repo.commit(Some("HEAD"), &sig, &sig, message.as_str(), &tree, &parents)
         .map_err(git_err("commit"))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::remote_needs_net;
+
+    #[test]
+    fn remote_needs_net_by_transport() {
+        for url in [
+            "https://github.com/o/r",
+            "http://example.org/o/r",
+            "ssh://git@github.com/o/r",
+            "git@github.com:o/r.git",
+        ] {
+            assert!(remote_needs_net(url), "{}", url);
+        }
+        for url in ["file:///home/me/r", "/home/me/r", "relative/r", "C:\\repos\\r", "C:/repos/r"] {
+            assert!(!remote_needs_net(url), "{}", url);
+        }
+    }
 }
