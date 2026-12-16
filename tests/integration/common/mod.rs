@@ -132,14 +132,9 @@ pub(crate) fn bak_checksum(repo_path: &str, ipath: &str) -> Option<String> {
     disk_checksum(repo_path, &format!("{}.bak", ipath))
 }
 
-/// POST bytes as a multipart file upload to /ingredient/bytes
-pub(crate) fn post_bytes<'c>(
-    client: &'c Client,
-    repo_path: &str,
-    ipath: &str,
-    bytes: &[u8],
-) -> LocalResponse<'c> {
-    let boundary = "ingredientbytestestboundary";
+/// POST bytes as a multipart file upload to the given url
+pub(crate) fn post_multipart<'c>(client: &'c Client, url: String, bytes: &[u8]) -> LocalResponse<'c> {
+    let boundary = "ingredienttestboundary";
     let mut body = format!(
         "--{}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"upload.bin\"\r\nContent-Type: application/octet-stream\r\n\r\n",
         boundary
@@ -148,13 +143,24 @@ pub(crate) fn post_bytes<'c>(
     body.extend_from_slice(bytes);
     body.extend_from_slice(format!("\r\n--{}--\r\n", boundary).as_bytes());
     client
-        .post(format!(
-            "/api/burrito/ingredient/bytes/{}?ipath={}",
-            repo_path, ipath
-        ))
+        .post(url)
         .header(ContentType::new("multipart", "form-data").with_params(("boundary", boundary)))
         .body(body)
         .dispatch()
+}
+
+/// POST bytes as a multipart file upload to /ingredient/bytes
+pub(crate) fn post_bytes<'c>(
+    client: &'c Client,
+    repo_path: &str,
+    ipath: &str,
+    bytes: &[u8],
+) -> LocalResponse<'c> {
+    post_multipart(
+        client,
+        format!("/api/burrito/ingredient/bytes/{}?ipath={}", repo_path, ipath),
+        bytes,
+    )
 }
 
 /// GET /ingredient/bytes, returning the status, content type and body
