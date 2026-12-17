@@ -108,3 +108,72 @@ fn client_config() {
         read_json_file("./test_data/resources/lib/app_resources/product/client_config.json");
     assert_eq!(json_body(response), expected);
 }
+
+/// The storage id the foo client ships in its storage_id.json (as the React client would read it)
+fn foo_storage_id() -> String {
+    read_json_file("./test_data/resources/lib/clients/foo/storage_id.json")["id"]
+        .as_str()
+        .expect("storage id as str")
+        .to_string()
+}
+
+#[test]
+#[serial]
+fn client_settings_get_bad_storage_id() {
+    let client = make_client();
+    let response = client.get("/api/client-settings/not-a-storage-id").dispatch();
+    assert_eq!(response.status(), Status::BadRequest);
+}
+
+#[test]
+#[serial]
+fn client_settings_post_bad_storage_id() {
+    let client = make_client();
+    let response = client
+        .post("/api/client-settings/not-a-storage-id")
+        .header(ContentType::JSON)
+        .body(r#"{"settings": {"a": 1}}"#)
+        .dispatch();
+    assert_eq!(response.status(), Status::BadRequest);
+}
+
+#[test]
+#[serial]
+fn client_settings_post_non_object() {
+    let client = make_client();
+    let url = format!("/api/client-settings/{}", foo_storage_id());
+    for body in [r#"{"settings": [1, 2]}"#, r#"[1, 2]"#] {
+        let response = client
+            .post(url.clone())
+            .header(ContentType::JSON)
+            .body(body)
+            .dispatch();
+        assert_eq!(response.status(), Status::BadRequest, "{}", body);
+    }
+    // Nothing was stored
+    let response = client.get(url).dispatch();
+    assert_eq!(json_body(response), serde_json::json!({}));
+}
+
+#[test]
+#[serial]
+fn client_settings_round_trip() {
+    let client = make_client();
+    let url = format!("/api/client-settings/{}", foo_storage_id());
+
+    let response = client.get(url.clone()).dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    assert_eq!(json_body(response), serde_json::json!({}));
+
+    let settings = serde_json::json!({"colour": "blue", "nested": {"sizes": [1, 2, 3]}});
+    let response = client
+        .post(url.clone())
+        .header(ContentType::JSON)
+        .body(serde_json::json!({ "settings": settings }).to_string())
+        .dispatch();
+    assert_eq!(response.status(), Status::Ok);
+
+    let response = client.get(url).dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    assert_eq!(json_body(response), settings);
+}
