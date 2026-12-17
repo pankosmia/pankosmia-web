@@ -79,3 +79,32 @@ fn redirect_favicons() {
         assert_eq!(follow_redirects(&client, path), Status::Ok, "{}", path);
     }
 }
+
+fn read_json_file(path: &str) -> serde_json::Value {
+    let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("read '{}': {}", path, e));
+    serde_json::from_str(&text).unwrap_or_else(|e| panic!("parse '{}': {}", path, e))
+}
+
+#[test]
+#[serial]
+fn client_interfaces() {
+    let client = make_client();
+    let response = client.get("/api/client-interfaces").dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    assert_eq!(response.content_type(), Some(ContentType::JSON));
+    let metadata = read_json_file("./test_data/resources/lib/clients/foo/pankosmia_metadata.json");
+    let expected = serde_json::json!({ "foo": { "endpoints": metadata["endpoints"] } });
+    assert_eq!(json_body(response), expected);
+}
+
+#[test]
+#[serial]
+fn client_config() {
+    let client = make_client();
+    let response = client.get("/api/client-config").dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    assert_eq!(response.content_type(), Some(ContentType::JSON));
+    let expected =
+        read_json_file("./test_data/resources/lib/app_resources/product/client_config.json");
+    assert_eq!(json_body(response), expected);
+}
