@@ -142,6 +142,7 @@ fn product_content() {
         .get(format!("/api/content-utils/product?resource_path={}", resource_path))
         .dispatch();
     assert_eq!(response.status(), Status::Ok);
+    assert_eq!(response.content_type(), Some(ContentType::JSON));
     let expected = std::fs::read(format!("{}/{}", PRODUCT_RESOURCES_DIR, resource_path))
         .expect("read product resource");
     assert_eq!(response.into_bytes().expect("body"), expected);

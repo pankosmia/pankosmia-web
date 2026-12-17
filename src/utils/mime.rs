@@ -18,6 +18,7 @@ pub(crate) fn mime_types() -> BTreeMap<String, ContentType> {
         ("jpeg".to_string(), ContentType::JPEG),
         ("jpg".to_string(), ContentType::JPEG),
         ("js".to_string(), ContentType::JavaScript),
+        ("json".to_string(), ContentType::JSON),
         ("md".to_string(), ContentType::Markdown),
         ("mov".to_string(), ContentType::MOV),
         ("mp3".to_string(), ContentType::MP3),
