@@ -129,6 +129,14 @@ pub(crate) async fn serve_root_favicon(state: &State<AppSettings>) -> Redirect {
     ))
 }
 
+#[get("/clients/main/favicon.ico")]
+pub(crate) async fn serve_root_favicon2(state: &State<AppSettings>) -> Redirect {
+    Redirect::to(format!(
+        "/clients/{}/favicon.ico",
+        state.product.homepage.clone()
+    ))
+}
+
 #[get("/")]
 pub(crate) fn redirect_root(state: &State<AppSettings>) -> Redirect {
     Redirect::to(format!("/clients/{}", state.product.homepage.clone()))

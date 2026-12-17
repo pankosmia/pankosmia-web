@@ -18,12 +18,15 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
         routes![
                 endpoints::clients::redirect_root,
                 endpoints::clients::redirect_main,
+                endpoints::clients::serve_root_favicon,
+                endpoints::clients::serve_root_favicon2,
         ]
     )
         .mount(
             "/api",
             routes![
                 endpoints::clients::serve_root_favicon,
+                endpoints::clients::serve_root_favicon2,
                 endpoints::clients::list_clients,
                 endpoints::clients::client_interfaces,
                 endpoints::version::get_version,
