@@ -1,0 +1,20 @@
+{
+  "organizations": [
+    {
+      "name": "BurritoTruck",
+      "url": "git.door43.org/burritotruck"
+    },
+    {
+      "name": "uw (SB resources)",
+      "url": "git.door43.org/uw"
+    },
+    {
+      "name": "unfoldingWord",
+      "url": "git.door43.org/unfoldingword"
+    },
+    {
+        "name":"shower ( Bible shower)",
+        "url":"git.door43.org/shower"
+    }
+  ]
+}
