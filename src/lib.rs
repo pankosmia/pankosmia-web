@@ -1,6 +1,6 @@
 #[doc(hidden)]
 use rocket::{Build, Rocket};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, VecDeque};
 use std::env;
 use std::path::Path;
@@ -19,8 +19,8 @@ use crate::utils::launch::{
     add_app_settings, add_catchers, add_logging, add_routes, add_static_routes,
 };
 use crate::utils::paths::{
-    check_sys_path_string_components, home_dir_string, source_local_setup_path, webfonts_path,
-    OS_SLASH,
+    OS_SLASH, check_sys_path_string_components, home_dir_string, source_local_setup_path,
+    webfonts_path,
 };
 pub mod endpoints;
 mod static_vars;
@@ -48,11 +48,11 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         "{}{}lib{}app_resources{}product{}product.json",
         binary_parent_dir_path, OS_SLASH, OS_SLASH, OS_SLASH, OS_SLASH,
     );
+    let app_resources_path = format!("{:?}", std::path::absolute(get_string_value_by_key(&launch_config, "app_resources_path")).expect("abs app resources path")).replace("\"", "");
     if !std::fs::exists(&product_path).expect("product exists") {
-        let app_resources_path = get_string_value_by_key(&launch_config, "app_resources_path");
         product_path = format!(
             "{}{}product{}product.json",
-            app_resources_path, OS_SLASH, OS_SLASH,
+            &app_resources_path, OS_SLASH, OS_SLASH,
         );
     };
     let product_json = match load_json(product_path.as_str()) {
@@ -86,8 +86,20 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
     let client_config_json = match load_json(client_config_path.as_str()) {
         Ok(j) => j,
         Err(_e) => {
-            println!("WARNING: No client config file found");
-            json!({})
+            let client_config_path2 = format!(
+                "{}{}app_resources{}product{}client_config.json",
+                &app_resources_path, OS_SLASH, OS_SLASH, OS_SLASH,
+            );
+            match load_json(client_config_path2.as_str()) {
+                Ok(j) => j,
+                Err(_) => {
+                    println!(
+                        "WARNING: No client config file found at '{}' or '{}'",
+                        &client_config_path, &client_config_path2
+                    );
+                    json!({})
+                }
+            }
         }
     };
     let mut client_config = BTreeMap::new();
@@ -118,14 +130,17 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
 
     // Delete existing working dir if config flag is set
     let launch_delete_working_dir = match launch_config["delete_working_dir"].as_bool() {
-        Some(b) =>b,
-        None => false
+        Some(b) => b,
+        None => false,
     };
     if launch_delete_working_dir && Path::new(&working_dir_path).is_dir() {
         println!("INFO: Deleting working dir at {}", &working_dir_path);
-                match std::fs::remove_dir_all(&working_dir_path) {
-            Ok(_) => {},
-            Err(e) => panic!("Could not delete existing working dir at {}: {}", &working_dir_path, e)
+        match std::fs::remove_dir_all(&working_dir_path) {
+            Ok(_) => {}
+            Err(e) => panic!(
+                "Could not delete existing working dir at {}: {}",
+                &working_dir_path, e
+            ),
         }
     }
 
@@ -142,7 +157,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
                 .to_string(),
             &app_resources_dir,
             &working_dir_path,
-            repo_dir
+            repo_dir,
         );
     } else {
         let temp_dir_path = format!("{}{}temp", &working_dir_path, OS_SLASH);
@@ -285,11 +300,7 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
             if !check_sys_path_string_components(s.to_string()) {
                 panic!("Provided log path '{}' is potentially unsafe", &s);
             };
-            if s == "" {
-                None
-            } else {
-                Some(s.to_string())
-            }
+            if s == "" { None } else { Some(s.to_string()) }
         }
         None => None,
     };

@@ -3,5 +3,12 @@
   "require": {
     "net": false
   },
+  "endpoints": {
+    "hello": {
+      "doc": "hello world page",
+      "label": "pages:foo:hello",
+      "url": "/hello.html"
+    }
+  },
   "i18n": {}
-  }
+}
