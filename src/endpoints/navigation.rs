@@ -105,6 +105,8 @@ pub fn post_bcv_range(
         }
     }
     *state.bcv.lock().unwrap() = new_bcv;
+    *state.snippet.lock().unwrap() = None;
+    *state.word.lock().unwrap() = None;
     let current_alignment_count = ALIGNMENT_UPDATE_COUNT.load(Ordering::Relaxed);
     ALIGNMENT_UPDATE_COUNT.store(current_alignment_count + 1, Ordering::Relaxed);
     ok_ok_json_response(state)

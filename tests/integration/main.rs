@@ -1,4 +1,5 @@
 mod common;
+mod app_state;
 mod atomics;
 mod burrito;
 mod clients;

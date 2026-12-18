@@ -298,7 +298,7 @@ pub(crate) fn add_app_settings(
                     Some(s) => Some(s.to_string()),
                     None => None,
                 },
-                lemma: match w["target"].as_str() {
+                lemma: match w["lemma"].as_str() {
                     Some(l) => Some(l.to_string()),
                     None => None,
                 },
