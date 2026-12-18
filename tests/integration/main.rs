@@ -5,4 +5,5 @@ mod clients;
 mod content_utils;
 mod version;
 mod git;
+mod navigation;
 mod temp_file;

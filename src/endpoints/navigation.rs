@@ -11,6 +11,32 @@ use rocket::{get, post, State};
 use serde_json::json;
 use std::sync::atomic::Ordering;
 
+/// A book code is 3 characters, each a digit 1-6 or an upper case letter
+fn is_valid_book_code(book_code: &str) -> bool {
+    book_code.chars().count() == 3
+        && book_code
+            .chars()
+            .all(|c| matches!(c, '1'..='6' | 'A'..='Z'))
+}
+
+fn bcv_params_error(
+    state: &State<AppSettings>,
+    book_code: &str,
+    numbers: &[u16],
+) -> Option<status::Custom<(ContentType, String)>> {
+    if is_valid_book_code(book_code) && numbers.iter().all(|n| *n > 0) {
+        None
+    } else {
+        Some(not_ok_i18n_json_response(
+            state,
+            Status::BadRequest,
+            "app_state",
+            "bcv_invalid_params",
+            vec![],
+        ))
+    }
+}
+
 /// *`GET /bcv`*
 ///
 /// Typically mounted as **`/api/navigation/bcv`**
@@ -38,6 +64,8 @@ pub fn get_bcv(state: &State<AppSettings>) -> status::Custom<(ContentType, Strin
 /// Typically mounted as **`/api/navigation/bcv/<book_code>/<chapter>/<verse>[/<to_verse>]`**
 ///
 /// Sets global BCV with verse range.
+///
+/// The book code must be 3 characters (digit 1-6 or upper case letter); chapter, verse and to_verse must be positive.
 #[post("/bcv/<book_code>/<chapter>/<verse>/<to_verse>")]
 pub fn post_bcv_range(
     state: &State<AppSettings>,
@@ -46,6 +74,9 @@ pub fn post_bcv_range(
     verse: u16,
     to_verse: u16,
 ) -> status::Custom<(ContentType, String)> {
+    if let Some(error) = bcv_params_error(state, book_code, &[chapter, verse, to_verse]) {
+        return error;
+    }
     let new_bcv = Bcv {
         book_code: book_code.to_string(),
         chapter,
@@ -81,6 +112,8 @@ pub fn post_bcv_range(
 /// Typically mounted as **`/api/navigation/bcv/<book_code>/<chapter>/<verse>`**
 ///
 /// Sets global BCV without verse range.
+///
+/// The book code must be 3 characters (digit 1-6 or upper case letter); chapter and verse must be positive.
 #[post("/bcv/<book_code>/<chapter>/<verse>")]
 pub fn post_bcv(
     state: &State<AppSettings>,
@@ -88,6 +121,9 @@ pub fn post_bcv(
     chapter: u16,
     verse: u16,
 ) -> status::Custom<(ContentType, String)> {
+    if let Some(error) = bcv_params_error(state, book_code, &[chapter, verse]) {
+        return error;
+    }
     let new_bcv = Bcv {
         book_code: book_code.to_string(),
         chapter,
