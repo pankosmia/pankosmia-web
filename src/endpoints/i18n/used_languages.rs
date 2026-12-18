@@ -1,3 +1,4 @@
+use crate::utils::i18n::i18n_object_entries;
 use crate::structs::AppSettings;
 use crate::utils::files::load_json;
 use crate::utils::paths::{i18n_path};
@@ -19,11 +20,24 @@ pub async fn used_languages(state: &State<AppSettings>) -> status::Custom<(Conte
     let path_to_serve = i18n_path(&state.working_dir);
     match load_json(&path_to_serve) {
         Ok(sj) => {
+                let Some(root) = sj.as_object() else {
+                    return not_ok_i18n_json_response(
+                        state,
+                        Status::BadRequest,
+                        "i18n",
+                        "flat_parse_error",
+                        vec!["i18n.json is not a JSON object".to_string()],
+                    );
+                };
                 let mut used = HashSet::new();
-                for (_, subtypes) in sj.as_object().unwrap() {
-                    for (_, terms) in subtypes.as_object().unwrap() {
-                        for (_, term_languages) in terms.as_object().unwrap() {
-                            for (i18n_language, _) in term_languages.as_object().unwrap() {
+                for (i18n_type, subtypes) in root {
+                    for (i18n_subtype, terms) in i18n_object_entries(subtypes, i18n_type) {
+                        let location = format!("{}:{}", i18n_type, i18n_subtype);
+                        for (i18n_term, term_languages) in i18n_object_entries(terms, &location) {
+                            let term_location = format!("{}:{}", location, i18n_term);
+                            for (i18n_language, _) in
+                                i18n_object_entries(term_languages, &term_location)
+                            {
                                 used.insert(i18n_language.clone());
                             }
                         }

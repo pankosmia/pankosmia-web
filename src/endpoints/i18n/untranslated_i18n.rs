@@ -1,3 +1,4 @@
+use crate::utils::i18n::i18n_object_entries;
 use crate::structs::AppSettings;
 use crate::utils::files::load_json;
 use crate::utils::paths::{i18n_path};
@@ -28,16 +29,23 @@ pub async fn untranslated_i18n(
     match load_json(&path_to_serve) {
         Ok(sj) => {
             let mut untranslated: Vec<String> = Vec::new();
-            for (i18n_type, subtypes) in sj.as_object().unwrap() {
-                // println!("{}", i18n_type);
-                for (i18n_subtype, terms) in subtypes.as_object().unwrap() {
-                    // println!("   {}", i18n_subtype);
-                    for (i18n_term, term_languages) in terms.as_object().unwrap() {
-                        // println!("      {}", i18n_term);
-                        if !term_languages
-                            .as_object()
-                            .unwrap()
-                            .contains_key(lang.as_str())
+            let Some(root) = sj.as_object() else {
+                return not_ok_i18n_json_response(
+                    state,
+                    Status::InternalServerError,
+                    "i18n",
+                    "untranslated_parse_error",
+                    vec!["i18n.json is not a JSON object".to_string()],
+                );
+            };
+            for (i18n_type, subtypes) in root {
+                for (i18n_subtype, terms) in i18n_object_entries(subtypes, i18n_type) {
+                    for (i18n_term, term_languages) in
+                        i18n_object_entries(terms, &format!("{}:{}", i18n_type, i18n_subtype))
+                    {
+                        let location = format!("{}:{}:{}", i18n_type, i18n_subtype, i18n_term);
+                        if !i18n_object_entries(term_languages, &location)
+                            .any(|(language, _)| language == lang.as_str())
                         {
                             let flat_key = format!(
                                 "{}:{}:{}",
