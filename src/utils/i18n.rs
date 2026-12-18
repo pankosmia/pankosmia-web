@@ -20,3 +20,18 @@ pub(crate) fn do_i18n(app_settings: &AppSettings, category: &str, key: &str, sub
         }
     res
 }
+/// Entries of a JSON object found in i18n.json at `location`. If the value is not an object,
+/// prints a warning and yields nothing, so that one malformed entry does not break the whole response.
+pub(crate) fn i18n_object_entries<'a>(
+    value: &'a serde_json::Value,
+    location: &str,
+) -> impl Iterator<Item = (&'a String, &'a serde_json::Value)> {
+    let entries = value.as_object();
+    if entries.is_none() {
+        println!(
+            "WARNING: i18n.json: expected a JSON object at '{}', skipping it",
+            location
+        );
+    }
+    entries.into_iter().flatten()
+}

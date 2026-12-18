@@ -1,3 +1,4 @@
+use crate::utils::i18n::i18n_object_entries;
 use crate::structs::AppSettings;
 use crate::utils::files::load_json;
 use crate::utils::paths::{i18n_path};
@@ -73,9 +74,18 @@ pub async fn negotiated_i18n(
     }
     match load_json(&path_to_serve) {
         Ok(sj) => {
+            let Some(root) = sj.as_object() else {
+                return not_ok_i18n_json_response(
+                    state,
+                    Status::BadRequest,
+                    "i18n",
+                    "negotiated_parse_error",
+                    vec!["i18n.json is not a JSON object".to_string()],
+                );
+            };
             let languages = state.languages.lock().unwrap().clone();
             let mut negotiated = Map::new();
-            for (i18n_type, subtypes) in sj.as_object().unwrap() {
+            for (i18n_type, subtypes) in root {
                 // println!("{}", i18n_type);
                 match type_filter.clone() {
                     Some(v) => {
@@ -86,7 +96,7 @@ pub async fn negotiated_i18n(
                     None => {}
                 }
                 let mut negotiated_types = Map::new();
-                for (i18n_subtype, terms) in subtypes.as_object().unwrap() {
+                for (i18n_subtype, terms) in i18n_object_entries(subtypes, i18n_type) {
                     // println!("   {}", i18n_subtype);
                     match subtype_filter.clone() {
                         Some(v) => {
@@ -97,12 +107,18 @@ pub async fn negotiated_i18n(
                         None => {}
                     }
                     let mut negotiated_terms = Map::new();
-                    for (i18n_term, term_languages) in terms.as_object().unwrap() {
+                    for (i18n_term, term_languages) in
+                        i18n_object_entries(terms, &format!("{}:{}", i18n_type, i18n_subtype))
+                    {
                         // println!("      {}", i18n_term);
                         let mut negotiated_translations = Map::new();
+                        let term_entries: Vec<_> = i18n_object_entries(
+                            term_languages,
+                            &format!("{}:{}:{}", i18n_type, i18n_subtype, i18n_term),
+                        )
+                        .collect();
                         'user_lang: for user_language in languages.clone() {
-                            for (i18n_language, translation) in term_languages.as_object().unwrap()
-                            {
+                            for (i18n_language, translation) in term_entries.clone() {
                                 // println!("{} {}", i18n_language, languages[0]);
                                 if *i18n_language == user_language {
                                     negotiated_translations.insert(

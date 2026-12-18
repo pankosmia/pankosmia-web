@@ -5,5 +5,6 @@ mod clients;
 mod content_utils;
 mod version;
 mod git;
+mod i18n;
 mod navigation;
 mod temp_file;
