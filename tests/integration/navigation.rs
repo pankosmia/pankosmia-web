@@ -116,7 +116,9 @@ fn post_bcv_rejects_invalid_book_codes() {
                 .post(format!("/api/navigation/bcv/{}/{}", code, suffix))
                 .dispatch();
             assert_eq!(response.status(), Status::BadRequest, "{} {}", code, suffix);
-            assert_eq!(json_body(response)["is_good"], false);
+            let body = json_body(response);
+            assert_eq!(body["is_good"], false);
+            assert_eq!(body["reason_key"], "bcv_invalid_book", "{} {}", code, suffix);
         }
     }
     assert_eq!(get_bcv(&client)["book_code"], "TIT");
@@ -128,7 +130,9 @@ fn post_bcv_rejects_zero_values() {
     let client = make_client();
     client.post("/api/navigation/bcv/TIT/1/1").dispatch();
     for path in ["JHN/0/1", "JHN/1/0", "JHN/0/1/2", "JHN/1/0/2", "JHN/1/1/0"] {
-        assert_eq!(post_status(&client, path), Status::BadRequest, "POST {}", path);
+        let response = client.post(format!("/api/navigation/bcv/{}", path)).dispatch();
+        assert_eq!(response.status(), Status::BadRequest, "POST {}", path);
+        assert_eq!(json_body(response)["reason_key"], "bcv_invalid_numbers", "POST {}", path);
     }
     assert_eq!(
         get_bcv(&client),

@@ -887,10 +887,15 @@
         "fr": "Impossible d'analyser l'état bcv en tant qu'objet JSON : {}",
         "es": "No se pudo analizar el estado bcv como objeto JSON: {}"
       },
-      "bcv_invalid_params": {
-        "en": "Book code must be 3 characters (digits 1-6 or upper case letters), and chapter and verse values must be positive integers",
-        "fr": "Le code de livre doit comporter 3 caractères (chiffres 1-6 ou lettres majuscules), et les valeurs de chapitre et de verset doivent être des entiers positifs",
-        "es": "El código de libro debe tener 3 caracteres (dígitos 1-6 o letras mayúsculas), y los valores de capítulo y versículo deben ser enteros positivos"
+      "bcv_invalid_book": {
+        "en": "Book code must be 3 characters, each a digit 1-6 or an upper case letter",
+        "fr": "Le code de livre doit comporter 3 caractères, chacun étant un chiffre 1-6 ou une lettre majuscule",
+        "es": "El código de libro debe tener 3 caracteres, cada uno un dígito 1-6 o una letra mayúscula"
+      },
+      "bcv_invalid_numbers": {
+        "en": "Chapter and verse values must be positive integers",
+        "fr": "Les valeurs de chapitre et de verset doivent être des entiers positifs",
+        "es": "Los valores de capítulo y versículo deben ser enteros positivos"
       }
     },
     "content_utils": {

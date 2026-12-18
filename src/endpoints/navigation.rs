@@ -24,17 +24,20 @@ fn bcv_params_error(
     book_code: &str,
     numbers: &[u16],
 ) -> Option<status::Custom<(ContentType, String)>> {
-    if is_valid_book_code(book_code) && numbers.iter().all(|n| *n > 0) {
-        None
+    let key = if !is_valid_book_code(book_code) {
+        "bcv_invalid_book"
+    } else if numbers.iter().any(|n| *n == 0) {
+        "bcv_invalid_numbers"
     } else {
-        Some(not_ok_i18n_json_response(
-            state,
-            Status::BadRequest,
-            "app_state",
-            "bcv_invalid_params",
-            vec![],
-        ))
-    }
+        return None;
+    };
+    Some(not_ok_i18n_json_response(
+        state,
+        Status::BadRequest,
+        "app_state",
+        key,
+        vec![],
+    ))
 }
 
 /// *`GET /bcv`*
