@@ -1,6 +1,5 @@
-use crate::common::{json_body, make_client, make_test_conf};
+use crate::common::{json_body, make_client, restarted_client};
 
-use pankosmia_web::rocket as my_rocket;
 use rocket::http::{ContentType, Status};
 use rocket::local::blocking::Client;
 use serde_json::{json, Value};
@@ -15,13 +14,6 @@ fn get_bcv(client: &Client) -> Value {
 
 fn post_status(client: &Client, path: &str) -> Status {
     client.post(format!("/api/navigation/bcv/{}", path)).dispatch().status()
-}
-
-/// A client on the existing working dir, ie as if the server had restarted
-fn restarted_client() -> Client {
-    let mut conf = make_test_conf();
-    conf["delete_working_dir"] = json!(false);
-    Client::tracked(my_rocket(conf)).unwrap()
 }
 
 #[test]
@@ -138,4 +130,19 @@ fn post_bcv_rejects_zero_values() {
         get_bcv(&client),
         json!({"book_code": "TIT", "chapter": 1, "verse": 1, "to_verse": 1})
     );
+}
+
+#[test]
+#[serial]
+fn post_bcv_range_clears_alignment_like_single_verse() {
+    let client = make_client();
+    for path in ["JHN/3/16/18", "JHN/3/16"] {
+        client.post("/api/app-state/snippet/some_snippet").dispatch();
+        client.post(format!("/api/navigation/bcv/{}", path)).dispatch();
+        let alignment = json_body(client.get("/api/app-state/alignment").dispatch());
+        assert_eq!(alignment, json!({"snippet": null, "word": null}), "{}", path);
+        let on_disk = crate::common::read_app_state_file();
+        assert_eq!(on_disk["snippet"], Value::Null, "{}", path);
+        assert_eq!(on_disk["word"], Value::Null, "{}", path);
+    }
 }

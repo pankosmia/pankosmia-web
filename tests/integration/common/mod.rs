@@ -67,6 +67,13 @@ pub(crate) fn make_client() -> Client {
     Client::tracked(my_rocket(make_test_conf())).unwrap()
 }
 
+/// A client on the existing working dir, ie as if the server had restarted
+pub(crate) fn restarted_client() -> Client {
+    let mut conf = make_test_conf();
+    conf["delete_working_dir"] = Value::Bool(false);
+    Client::tracked(my_rocket(conf)).unwrap()
+}
+
 pub(crate) fn json_body(response: LocalResponse) -> Value {
     let response_string = response.into_string().expect("response as string");
     serde_json::from_str::<Value>(&response_string).expect("response as json")
@@ -79,4 +86,10 @@ pub(crate) fn working_repo_path(repo_path: &str) -> String {
         .into_os_string()
         .into_string()
         .unwrap()
+}
+
+/// The app_state.json file in the test working dir
+pub(crate) fn read_app_state_file() -> Value {
+    let file = File::open("./test_data/working/app_state.json").expect("open app_state.json");
+    serde_json::from_reader(BufReader::new(file)).expect("app_state.json as json")
 }
