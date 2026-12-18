@@ -111,7 +111,7 @@ fn word_needs_at_least_one_field() {
             .header(ContentType::JSON)
             .body(body.to_string())
             .dispatch();
-        assert_ne!(response.status(), Status::Ok);
+        assert_eq!(response.status(), Status::BadRequest);
         let reply = json_body(response);
         assert_eq!(reply["is_good"], false);
         assert_eq!(reply["reason_key"], "lemma_params_missing");

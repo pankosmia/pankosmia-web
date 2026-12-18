@@ -188,7 +188,7 @@ pub fn post_word(
     if json_form.target.is_none() && json_form.source.is_none() && json_form.lemma.is_none() {
         return not_ok_i18n_json_response(
             state,
-            Status::InternalServerError,
+            Status::BadRequest,
             "app_state",
             "lemma_params_missing",
             vec![],
