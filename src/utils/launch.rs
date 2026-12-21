@@ -110,6 +110,8 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
             endpoints::gitea::get_my_collaborators::get_my_collaborators,
             endpoints::gitea::gitea_remote_repo_branches::gitea_remote_repo_branches,
             endpoints::gitea::gitea_users::gitea_users,
+            endpoints::gitea::gitea_orgs::gitea_orgs,
+
         ])
         .mount(
             "/api/git",
