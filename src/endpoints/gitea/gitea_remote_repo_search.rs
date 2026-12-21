@@ -1,11 +1,12 @@
 use crate::static_vars::NET_IS_ENABLED;
 use crate::structs::{AppSettings, RemoteRepoRecord};
 use crate::utils::response::{
-    not_ok_gitea_response_not_json_json_response, not_ok_gitea_server_read_error_json_response, not_ok_json_response, not_ok_offline_json_response, ok_json_response,
+    not_ok_gitea_response_not_json_json_response, not_ok_gitea_server_read_error_json_response,
+    not_ok_json_response, not_ok_offline_json_response, ok_json_response,
 };
-use rocket::{get, State};
 use rocket::http::{ContentType, Status};
 use rocket::response::status;
+use rocket::{State, get};
 use serde_json::Value;
 use std::sync::atomic::Ordering;
 use urlencoding::encode;
@@ -32,29 +33,44 @@ use urlencoding::encode;
 /// ]
 /// ```
 
-#[get("/remote-repo-search/<gitea_server>?<query>")]
+#[get("/remote-repo-search/<gitea_server>?<query>&<tcready>")]
 pub fn gitea_remote_repo_search(
     state: &State<AppSettings>,
     gitea_server: &str,
     query: &str,
+    tcready: Option<bool>,
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
         return not_ok_offline_json_response(state);
     }
     let encoded_query: std::borrow::Cow<'_, str> = encode(query);
-    let gitea_path = format!("https://{}/api/v1/repos/search?q={}&limit=100&page=1", gitea_server, encoded_query);
+    let gitea_path = format!(
+        "https://{}/api/v1/repos/search?q={}{}&limit=100&page=1&sort=stars&order=desc",
+        gitea_server,
+        encoded_query,
+        match tcready.unwrap_or(false) {
+            true => "&topic=tc-ready",
+            _ => "",
+        }
+    );
     match ureq::get(gitea_path.as_str()).call() {
         Ok(r) => match r.into_body().read_json::<Value>() {
             Ok(j) => {
                 let response_object = j.as_object().expect("response as object");
-                let response_ok = response_object["ok"].as_bool().expect("response ok as bool");
+                let response_ok = response_object["ok"]
+                    .as_bool()
+                    .expect("response ok as bool");
                 if !response_ok {
                     return not_ok_json_response(
                         Status::BadGateway,
-                        "Not ok response from remote server".to_string());
+                        "Not ok response from remote server".to_string(),
+                    );
                 };
                 let mut records: Vec<RemoteRepoRecord> = Vec::new();
-                for json_record in response_object["data"].as_array().expect("Remote response data is not array") {
+                for json_record in response_object["data"]
+                    .as_array()
+                    .expect("Remote response data is not array")
+                {
                     let latest = &json_record["catalog"]["latest"];
                     records.push(RemoteRepoRecord {
                         name: json_record["name"].as_str().unwrap().to_string(),
@@ -90,11 +106,13 @@ pub fn gitea_remote_repo_search(
                             Some(s) => s
                                 .to_vec()
                                 .into_iter()
-                                .filter(|e| e.as_object().expect("object in ingredients filter")["exists"].as_bool().expect("exists bool"))
+                                .filter(|e| {
+                                    e.as_object().expect("object in ingredients filter")["exists"]
+                                        .as_bool()
+                                        .expect("exists bool")
+                                })
                                 .map(|e: Value| -> String {
-                                    e.as_object()
-                                        .expect("object in ingredients")
-                                        ["identifier"]
+                                    e.as_object().expect("object in ingredients")["identifier"]
                                         .as_str()
                                         .expect("identifier to str")
                                         .to_string()
@@ -103,12 +121,13 @@ pub fn gitea_remote_repo_search(
                                 .collect(),
                             None => Vec::new(),
                         },
-                        parent_clone_url: match json_record["parent"].as_object(){
+                        parent_clone_url: match json_record["parent"].as_object() {
                             Some(ob1) => match ob1["html_url"].as_str() {
-                                 Some(s) => s.to_string(),
-                                    _=> "".to_string(),
-                            } _ => "".to_string(),
-                        }
+                                Some(s) => s.to_string(),
+                                _ => "".to_string(),
+                            },
+                            _ => "".to_string(),
+                        },
                     });
                 }
                 ok_json_response(serde_json::to_string(&records).unwrap())
