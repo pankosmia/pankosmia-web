@@ -57,6 +57,13 @@ pub(crate) fn remote_repo_record_from_json(json_record: &Value) -> RemoteRepoRec
             None => Vec::new(),
         },
         parent_clone_url: optional_str(&json_record["parent"]["html_url"]),
+        owner: match json_record["owner"].as_object() {
+            Some(ob) => match ob["login"].as_str() {
+                Some (s) => Some(s.to_string()),
+                None => None
+            },
+            None => None
+        }
     }
 }
 

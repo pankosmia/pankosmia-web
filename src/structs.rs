@@ -339,6 +339,7 @@ pub struct RemoteRepoRecord {
     pub topics: Vec<String>,
     pub book_codes: Vec<String>,
     pub parent_clone_url: String,
+    pub owner: Option<String>
 }
 
 #[derive(FromForm)]
