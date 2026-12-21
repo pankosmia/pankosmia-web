@@ -50,6 +50,7 @@ pub fn gitea_user_remote_repos(
                     let latest = &json_record["catalog"]["latest"];
                     records.push(RemoteRepoRecord {
                         name: json_record["name"].as_str().unwrap().to_string(),
+                        title: json_record["title"].as_str().unwrap().to_string(),
                         abbreviation: json_record["abbreviation"].as_str().unwrap().to_string(),
                         description: json_record["description"].as_str().unwrap().to_string(),
                         flavor: json_record["flavor"].as_str().unwrap().to_string(),
@@ -89,6 +90,7 @@ pub fn gitea_user_remote_repos(
                                         .as_str()
                                         .expect("identifier to str")
                                         .to_string()
+                                        .to_uppercase()
                                 })
                                 .collect(),
                             None => Vec::new(),

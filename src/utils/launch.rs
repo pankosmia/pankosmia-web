@@ -102,6 +102,7 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
         ])
         .mount("/api/gitea", routes![
             endpoints::gitea::gitea_remote_repos::gitea_remote_repos,
+            endpoints::gitea::gitea_remote_repo_search::gitea_remote_repo_search,
             endpoints::gitea::gitea_user_remote_repos::gitea_user_remote_repos,
             endpoints::gitea::get_gitea_endpoints::get_gitea_endpoints,
             endpoints::gitea::gitea_proxy_login::gitea_proxy_login,

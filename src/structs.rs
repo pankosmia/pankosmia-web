@@ -327,6 +327,7 @@ pub struct ClientConfigSection {
 #[derive(Serialize, Deserialize)]
 pub struct RemoteRepoRecord {
     pub name: String,
+    pub title: String,
     pub abbreviation: String,
     pub description: String,
     pub flavor: String,

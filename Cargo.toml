@@ -1,8 +1,8 @@
 [package]
+version = "0.25.3"
 rust-version = "1.100.1"
 name = "pankosmia_web"
 description = "A web server for pankosmia desktop applications"
-version = "0.25.2"
 edition = "2024"
 license = "MIT"
 homepage = "https://xenizo.fr"
