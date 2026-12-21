@@ -98,6 +98,7 @@ macro_rules! simple_i18n_helper {
 
 simple_i18n_helper!(not_ok_bad_repo_json_response, Status::BadRequest, "general", "bad_repo_or_ingredient_path");
 simple_i18n_helper!(not_ok_offline_json_response, Status::BadRequest, "general", "offline_mode");
+simple_i18n_helper!(not_ok_gitea_remote_not_ok_json_response, Status::BadGateway, "gitea", "remote_not_ok");
 simple_i18n_helper!(not_ok_ffmpeg_not_found_json_response, Status::InternalServerError, "audio", "ffmpeg_not_found");
 
 

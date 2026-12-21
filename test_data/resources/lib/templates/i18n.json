@@ -472,6 +472,11 @@
         "fr": "Impossible de fournir la réponse du serveur Gitea sous forme de chaîne JSON : {}",
         "es": "No se pudo servir la respuesta del servidor Gitea como cadena JSON: {}"
       },
+      "remote_not_ok": {
+        "en": "Not ok response from remote server",
+        "fr": "Réponse non valide du serveur distant",
+        "es": "Respuesta no válida del servidor remoto"
+      },
       "server_read_error": {
         "en": "Could not read from Gitea server: {}",
         "fr": "Impossible de lire depuis le serveur Gitea : {}",
