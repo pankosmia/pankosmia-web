@@ -13,9 +13,9 @@ use serde_json::Value;
 use std::sync::atomic::Ordering;
 use urlencoding::encode;
 
-/// *`GET /users?<searchstring>`*
+/// *`GET /users?<query>`*
 ///
-/// Typically mounted as **`/api/gitea/<gitea_server>?<search_string>`**
+/// Typically mounted as **`/api/gitea/<gitea_server>?<query>`**
 ///
 /// Returns an array of zero or more objects describing matched users.
 ///
@@ -28,20 +28,20 @@ use urlencoding::encode;
 /// ]
 /// ```
 
-#[get("/users/<gitea_server>?<search_string>")]
+#[get("/users/<gitea_server>?<query>")]
 pub fn gitea_users(
     state: &State<AppSettings>,
     gitea_server: &str,
-    search_string: &str,
+    query: &str,
 ) -> status::Custom<(ContentType, String)> {
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
         return not_ok_offline_json_response(state);
     }
-    if search_string.len() < 2 {
+    if query.len() < 2 {
         let empty_result = json!([]);
         return ok_json_response(serde_json::to_string(&empty_result).unwrap());
     }
-    let encoded_query = encode(search_string);
+    let encoded_query: std::borrow::Cow<'_, str> = encode(query);
     let gitea_path = format!(
         "https://{}/api/v1/users/search?q={}",
         gitea_server, encoded_query

@@ -8,6 +8,7 @@ use rocket::http::{ContentType, Status};
 use rocket::response::status;
 use serde_json::Value;
 use std::sync::atomic::Ordering;
+use urlencoding::encode;
 
 /// *`GET /remote-repo-search/<gitea_server>?<query>`*
 ///
@@ -40,7 +41,8 @@ pub fn gitea_remote_repo_search(
     if !NET_IS_ENABLED.load(Ordering::Relaxed) {
         return not_ok_offline_json_response(state);
     }
-    let gitea_path = format!("https://{}/api/v1/repos/search?q={}&limit=100&page=1", gitea_server, query);
+    let encoded_query: std::borrow::Cow<'_, str> = encode(query);
+    let gitea_path = format!("https://{}/api/v1/repos/search?q={}&limit=100&page=1", gitea_server, encoded_query);
     match ureq::get(gitea_path.as_str()).call() {
         Ok(r) => match r.into_body().read_json::<Value>() {
             Ok(j) => {
