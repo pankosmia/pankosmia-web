@@ -1,6 +1,4 @@
 use rocket::fs::TempFile;
-use rocket::http::ContentType;
-use rocket::response::{status, Redirect};
 use rocket::{FromForm, Responder};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -72,13 +70,6 @@ pub struct Typography {
     pub features: BTreeMap<String, Vec<TypographyFeature>>,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
-pub struct AuthRequest {
-    pub code: String,
-    pub redirect_uri: String,
-    pub timestamp: std::time::SystemTime,
-}
-
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ProjectIdentifier {
     pub source: String,
@@ -101,7 +92,6 @@ pub struct AppSettings {
     pub languages: Mutex<Vec<String>>,
     pub gitea_endpoints: BTreeMap<String, String>,
     pub auth_tokens: Mutex<BTreeMap<String, String>>,
-    pub auth_requests: Mutex<BTreeMap<String, AuthRequest>>,
     pub bcv: Mutex<Bcv>,
     pub snippet: Mutex<Option<String>>,
     pub word: Mutex<Option<SelectedWord>>,
@@ -192,12 +182,6 @@ pub struct EditMetadataRecord {
     pub language_name: Option<String>,
     pub script_direction: String,
     pub copyright: String
-}
-
-#[derive(Responder)]
-pub enum ContentOrRedirect {
-    Content(status::Custom<(ContentType, String)>),
-    Redirect(Redirect),
 }
 
 #[derive(FromForm, Deserialize, Serialize, Debug)]

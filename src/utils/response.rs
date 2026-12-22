@@ -121,7 +121,6 @@ i18n_helper!(not_ok_repo_not_found_json_response, "general", "repo_not_found");
 i18n_helper!(not_ok_directory_read_error_json_response, "general", "directory_read_error");
 i18n_helper!(not_ok_target_parent_dirs_create_error_json_response, "general", "target_parent_dirs_create_error");
 i18n_helper!(not_ok_content_dirs_create_error_json_response, "general", "content_dirs_create_error");
-i18n_helper!(not_ok_unknown_endpoint_name_json_response, "general", "unknown_endpoint_name");
 i18n_helper!(not_ok_metadata_parse_error_json_response, "general", "metadata_parse_error");
 i18n_helper!(not_ok_metadata_load_error_json_response, "general", "metadata_load_error");
 i18n_helper!(not_ok_burrito_metadata_shape_error_json_response, "general", "burrito_metadata_shape_error");

@@ -113,16 +113,6 @@
         "fr": "Les paramètres de développement ne sont pas un objet JSON",
         "es": "La configuración de desarrollo no es un objeto JSON"
       },
-      "no_auth_request": {
-        "en": "No auth request record found for {}",
-        "fr": "Aucun enregistrement de demande d'authentification trouvé pour {}",
-        "es": "No se encontró ningún registro de solicitud de autenticación para {}"
-      },
-      "invalid_client_code": {
-        "en": "Invalid client code for {}",
-        "fr": "Code client invalide pour {}",
-        "es": "Código de cliente no válido para {}"
-      },
       "language_settings_parse_error": {
         "en": "Could not parse language settings as JSON array: {}",
         "fr": "Impossible d'analyser les paramètres de langue en tant que tableau JSON : {}",
@@ -501,21 +491,6 @@
         "en": "Could not read from Gitea server: {}",
         "fr": "Impossible de lire depuis le serveur Gitea : {}",
         "es": "No se pudo leer del servidor Gitea: {}"
-      },
-      "proxy_error": {
-        "en": "Error from proxy {}: {}",
-        "fr": "Erreur du proxy {} : {}",
-        "es": "Error del proxy {}: {}"
-      },
-      "proxy_record_not_found": {
-        "en": "Could not find record for proxy '{}'",
-        "fr": "Impossible de trouver l'enregistrement du proxy '{}'",
-        "es": "No se pudo encontrar el registro del proxy '{}'"
-      },
-      "proxy_logout_error": {
-        "en": "Error on logout from proxy {}: {}",
-        "fr": "Erreur lors de la déconnexion du proxy {} : {}",
-        "es": "Error al cerrar sesión en el proxy {}: {}"
       }
     },
     "burrito": {
@@ -806,11 +781,6 @@
         "fr": "Impossible de créer les dossiers de contenu local : {}",
         "es": "No se pudieron crear los directorios de contenido local: {}"
       },
-      "unknown_endpoint_name": {
-        "en": "Unknown Gitea endpoint name: {}",
-        "fr": "Nom de point d'accès Gitea inconnu : {}",
-        "es": "Nombre de endpoint de Gitea desconocido: {}"
-      },
       "metadata_parse_error": {
         "en": "Could not parse metadata: {}",
         "fr": "Impossible d'analyser les métadonnées : {}",
@@ -975,33 +945,6 @@
         "en": "Bad path: {}",
         "fr": "Mauvais chemin : {}",
         "es": "Ruta incorrecta: {}"
-      }
-    },
-    "llm": {
-      "model_not_found": {
-        "en": "Could not find model '{}'",
-        "fr": "Impossible de trouver le modèle '{}'",
-        "es": "No se pudo encontrar el modelo '{}'"
-      },
-      "tokenizer_not_found": {
-        "en": "Could not find tokenizer at '{}'",
-        "fr": "Impossible de trouver le tokeniseur à '{}'",
-        "es": "No se pudo encontrar el tokenizador en '{}'"
-      },
-      "model_load_error": {
-        "en": "Could not load model: '{}'",
-        "fr": "Impossible de charger le modèle : '{}'",
-        "es": "No se pudo cargar el modelo: '{}'"
-      },
-      "tokenizer_load_error": {
-        "en": "Could not load tokenizer: '{}'",
-        "fr": "Impossible de charger le tokeniseur : '{}'",
-        "es": "No se pudo cargar el tokenizador: '{}'"
-      },
-      "prompt_failed": {
-        "en": "Prompt processing failed: '{}'",
-        "fr": "Échec du traitement de la requête : '{}'",
-        "es": "Falló el procesamiento del prompt: '{}'"
       }
     },
     "system": {

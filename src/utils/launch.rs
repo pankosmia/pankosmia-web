@@ -43,7 +43,6 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
             routes![
                 endpoints::settings::get_languages::get_languages,
                 endpoints::settings::post_languages::post_languages,
-                endpoints::settings::get_new_auth_token::get_new_auth_token,
                 endpoints::settings::get_typography::get_typography,
                 endpoints::settings::post_typography::post_typography,
                 endpoints::settings::post_typography_feature::post_typography_feature,
@@ -253,7 +252,6 @@ pub(crate) fn add_app_settings(
             Value::Object(v) => Mutex::new(serde_json::from_value(Value::Object(v)).unwrap()),
             _ => Mutex::new(BTreeMap::new()),
         },
-        auth_requests: Mutex::new(BTreeMap::new()),
         gitea_endpoints: match user_settings_json["gitea_endpoints"].clone() {
             Value::Object(v) => serde_json::from_value(Value::Object(v)).unwrap(),
             _ => BTreeMap::new(),
