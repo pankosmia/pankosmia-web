@@ -12,3 +12,4 @@ mod temp_file;
 mod gitea;
 mod settings;
 mod notifications;
+mod system_log;
