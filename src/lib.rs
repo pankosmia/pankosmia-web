@@ -315,7 +315,6 @@ pub fn rocket(launch_config: Value) -> Rocket<Build> {
         my_rocket,
         &repo_dir_path,
         &app_resources_dir_path,
-        &template_webfonts_dir_path,
         &working_dir_path,
         &user_settings_json,
         &app_state_json,

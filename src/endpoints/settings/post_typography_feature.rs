@@ -1,7 +1,7 @@
 use crate::structs::{AppSettings, Typography, TypographyFeature};
 use crate::utils::client::Clients;
 use crate::utils::files::{copy_and_customize_webfont_css2, write_user_settings};
-use crate::utils::paths::webfonts_path;
+use crate::utils::paths::{source_webfonts_path, webfonts_path};
 use crate::utils::response::{
     not_ok_i18n_json_response,
     not_ok_user_settings_write_error_json_response,
@@ -70,7 +70,8 @@ pub fn post_typography_feature(
                     }
                 }
                 let working_dir = state.working_dir.clone();
-                let src_webfonts_dir = state.webfont_dir.clone();
+                let app_resources_dir = state.app_resources_dir.clone();
+                let src_webfonts_dir = source_webfonts_path(&app_resources_dir);
                 let target_webfonts_dir = webfonts_path(&working_dir);
                 match copy_and_customize_webfont_css2(
                     &src_webfonts_dir,
