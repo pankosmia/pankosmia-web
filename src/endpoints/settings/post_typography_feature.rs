@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 ///
 /// Typically mounted as **`/api/settings//typography-feature/<font_name>/<feature>/<value>`**
 ///
-/// Sets the value of a font feature. Currently silently ignores unknown fonts and fields.
+/// Sets the value of a font feature. Returns 404 for an unknown font or an unknown feature of a known font.
 #[allow(irrefutable_let_patterns)]
 #[post("/typography-feature/<font_name>/<feature>/<new_value>")]
 pub fn post_typography_feature(
@@ -29,6 +29,28 @@ pub fn post_typography_feature(
     new_value: u8,
 ) -> status::Custom<(ContentType, String)> {
     if let mut typo_inner = state.typography.lock().unwrap() {
+        match typo_inner.features.get(font_name) {
+            None => {
+                return not_ok_i18n_json_response(
+                    state,
+                    Status::NotFound,
+                    "settings",
+                    "unknown_typography_font",
+                    vec![font_name.to_string()],
+                );
+            }
+            Some(font_features) => {
+                if !font_features.iter().any(|f| f.key == feature) {
+                    return not_ok_i18n_json_response(
+                        state,
+                        Status::NotFound,
+                        "settings",
+                        "unknown_typography_feature",
+                        vec![feature.to_string(), font_name.to_string()],
+                    );
+                }
+            }
+        }
         let mut new_font_fields = BTreeMap::new();
         for (font_key, font_value) in &mut typo_inner.features {
             if font_key == font_name {

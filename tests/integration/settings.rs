@@ -215,3 +215,102 @@ fn dev_setting_values_are_stored_as_strings() {
     }
     assert_eq!(get_os(&client), json!("{\"a\":1}"));
 }
+
+const GENTIUM_CSS: &str = "./test_data/working/webfonts/pankosmia-Gentium.css";
+
+fn post_typography_feature(client: &Client, font: &str, feature: &str, value: u8) -> Status {
+    client
+        .post(format!(
+            "/api/settings/typography-feature/{}/{}/{}",
+            font, feature, value
+        ))
+        .dispatch()
+        .status()
+}
+
+fn gentium_css() -> String {
+    std::fs::read_to_string(GENTIUM_CSS).expect("read working Gentium css")
+}
+
+fn stored_feature_value(font: &str, feature: &str) -> Value {
+    read_user_settings_file()["typography"]["features"][font]
+        .as_array()
+        .expect("font features as array")
+        .iter()
+        .find(|f| f["key"] == feature)
+        .unwrap_or_else(|| panic!("feature {} not found", feature))["value"]
+        .clone()
+}
+
+#[test]
+#[serial]
+fn typography_feature_updates_working_css_and_settings() {
+    let client = make_client();
+    assert_eq!(post_typography_feature(&client, "Gentium", "smcp", 0), Status::Ok);
+    assert!(gentium_css().contains("\"smcp\" 0"));
+
+    assert_eq!(post_typography_feature(&client, "Gentium", "smcp", 1), Status::Ok);
+    let css = gentium_css();
+    assert!(css.contains("\"smcp\" 1"), "{}", css);
+    assert!(css.contains("\"c2sc\" 0"), "other features unchanged: {}", css);
+    assert_eq!(stored_feature_value("Gentium", "smcp"), json!(1));
+
+    assert_eq!(post_typography_feature(&client, "Gentium", "smcp", 0), Status::Ok);
+    assert!(gentium_css().contains("\"smcp\" 0"));
+    assert_eq!(stored_feature_value("Gentium", "smcp"), json!(0));
+}
+
+#[test]
+#[serial]
+fn typography_feature_change_persists_across_restart() {
+    let client = make_client();
+    assert_eq!(post_typography_feature(&client, "Gentium", "c2sc", 1), Status::Ok);
+    drop(client);
+    let _restarted = restarted_client();
+    assert_eq!(stored_feature_value("Gentium", "c2sc"), json!(1));
+    assert!(gentium_css().contains("\"c2sc\" 1"));
+}
+
+#[test]
+#[serial]
+fn typography_feature_rejects_unknown_feature_and_font() {
+    let client = make_client();
+    assert_eq!(post_typography_feature(&client, "Gentium", "smcp", 1), Status::Ok);
+    let before = gentium_css();
+    let settings_before = read_user_settings_file();
+    for (font, feature, reason) in [
+        ("Gentium", "nope", "Unknown typography feature 'nope' for font 'Gentium'"),
+        ("NoSuchFont", "smcp", "Unknown typography font: NoSuchFont"),
+    ] {
+        let response = client
+            .post(format!("/api/settings/typography-feature/{}/{}/1", font, feature))
+            .dispatch();
+        assert_eq!(response.status(), Status::NotFound, "{} {}", font, feature);
+        let body = json_body(response);
+        assert_eq!(body["is_good"], false);
+        assert_eq!(body["reason"], reason);
+    }
+    assert_eq!(gentium_css(), before);
+    assert_eq!(read_user_settings_file(), settings_before);
+}
+
+#[test]
+#[serial]
+fn typography_feature_rejects_bad_value() {
+    let client = make_client();
+    assert_eq!(post_typography_feature(&client, "Gentium", "smcp", 1), Status::Ok);
+    let before = gentium_css();
+    let path = "/api/settings/typography-feature/Gentium/smcp/notanumber";
+    assert_ne!(client.post(path).dispatch().status(), Status::Ok);
+    assert_eq!(gentium_css(), before);
+}
+
+#[test]
+#[serial]
+fn typography_feature_css_is_rewritten_in_valid_format_at_startup() {
+    let client = make_client();
+    let css = gentium_css();
+    assert!(css.contains("\"smcp\" 0"), "{}", css);
+    assert!(!css.contains("\"smcp\": 0"), "{}", css);
+    drop(client);
+}
