@@ -158,3 +158,25 @@ async fn language_changes_are_notified() {
     post_ok(&client, "/api/settings/languages/en/fr").await;
     sse.wait_for("languages", "en/fr").await;
 }
+
+#[rocket::async_test]
+#[serial]
+async fn typography_changes_are_notified() {
+    let client = make_async_client().await;
+    all_disabled(&client).await;
+    post_ok(&client, "/api/settings/typography/firstFonts/small/ltr").await;
+    let mut sse = Sse::open(&client).await;
+    sse.wait_for("typography", "firstFonts--small--ltr").await;
+
+    post_ok(&client, "/api/settings/typography/secondFonts/x-large/rtl").await;
+    sse.wait_for("misc", "info--3--typography--change").await;
+    sse.wait_for("typography", "secondFonts--x-large--rtl").await;
+
+    let response = client
+        .post("/api/settings/typography/thirdFonts/huge/ltr")
+        .dispatch()
+        .await;
+    assert_eq!(response.status(), Status::BadRequest);
+    post_ok(&client, "/api/settings/typography/fourthFonts/medium/ltr").await;
+    sse.wait_for("typography", "fourthFonts--medium--ltr").await;
+}

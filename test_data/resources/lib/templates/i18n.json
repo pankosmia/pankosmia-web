@@ -83,6 +83,21 @@
         "fr": "Mauvais code de langue : {}",
         "es": "Código de idioma incorrecto: {}"
       },
+      "bad_typography_font_set": {
+        "en": "Bad font set name: {}",
+        "fr": "Mauvais nom d'ensemble de polices : {}",
+        "es": "Nombre de conjunto de fuentes incorrecto: {}"
+      },
+      "bad_typography_size": {
+        "en": "Bad typography size: {}",
+        "fr": "Mauvaise taille de typographie : {}",
+        "es": "Tamaño de tipografía incorrecto: {}"
+      },
+      "bad_typography_direction": {
+        "en": "Bad typography direction: {}",
+        "fr": "Mauvaise direction de typographie : {}",
+        "es": "Dirección de tipografía incorrecta: {}"
+      },
       "css_rewrite_error": {
         "en": "Could not rewrite CSS: {}",
         "fr": "Impossible de réécrire le CSS : {}",
