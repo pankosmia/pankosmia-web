@@ -93,3 +93,9 @@ pub(crate) fn read_app_state_file() -> Value {
     let file = File::open("./test_data/working/app_state.json").expect("open app_state.json");
     serde_json::from_reader(BufReader::new(file)).expect("app_state.json as json")
 }
+
+/// The user_settings.json file in the test working dir
+pub(crate) fn read_user_settings_file() -> Value {
+    let file = File::open("./test_data/working/user_settings.json").expect("open user_settings.json");
+    serde_json::from_reader(BufReader::new(file)).expect("user_settings.json as json")
+}

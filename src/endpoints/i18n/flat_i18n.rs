@@ -1,4 +1,4 @@
-use crate::utils::i18n::i18n_object_entries;
+use crate::utils::i18n::{i18n_object_entries, languages_with_english_fallback};
 use crate::structs::AppSettings;
 use crate::utils::files::load_json;
 use crate::utils::paths::{i18n_path};
@@ -64,7 +64,7 @@ pub async fn flat_i18n(
                     vec!["i18n.json is not a JSON object".to_string()],
                 );
             };
-            let languages = state.languages.lock().unwrap().clone();
+            let languages = languages_with_english_fallback(state);
             let mut flat = Map::new();
             for (i18n_type, subtypes) in root {
                 // println!("{}", i18n_type);

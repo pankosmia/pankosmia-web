@@ -164,6 +164,31 @@ fn flat_uses_language_preferences() {
 
 #[test]
 #[serial]
+fn flat_and_negotiated_fall_back_to_english_when_not_in_languages() {
+    let client = client_with_sample();
+    set_languages(&client, "fr");
+    assert_eq!(
+        get_json(&client, "/api/i18n/flat"),
+        json!({
+            "alpha:one:hello": "Bonjour",
+            "alpha:one:bye": "Bye",
+            "alpha:two:only_fr": "Seulement",
+            "beta:one:hello": "Hi"
+        })
+    );
+    let negotiated = get_json(&client, "/api/i18n/negotiated");
+    assert_eq!(negotiated["alpha"]["one"]["hello"]["translation"], "Bonjour");
+    assert_eq!(negotiated["alpha"]["one"]["bye"]["translation"], "Bye");
+    assert_eq!(negotiated["beta"]["one"]["hello"]["translation"], "Hi");
+    set_languages(&client, "es/fr");
+    let flat = get_json(&client, "/api/i18n/flat");
+    assert_eq!(flat["beta:one:hello"], "Hola");
+    assert_eq!(flat["alpha:one:hello"], "Bonjour");
+    assert_eq!(flat["alpha:one:bye"], "Bye");
+}
+
+#[test]
+#[serial]
 fn flat_filters() {
     let client = client_with_sample();
     assert_eq!(
