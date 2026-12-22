@@ -848,6 +848,11 @@
         "fr": "Fichier image non trouvé : {}",
         "es": "Archivo de imagen no encontrado: {}"
       },
+      "video_content_not_found": {
+        "en": "Video content not found: {} ({})",
+        "fr": "Contenu vidéo non trouvé : {} ({})",
+        "es": "Contenido de vídeo no encontrado: {} ({})"
+      },
       "video_create_error": {
         "en": "Failed to create video: {}",
         "fr": "Échec de création de la vidéo : {}",

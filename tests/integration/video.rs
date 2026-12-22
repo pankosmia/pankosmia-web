@@ -161,3 +161,28 @@ fn obs_story_reports_missing_repo() {
     assert_eq!(status, Status::NotFound);
     assert_eq!(body["is_good"], false);
 }
+
+#[test]
+#[serial]
+fn obs_story_reports_missing_video_content() {
+    require_ffmpeg!();
+    let client = obs_client(true);
+    let (status, body) = obs_story(&client, json!({"story_n": 1}));
+    assert_eq!(status, Status::NotFound);
+    assert_eq!(body["is_good"], false);
+    assert_eq!(body["reason_key"], "video_content_not_found");
+}
+
+#[test]
+#[serial]
+fn obs_story_reports_failure_when_no_video_is_created() {
+    require_ffmpeg!();
+    let client = obs_client(true);
+    // No paragraph videos, so there is nothing to join
+    fs::create_dir_all(video_path("")).unwrap();
+    let (status, body) = obs_story(&client, json!({"story_n": 1}));
+    assert_eq!(status, Status::InternalServerError);
+    assert_eq!(body["is_good"], false);
+    assert_eq!(body["reason_key"], "video_create_error");
+    assert!(!Path::new(&video_path("obs-story-1.mp4")).exists());
+}
