@@ -11,3 +11,36 @@
   -moz-font-font-feature-settings: %%FONTFEATURES%%;
   -webkit-font-feature-settings: %%FONTFEATURES%%;
 }
+
+/* italic */
+@font-face {
+  font-family: 'Pankosmia-Gentium';
+  font-style: italic;
+  font-weight: normal; /* 400 Normal (Regular) */
+  src: url(./gentium/Gentium-Italic.woff2);
+  font-feature-settings: %%FONTFEATURES%%;
+  -moz-font-font-feature-settings: %%FONTFEATURES%%;
+  -webkit-font-feature-settings: %%FONTFEATURES%%;
+}
+
+/* bold */
+@font-face {
+  font-family: 'Pankosmia-Gentium';
+  font-style: normal;
+  font-weight: bold; /* 700 */
+  src: url(./gentium/Gentium-Bold.woff2);
+  font-feature-settings: %%FONTFEATURES%%;
+  -moz-font-font-feature-settings: %%FONTFEATURES%%;
+  -webkit-font-feature-settings: %%FONTFEATURES%%;
+}
+
+/* bold italic */
+@font-face {
+  font-family: 'Pankosmia-Gentium';
+  font-style: italic;
+  font-weight: bold; /* 700 */
+  src: url(./gentium/Gentium-BoldItalic.woff2);
+  font-feature-settings: %%FONTFEATURES%%;
+  -moz-font-font-feature-settings: %%FONTFEATURES%%;
+  -webkit-font-feature-settings: %%FONTFEATURES%%;
+}
