@@ -19,7 +19,7 @@ use std::path::PathBuf;
 ///
 /// Sets UI languages, in order of preference. At least one language is required.
 ///
-/// If `en` is not in the list it is added at the end as a fallback, since all terms have English i18n.
+/// The list is stored as given. The i18n endpoints fall back to `en` if it is not in the list.
 #[post("/languages/<languages..>")]
 pub fn post_languages(
     state: &State<AppSettings>,
@@ -56,10 +56,6 @@ pub fn post_languages(
                 )
             }
         }
-    }
-    let mut language_vec = language_vec;
-    if !language_vec.contains(&"en".to_string()) {
-        language_vec.push("en".to_string());
     }
     *state.languages.lock().unwrap() = language_vec;
     match write_user_settings(&state, &clients) {

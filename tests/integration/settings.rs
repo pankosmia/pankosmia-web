@@ -40,12 +40,12 @@ fn post_keeps_order_when_english_is_present() {
 
 #[test]
 #[serial]
-fn post_appends_english_when_missing() {
+fn post_does_not_add_english() {
     let client = make_client();
     assert_eq!(post_languages(&client, "/fr"), Status::Ok);
-    assert_eq!(get_languages(&client), json!(["fr", "en"]));
+    assert_eq!(get_languages(&client), json!(["fr"]));
     assert_eq!(post_languages(&client, "/fr/es"), Status::Ok);
-    assert_eq!(get_languages(&client), json!(["fr", "es", "en"]));
+    assert_eq!(get_languages(&client), json!(["fr", "es"]));
     assert_eq!(post_languages(&client, "/en"), Status::Ok);
     assert_eq!(get_languages(&client), json!(["en"]));
 }
@@ -57,7 +57,7 @@ fn post_without_languages_is_rejected_and_keeps_existing() {
     assert_eq!(post_languages(&client, "/es"), Status::Ok);
     assert_eq!(post_languages(&client, ""), Status::BadRequest);
     assert_eq!(post_languages(&client, "/"), Status::BadRequest);
-    assert_eq!(get_languages(&client), json!(["es", "en"]));
+    assert_eq!(get_languages(&client), json!(["es"]));
 }
 
 #[test]
@@ -67,7 +67,7 @@ fn post_with_bad_language_code_is_rejected() {
     assert_eq!(post_languages(&client, "/fr"), Status::Ok);
     assert_eq!(post_languages(&client, "/fr/EN"), Status::BadRequest);
     assert_eq!(post_languages(&client, "/f"), Status::BadRequest);
-    assert_eq!(get_languages(&client), json!(["fr", "en"]));
+    assert_eq!(get_languages(&client), json!(["fr"]));
 }
 
 #[test]
@@ -75,8 +75,8 @@ fn post_with_bad_language_code_is_rejected() {
 fn languages_are_stored_in_user_settings_and_survive_restart() {
     let client = make_client();
     assert_eq!(post_languages(&client, "/es/fr"), Status::Ok);
-    assert_eq!(read_user_settings_file()["languages"], json!(["es", "fr", "en"]));
+    assert_eq!(read_user_settings_file()["languages"], json!(["es", "fr"]));
     drop(client);
     let restarted = restarted_client();
-    assert_eq!(get_languages(&restarted), json!(["es", "fr", "en"]));
+    assert_eq!(get_languages(&restarted), json!(["es", "fr"]));
 }

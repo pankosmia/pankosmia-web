@@ -1,12 +1,22 @@
 use crate::structs::AppSettings;
 
+/// The user's languages in order of preference, with "en" added at the end if not specified,
+/// since all terms are expected to have English i18n.
+pub(crate) fn languages_with_english_fallback(app_settings: &AppSettings) -> Vec<String> {
+    let mut languages = app_settings.languages.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    if !languages.iter().any(|l| l == "en") {
+        languages.push("en".to_string());
+    }
+    languages
+}
+
 pub(crate) fn do_i18n(app_settings: &AppSettings, category: &str, key: &str, substitutions: Vec<String>) -> (bool, String, String) {
     let mut res = (false, key.to_string(), key.to_string());
     let i18n = &app_settings.i18n;
     let full_key = format!("{}--{}", &category, &key);
     if i18n.contains_key(&full_key) {
             let key_i18n = &i18n[&full_key].clone();
-            let languages = app_settings.languages.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            let languages = languages_with_english_fallback(app_settings);
             for language in languages {
                 if key_i18n.contains_key(&language) {
                     let mut localized = key_i18n[&language].clone();
