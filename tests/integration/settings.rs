@@ -1,4 +1,4 @@
-use crate::common::{json_body, make_client, restarted_client, read_user_settings_file};
+use crate::common::{json_body, make_client, read_user_settings_file, restarted_client};
 
 use rocket::http::Status;
 use rocket::local::blocking::Client;
@@ -79,4 +79,84 @@ fn languages_are_stored_in_user_settings_and_survive_restart() {
     drop(client);
     let restarted = restarted_client();
     assert_eq!(get_languages(&restarted), json!(["es", "fr"]));
+}
+
+fn get_typography(client: &Client) -> Value {
+    let response = client.get("/api/settings/typography").dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    json_body(response)
+}
+
+fn post_typography(client: &Client, font_set: &str, size: &str, direction: &str) -> Status {
+    client
+        .post(format!(
+            "/api/settings/typography/{}/{}/{}",
+            font_set, size, direction
+        ))
+        .dispatch()
+        .status()
+}
+
+#[test]
+#[serial]
+fn typography_post_then_get_round_trip() {
+    let client = make_client();
+    let initial = get_typography(&client);
+    assert_eq!(initial["size"], "medium");
+    assert_eq!(initial["direction"], "ltr");
+    assert!(initial["features"].is_object());
+    assert_eq!(post_typography(&client, "fonts-Pankosmia-Gentium", "x-large", "rtl"), Status::Ok);
+    let updated = get_typography(&client);
+    assert_eq!(updated["font_set"], "fonts-Pankosmia-Gentium");
+    assert_eq!(updated["size"], "x-large");
+    assert_eq!(updated["direction"], "rtl");
+    assert_eq!(updated["features"], initial["features"]);
+    assert_eq!(read_user_settings_file()["typography"]["size"], "x-large");
+}
+
+#[test]
+#[serial]
+fn typography_accepts_all_allowed_sizes_and_directions() {
+    let client = make_client();
+    for size in ["x-small", "small", "medium", "large", "x-large"] {
+        for direction in ["ltr", "rtl"] {
+            assert_eq!(post_typography(&client, "myFonts", size, direction), Status::Ok);
+            let typography = get_typography(&client);
+            assert_eq!(typography["size"], size);
+            assert_eq!(typography["direction"], direction);
+        }
+    }
+}
+
+#[test]
+#[serial]
+fn typography_rejects_invalid_values_and_keeps_existing() {
+    let client = make_client();
+    assert_eq!(post_typography(&client, "goodFonts", "small", "rtl"), Status::Ok);
+    let expected = get_typography(&client);
+    let bad = [
+        ("goodFonts", "xx-large", "ltr"),
+        ("goodFonts", "xxx-large", "ltr"),
+        ("goodFonts", "larger", "ltr"),
+        ("goodFonts", "12px", "ltr"),
+        ("goodFonts", "Large", "ltr"),
+        ("goodFonts", "large", "up"),
+        ("goodFonts", "large", "RTL"),
+        ("1fonts", "large", "ltr"),
+        ("bad--fonts", "large", "ltr"),
+        ("--fonts", "large", "ltr"),
+        ("bad%20fonts", "large", "ltr"),
+        ("bad.fonts", "large", "ltr"),
+    ];
+    for (font_set, size, direction) in bad {
+        assert_eq!(
+            post_typography(&client, font_set, size, direction),
+            Status::BadRequest,
+            "{} {} {}",
+            font_set,
+            size,
+            direction
+        );
+    }
+    assert_eq!(get_typography(&client), expected);
 }
