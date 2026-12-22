@@ -160,3 +160,58 @@ fn typography_rejects_invalid_values_and_keeps_existing() {
     }
     assert_eq!(get_typography(&client), expected);
 }
+
+fn get_os(client: &Client) -> Value {
+    let response = client.get("/api/version").dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    json_body(response)["os"].clone()
+}
+
+#[test]
+#[serial]
+fn dev_setting_force_os_set_and_clear() {
+    let client = make_client();
+    let real_os = get_os(&client);
+    let response = client.post("/api/settings/dev-setting/force_os/android").dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    assert_eq!(json_body(response)["is_good"], true);
+    assert_eq!(get_os(&client), json!("android"));
+    assert_eq!(
+        client.post("/api/settings/dev-setting/force_os/windows").dispatch().status(),
+        Status::Ok
+    );
+    assert_eq!(get_os(&client), json!("windows"));
+    let response = client.post("/api/settings/dev-setting/force_os").dispatch();
+    assert_eq!(response.status(), Status::Ok);
+    assert_eq!(json_body(response)["is_good"], true);
+    assert_eq!(get_os(&client), real_os);
+}
+
+#[test]
+#[serial]
+fn dev_setting_unknown_key_is_a_localised_error() {
+    let client = make_client();
+    for path in [
+        "/api/settings/dev-setting/no_such_key/value",
+        "/api/settings/dev-setting/no_such_key",
+    ] {
+        let response = client.post(path).dispatch();
+        assert_eq!(response.status(), Status::BadRequest, "{}", path);
+        let body = json_body(response);
+        assert_eq!(body["is_good"], false);
+        assert_eq!(body["reason"], "Dev setting 'no_such_key' not found");
+    }
+    assert_eq!(get_os(&client), json!(std::env::consts::OS));
+}
+
+#[test]
+#[serial]
+fn dev_setting_values_are_stored_as_strings() {
+    let client = make_client();
+    for value in ["123", "true", "null", "%7B%22a%22%3A1%7D"] {
+        let path = format!("/api/settings/dev-setting/force_os/{}", value);
+        assert_eq!(client.post(path).dispatch().status(), Status::Ok);
+        assert!(get_os(&client).is_string(), "{}", value);
+    }
+    assert_eq!(get_os(&client), json!("{\"a\":1}"));
+}

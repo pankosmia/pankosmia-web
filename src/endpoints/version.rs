@@ -44,7 +44,7 @@ pub fn get_version(state: &State<AppSettings>) -> status::Custom<(ContentType, S
             }
         }
     }
-    let dev_settings = state.dev_settings.lock().expect("lock dev server");
+    let dev_settings = state.dev_settings.lock().unwrap_or_else(|e| e.into_inner());
     let json_value = json!({
         "os": dev_settings["force_os"].as_str().unwrap_or(consts::OS),
         "pkg_version": crate_version,
