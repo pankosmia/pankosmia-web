@@ -13,3 +13,4 @@ mod gitea;
 mod settings;
 mod notifications;
 mod system_log;
+mod system_shutdown;
