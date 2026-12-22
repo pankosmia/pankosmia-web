@@ -15,9 +15,11 @@ use std::path::PathBuf;
 
 /// *`POST /languages/<lang>/<lang>/...`*
 ///
-/// Typically mounted as **`/api/languages/<lang>/<lang>/...`**
+/// Typically mounted as **`/api/settings/languages/<lang>/<lang>/...`**
 ///
-/// Sets UI languages
+/// Sets UI languages, in order of preference. At least one language is required.
+///
+/// If `en` is not in the list it is added at the end as a fallback, since all terms have English i18n.
 #[post("/languages/<languages..>")]
 pub fn post_languages(
     state: &State<AppSettings>,
@@ -28,9 +30,10 @@ pub fn post_languages(
         .display()
         .to_string()
         .split(OS_SLASH)
+        .filter(|s| !s.is_empty())
         .map(|s| s.to_string())
         .collect();
-    if language_vec.len() == 0 {
+    if language_vec.is_empty() {
         return not_ok_i18n_json_response(
             state,
             Status::BadRequest,
@@ -53,6 +56,10 @@ pub fn post_languages(
                 )
             }
         }
+    }
+    let mut language_vec = language_vec;
+    if !language_vec.contains(&"en".to_string()) {
+        language_vec.push("en".to_string());
     }
     *state.languages.lock().unwrap() = language_vec;
     match write_user_settings(&state, &clients) {

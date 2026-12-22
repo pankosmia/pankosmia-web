@@ -10,3 +10,4 @@ mod i18n;
 mod navigation;
 mod temp_file;
 mod gitea;
+mod settings;
