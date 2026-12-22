@@ -11,6 +11,7 @@ use serial_test::serial;
 const SERVER: &str = "git.door43.org";
 const ORG: &str = "BurritoTruck";
 const REPO: &str = "fr_psle";
+const USER: &str = "markhowe";
 
 /// A client with the net enabled; the net is disabled again on drop
 /// so that other tests are not affected by the global net state.
@@ -132,5 +133,18 @@ fn orgs_includes_burrito_truck() {
             .any(|o| o == ORG),
         "{} not in orgs",
         ORG
+    );
+}
+
+#[test]
+#[serial]
+#[ignore = "requires network access to a remote Gitea server"]
+fn user_remote_repos_lists_user_repos() {
+    let client = OnlineClient::new();
+    let records = client.get_json(&format!("/api/gitea/user-remote-repos/{}/{}", SERVER, USER));
+    assert!(
+        !records.as_array().expect("records as array").is_empty(),
+        "no repos found for {}",
+        USER
     );
 }
