@@ -186,3 +186,28 @@ fn obs_story_reports_failure_when_no_video_is_created() {
     assert_eq!(body["reason_key"], "video_create_error");
     assert!(!Path::new(&video_path("obs-story-1.mp4")).exists());
 }
+
+#[test]
+#[serial]
+fn obs_story_joins_a_range_of_paragraphs() {
+    require_ffmpeg!();
+    let client = obs_client(true);
+    for paragraph in [1, 2] {
+        compile(&client, paragraph);
+        let (status, body) = obs_para(&client, json!({"story_n": 1, "para_n": paragraph}));
+        assert_eq!(status, Status::Ok, "{}", body);
+    }
+    let size = |name: &str| fs::metadata(video_path(name)).unwrap().len();
+    let mut sizes = Vec::new();
+    for range in [json!({"from_para_n": 1, "to_para_n": 1}), json!({"from_para_n": 2}), json!({})] {
+        let mut form = range.clone();
+        form["story_n"] = json!(1);
+        fs::remove_file(video_path("obs-story-1.mp4")).ok();
+        let (status, body) = obs_story(&client, form);
+        assert_eq!(status, Status::Ok, "{}: {}", range, body);
+        assert!(looks_like_mp4(&video_path("obs-story-1.mp4")), "{}", range);
+        sizes.push(size("obs-story-1.mp4"));
+    }
+    // Paragraph 1 only, paragraph 2 only and both paragraphs
+    assert!(sizes[2] > sizes[0] && sizes[2] > sizes[1], "{:?}", sizes);
+}

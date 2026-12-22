@@ -121,10 +121,10 @@ pub fn obs_story_video(
 		// Ajouter les inputs en arguments
 		let mut args: Vec<String> = Vec::new();
         let mut concat_args = String::new();
-		for (para_n, path) in video_map.iter() {
+		for (input_n, path) in video_map.values().enumerate() {
 			args.push("-i".to_string());
 			args.push(path.display().to_string());
-            concat_args.push_str(format!("[{}:v][{}:a]", para_n-1, para_n-1).as_str());
+            concat_args.push_str(format!("[{}:v][{}:a]", input_n, input_n).as_str());
 		}
 		args.push("-filter_complex".to_string());
 		args.push(format!("{}concat=n={}:v=1:a=1[v][a]", concat_args, video_map.len()));
