@@ -335,6 +335,20 @@ pub(crate) fn add_static_routes(
     my_rocket
 }
 
+/// Writes to stdout via `print!`, so that the output is captured by the test harness
+struct PrintWriter;
+
+impl std::io::Write for PrintWriter {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        print!("{}", String::from_utf8_lossy(buf));
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        std::io::stdout().flush()
+    }
+}
+
 pub(crate) fn add_logging(rocket_instance: Rocket<Build>, log_path: Option<String>, truncate_log: bool) -> Rocket<Build> {
     let logger = match log_path {
         Some(lp) => {
@@ -352,7 +366,7 @@ pub(crate) fn add_logging(rocket_instance: Rocket<Build>, log_path: Option<Strin
             slog::Logger::root(async_drain, o!())
         }
         None => {
-            let plain = PlainSyncDecorator::new(std::io::stdout());
+            let plain = PlainSyncDecorator::new(PrintWriter);
             Logger::root(FullFormat::new(plain).build().fuse(), o!())
         }
     };
