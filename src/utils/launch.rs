@@ -71,10 +71,6 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
             endpoints::temp_file::write_temp_file::write_temp_file,
             endpoints::temp_file::read_temp_file::read_temp_file_as_html
         ])
-        .mount("/api/llm", routes![
-            endpoints::llm::list_llm_models::list_llm_models,
-            endpoints::llm::post_rag_prompt::post_rag_prompt
-        ])
         .mount(
             "/api/i18n",
             routes![
@@ -104,10 +100,6 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
             endpoints::gitea::gitea_remote_repos::gitea_remote_repos,
             endpoints::gitea::gitea_remote_repo_search::gitea_remote_repo_search,
             endpoints::gitea::gitea_user_remote_repos::gitea_user_remote_repos,
-            endpoints::gitea::get_gitea_endpoints::get_gitea_endpoints,
-            endpoints::gitea::gitea_proxy_login::gitea_proxy_login,
-            endpoints::gitea::gitea_proxy_logout::gitea_proxy_logout,
-            endpoints::gitea::get_my_collaborators::get_my_collaborators,
             endpoints::gitea::gitea_remote_repo_branches::gitea_remote_repo_branches,
             endpoints::gitea::gitea_users::gitea_users,
             endpoints::gitea::gitea_orgs::gitea_orgs,
