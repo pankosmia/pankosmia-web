@@ -108,6 +108,11 @@
         "fr": "Paramètre de développement '{}' non trouvé",
         "es": "Configuración de desarrollo '{}' no encontrada"
       },
+      "dev_settings_not_object": {
+        "en": "Dev settings are not a JSON object",
+        "fr": "Les paramètres de développement ne sont pas un objet JSON",
+        "es": "La configuración de desarrollo no es un objeto JSON"
+      },
       "no_auth_request": {
         "en": "No auth request record found for {}",
         "fr": "Aucun enregistrement de demande d'authentification trouvé pour {}",
