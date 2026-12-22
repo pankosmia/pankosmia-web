@@ -7,17 +7,20 @@ use std::fs::{File, create_dir_all};
 use std::io::BufReader;
 use std::path::{Path, absolute};
 
+mod ffmpeg;
 mod git;
 mod ingredients;
 mod metadata;
 mod zip;
 
+pub(crate) use ffmpeg::*;
 pub(crate) use git::*;
 pub(crate) use ingredients::*;
 pub(crate) use metadata::*;
 pub(crate) use zip::*;
 
 pub(crate) const FR_PSLE: &str = "_local_/_local_/fr_psle";
+pub(crate) const FR_OBS: &str = "_local_/_local_/fr_obs";
 
 pub(crate) fn make_test_conf() -> Value {
     let conf_path = absolute("./test_data/test_config.json").unwrap();
