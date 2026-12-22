@@ -43,7 +43,6 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
             routes![
                 endpoints::settings::get_languages::get_languages,
                 endpoints::settings::post_languages::post_languages,
-                endpoints::settings::get_new_auth_token::get_new_auth_token,
                 endpoints::settings::get_typography::get_typography,
                 endpoints::settings::post_typography::post_typography,
                 endpoints::settings::post_typography_feature::post_typography_feature,
@@ -70,10 +69,6 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
             endpoints::temp_file::read_temp_file::read_temp_file,
             endpoints::temp_file::write_temp_file::write_temp_file,
             endpoints::temp_file::read_temp_file::read_temp_file_as_html
-        ])
-        .mount("/api/llm", routes![
-            endpoints::llm::list_llm_models::list_llm_models,
-            endpoints::llm::post_rag_prompt::post_rag_prompt
         ])
         .mount(
             "/api/i18n",
@@ -104,10 +99,6 @@ pub(crate) fn add_routes(rocket_instance: Rocket<Build>) -> Rocket<Build> {
             endpoints::gitea::gitea_remote_repos::gitea_remote_repos,
             endpoints::gitea::gitea_remote_repo_search::gitea_remote_repo_search,
             endpoints::gitea::gitea_user_remote_repos::gitea_user_remote_repos,
-            endpoints::gitea::get_gitea_endpoints::get_gitea_endpoints,
-            endpoints::gitea::gitea_proxy_login::gitea_proxy_login,
-            endpoints::gitea::gitea_proxy_logout::gitea_proxy_logout,
-            endpoints::gitea::get_my_collaborators::get_my_collaborators,
             endpoints::gitea::gitea_remote_repo_branches::gitea_remote_repo_branches,
             endpoints::gitea::gitea_users::gitea_users,
             endpoints::gitea::gitea_orgs::gitea_orgs,
@@ -261,7 +252,6 @@ pub(crate) fn add_app_settings(
             Value::Object(v) => Mutex::new(serde_json::from_value(Value::Object(v)).unwrap()),
             _ => Mutex::new(BTreeMap::new()),
         },
-        auth_requests: Mutex::new(BTreeMap::new()),
         gitea_endpoints: match user_settings_json["gitea_endpoints"].clone() {
             Value::Object(v) => serde_json::from_value(Value::Object(v)).unwrap(),
             _ => BTreeMap::new(),
