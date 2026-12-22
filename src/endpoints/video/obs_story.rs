@@ -3,7 +3,7 @@ use crate::structs::AppSettings;
 use crate::utils::paths::{check_path_components, join_path, repo_full_path, repo_ingredient_path};
 use crate::utils::response::{
     not_ok_bad_repo_json_response, not_ok_ffmpeg_not_found_json_response,
-    not_ok_repo_not_found_json_response, ok_ok_json_response,
+    not_ok_i18n_json_response, not_ok_repo_not_found_json_response, ok_ok_json_response,
 };
 use ffmpeg_sidecar::command::FfmpegCommand;
 use ffmpeg_sidecar::version::ffmpeg_version;
@@ -78,7 +78,19 @@ pub fn obs_story_video(
         let video_content_path = repo_ingredient_path(&repo_path, "video_content");
         // Créer un objet du type: {para_n: path}
         let mut video_map = BTreeMap::new();
-        for entry in std::fs::read_dir(&video_content_path).unwrap() {
+        let video_dir_entries = match std::fs::read_dir(&video_content_path) {
+            Ok(entries) => entries,
+            Err(e) => {
+                return not_ok_i18n_json_response(
+                    state,
+                    Status::NotFound,
+                    "video",
+                    "video_content_not_found",
+                    vec![video_content_path.to_string(), e.to_string()],
+                )
+            }
+        };
+        for entry in video_dir_entries {
             let entry = entry.unwrap();
             let path = entry.path();
             if path.is_file() && path.extension().unwrap() == "mp4" {
@@ -109,10 +121,10 @@ pub fn obs_story_video(
 		// Ajouter les inputs en arguments
 		let mut args: Vec<String> = Vec::new();
         let mut concat_args = String::new();
-		for (para_n, path) in video_map.iter() {
+		for (input_n, path) in video_map.values().enumerate() {
 			args.push("-i".to_string());
 			args.push(path.display().to_string());
-            concat_args.push_str(format!("[{}:v][{}:a]", para_n-1, para_n-1).as_str());
+            concat_args.push_str(format!("[{}:v][{}:a]", input_n, input_n).as_str());
 		}
 		args.push("-filter_complex".to_string());
 		args.push(format!("{}concat=n={}:v=1:a=1[v][a]", concat_args, video_map.len()));
@@ -130,13 +142,23 @@ pub fn obs_story_video(
 			.args(args_refs)
             .codec_video("libx264")
             .codec_audio("aac")
-            .output(video_path)
+            .output(&video_path)
             .spawn().unwrap()
             .iter().unwrap();
 
         video_writer.for_each(|_| {});
-        
-        ok_ok_json_response(state)
+
+        if Path::new(&video_path).exists() {
+            ok_ok_json_response(state)
+        } else {
+            not_ok_i18n_json_response(
+                state,
+                Status::InternalServerError,
+                "video",
+                "video_create_error",
+                vec![video_path.to_string()],
+            )
+        }
     } else {
         not_ok_bad_repo_json_response(state)
     }
