@@ -8,28 +8,60 @@ use std::fs;
 use std::path::{absolute, PathBuf};
 
 /// The desktop app keeps ffmpeg in `_assets/ffmpeg`, next to the working dir.
-/// This is outside the purged working dir, so it is removed on drop.
-struct BundledFfmpegDir(PathBuf);
+/// `_assets` is outside the purged working dir, so it is removed on drop.
+struct BundledFfmpegDir {
+    assets_dir: PathBuf,
+}
 
 impl BundledFfmpegDir {
     fn new() -> Self {
-        let dir = absolute("./test_data/_assets/ffmpeg").unwrap();
-        let _ = fs::remove_dir_all(&dir);
-        BundledFfmpegDir(dir)
+        let assets_dir = absolute("./test_data/_assets").unwrap();
+        let bundled = BundledFfmpegDir { assets_dir };
+        bundled.remove_assets_dir();
+        bundled
+    }
+
+    fn ffmpeg_dir(&self) -> PathBuf {
+        self.assets_dir.join("ffmpeg")
     }
 
     /// Creates a stub file, with parent dirs, relative to the ffmpeg dir
     fn add_file(&self, relative_path: &str) -> PathBuf {
-        let path = self.0.join(relative_path);
+        let path = self.ffmpeg_dir().join(relative_path);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(&path, b"stub").unwrap();
         path
+    }
+
+    /// Recursively deletes the assets dir, but only if it is exactly
+    /// `<cwd>/test_data/_assets` and is a real directory, not a symlink
+    fn remove_assets_dir(&self) {
+        let expected = std::env::current_dir()
+            .unwrap()
+            .join("test_data")
+            .join("_assets");
+        assert_eq!(self.assets_dir, expected, "refusing to delete unexpected path");
+        match fs::symlink_metadata(&self.assets_dir) {
+            Ok(meta) => {
+                assert!(
+                    meta.is_dir() && !meta.file_type().is_symlink(),
+                    "refusing to delete {:?}: not a plain directory",
+                    self.assets_dir
+                );
+                fs::remove_dir_all(&self.assets_dir).unwrap();
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => panic!("could not inspect {:?}: {}", self.assets_dir, e),
+        }
     }
 }
 
 impl Drop for BundledFfmpegDir {
     fn drop(&mut self) {
-        let _ = fs::remove_dir_all(self.0.parent().unwrap());
+        // Avoid a second panic (abort) if the safety check fails while unwinding
+        if !std::thread::panicking() {
+            self.remove_assets_dir();
+        }
     }
 }
 
@@ -66,7 +98,7 @@ fn ffmpeg_path_ignores_other_files_and_directories() {
     let bundled = BundledFfmpegDir::new();
     bundled.add_file("7.1.1/bin/ffprobe");
     bundled.add_file("7.1.1/ffmpeg.txt");
-    fs::create_dir_all(bundled.0.join("ffmpeg")).unwrap();
+    fs::create_dir_all(bundled.ffmpeg_dir()).unwrap();
     let client = make_client();
     assert_eq!(ffmpeg_path(&client), Value::Null);
 }
