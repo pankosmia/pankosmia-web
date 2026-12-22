@@ -268,32 +268,49 @@ fn typography_feature_change_persists_across_restart() {
     drop(client);
     let _restarted = restarted_client();
     assert_eq!(stored_feature_value("Gentium", "c2sc"), json!(1));
+    assert!(gentium_css().contains("\"c2sc\" 1"));
 }
 
 #[test]
 #[serial]
-fn typography_feature_ignores_unknown_feature() {
+fn typography_feature_rejects_unknown_feature_and_font() {
     let client = make_client();
     assert_eq!(post_typography_feature(&client, "Gentium", "smcp", 1), Status::Ok);
     let before = gentium_css();
-    assert_eq!(post_typography_feature(&client, "Gentium", "nope", 1), Status::Ok);
+    let settings_before = read_user_settings_file();
+    for (font, feature, reason) in [
+        ("Gentium", "nope", "Unknown typography feature 'nope' for font 'Gentium'"),
+        ("NoSuchFont", "smcp", "Unknown typography font: NoSuchFont"),
+    ] {
+        let response = client
+            .post(format!("/api/settings/typography-feature/{}/{}/1", font, feature))
+            .dispatch();
+        assert_eq!(response.status(), Status::NotFound, "{} {}", font, feature);
+        let body = json_body(response);
+        assert_eq!(body["is_good"], false);
+        assert_eq!(body["reason"], reason);
+    }
     assert_eq!(gentium_css(), before);
-    assert!(!read_user_settings_file()["typography"]["features"]["Gentium"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|f| f["key"] == "nope"));
+    assert_eq!(read_user_settings_file(), settings_before);
 }
 
 #[test]
 #[serial]
-fn typography_feature_ignores_unknown_font_and_rejects_bad_value() {
+fn typography_feature_rejects_bad_value() {
     let client = make_client();
     assert_eq!(post_typography_feature(&client, "Gentium", "smcp", 1), Status::Ok);
     let before = gentium_css();
-    assert_eq!(post_typography_feature(&client, "NoSuchFont", "smcp", 1), Status::Ok);
-    assert_eq!(gentium_css(), before);
     let path = "/api/settings/typography-feature/Gentium/smcp/notanumber";
     assert_ne!(client.post(path).dispatch().status(), Status::Ok);
     assert_eq!(gentium_css(), before);
+}
+
+#[test]
+#[serial]
+fn typography_feature_css_is_rewritten_in_valid_format_at_startup() {
+    let client = make_client();
+    let css = gentium_css();
+    assert!(css.contains("\"smcp\" 0"), "{}", css);
+    assert!(!css.contains("\"smcp\": 0"), "{}", css);
+    drop(client);
 }

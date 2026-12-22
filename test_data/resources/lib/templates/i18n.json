@@ -103,6 +103,16 @@
         "fr": "Impossible de réécrire le CSS : {}",
         "es": "No se pudo reescribir el CSS: {}"
       },
+      "unknown_typography_font": {
+        "en": "Unknown typography font: {}",
+        "fr": "Police de typographie inconnue : {}",
+        "es": "Fuente de tipografía desconocida: {}"
+      },
+      "unknown_typography_feature": {
+        "en": "Unknown typography feature '{}' for font '{}'",
+        "fr": "Fonctionnalité de typographie '{}' inconnue pour la police '{}'",
+        "es": "Función de tipografía '{}' desconocida para la fuente '{}'"
+      },
       "dev_setting_not_found": {
         "en": "Dev setting '{}' not found",
         "fr": "Paramètre de développement '{}' non trouvé",

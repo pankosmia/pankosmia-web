@@ -146,7 +146,7 @@ pub(crate) fn copy_and_customize_webfont_css(
         let mut font_feature_collector = Vec::new();
         for feature_pair in feature_json {
             font_feature_collector.push(format!(
-                "{}: {}",
+                "{} {}",
                 feature_pair["key"], feature_pair["value"]
             ));
         }
