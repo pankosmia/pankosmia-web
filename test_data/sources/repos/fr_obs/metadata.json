@@ -86,10 +86,6 @@
       },
       "mimeType": "text/markdown",
       "size": 881
-    },
-    "content/03.md": {
-      "checksum": {
-        "md5": "113e2fc50f0152ffd36e0e002f027897"
-      }
+    }
   }
-  }
+}
