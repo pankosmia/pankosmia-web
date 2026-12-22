@@ -1,0 +1,95 @@
+{
+  "format": "scripture burrito",
+  "meta": {
+    "version": "1.0.0",
+    "category": "source",
+    "generator": {
+      "softwareName": "Pankosmia Web by MVH Solutions",
+      "softwareVersion": "0.0.1",
+      "userName": "A Pankosmia Web User"
+    },
+    "defaultLocale": "en",
+    "dateCreated": "2026-06-16T07:52:48.000Z",
+    "normalization": "NFC"
+  },
+  "idAuthorities": {
+    "local": {
+      "id": "http://_local_",
+      "name": {
+        "en": "Local Project"
+      }
+    }
+  },
+  "identification": {
+    "primary": {
+      "local": {
+        "fr_obs": {
+          "revision": "1",
+          "timestamp": "2026-06-16T07:52:48.000Z"
+        }
+      }
+    },
+    "name": {
+      "en": "OBS en français par Xenizo"
+    },
+    "description": {
+      "en": "OBS en français par Xenizo"
+    },
+    "abbreviation": {
+      "en": "fr_obs"
+    }
+  },
+  "confidential": false,
+  "type": {
+    "flavorType": {
+      "name": "gloss",
+      "flavor": {
+        "name": "textStories"
+      },
+      "currentScope": {
+        "GEN": [
+          "1-2",
+          "3",
+          "6-8"
+        ]
+      }
+    }
+  },
+  "languages": [
+    {"name":{"en":"French"},"tag":"fr"}
+  ],
+  "copyright": {
+    "shortStatements": [
+      {
+        "statement": "Copyright © 2019 by MVH Solutions"
+      }
+    ]
+  },
+  "ingredients": {
+    "LICENSE.md": {
+      "checksum": {
+        "md5": "3dcfc643a1788e15b7e61e1442c9e2f3"
+      },
+      "mimeType": "text/markdown",
+      "size": 1195
+    },
+    "content/01.md": {
+      "checksum": {
+        "md5": "ec1795a51a752f633146f58888d7e4ee"
+      },
+      "mimeType": "text/markdown",
+      "size": 1157
+    },
+    "content/02.md": {
+      "checksum": {
+        "md5": "04faef41a0d4941e04eee20419466d33"
+      },
+      "mimeType": "text/markdown",
+      "size": 881
+    },
+    "content/03.md": {
+      "checksum": {
+        "md5": "113e2fc50f0152ffd36e0e002f027897"
+      }
+  }
+  }
