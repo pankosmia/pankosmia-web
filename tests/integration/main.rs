@@ -11,3 +11,4 @@ mod navigation;
 mod temp_file;
 mod gitea;
 mod settings;
+mod notifications;
