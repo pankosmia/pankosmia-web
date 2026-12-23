@@ -209,6 +209,59 @@ fn remake_audio_translation_needs_a_plan() {
     assert!(!ingredient_keys(&after).contains("ingredients/audio/MRK/1.mp3"));
 }
 
+fn audio_translation_body(plan: Option<String>) -> Value {
+    let mut body = json!({
+        "content_name": "Test", "content_abbr": "TA", "copyright": "© Me",
+        "content_language_code": "fr", "versification": "eng", "script_direction": "ltr"
+    });
+    if let Some(p) = plan {
+        body["plan"] = json!(p);
+    }
+    body
+}
+
+fn johns_plan() -> String {
+    String::from_utf8(read_test_file("translation_plan_johns.json")).expect("plan as string")
+}
+
+#[test]
+#[serial]
+fn remake_audio_translation_after_adding_plan_ingredient() {
+    let client = make_client();
+    new_repo(&client, "new-audio-translation", audio_translation_body(None));
+    add_ingredient(&client, "TA", "plan.json", &johns_plan());
+    let after = remake_and_check(&client, "TA");
+    assert_eq!(after["type"]["flavorType"]["currentScope"], json!({"1JN": [], "2JN": [], "3JN": []}));
+    assert_eq!(
+        ingredient_keys(&after),
+        BTreeSet::from(["ingredients/plan.json", "ingredients/vrs.json"].map(String::from))
+    );
+}
+
+#[test]
+#[serial]
+fn new_audio_translation_with_plan_has_matching_ingredients() {
+    let client = make_client();
+    new_repo(&client, "new-audio-translation", audio_translation_body(Some(johns_plan())));
+    let before = get_raw_metadata(&client, &repo_path("TA"));
+    assert_eq!(
+        ingredient_keys(&before),
+        BTreeSet::from(["ingredients/plan.json", "ingredients/vrs.json"].map(String::from))
+    );
+    assert_eq!(before["type"]["flavorType"]["currentScope"], json!({"1JN": [], "2JN": [], "3JN": []}));
+    let after = remake_and_check(&client, "TA");
+    assert_eq!(after["ingredients"], before["ingredients"]);
+}
+
+#[test]
+#[serial]
+fn new_audio_translation_without_plan_indexes_vrs() {
+    let client = make_client();
+    new_repo(&client, "new-audio-translation", audio_translation_body(None));
+    let md = get_raw_metadata(&client, &repo_path("TA"));
+    assert_eq!(ingredient_keys(&md), BTreeSet::from(["ingredients/vrs.json".to_string()]));
+}
+
 #[test]
 #[serial]
 fn remake_translation_plan() {
