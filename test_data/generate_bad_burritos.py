@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the badly-formed burritos in test_data/resources/bad_burritos.
+"""Regenerate the badly-formed burritos in test_data/sources/bad_burritos.
 
 Each one is derived from the well-formed fr_psle burrito in test_data/sources/repos
 with a single defect. Run from anywhere; the output directory is wiped first.
@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "sources" / "repos" / "fr_psle"
-OUTPUT = HERE / "resources" / "bad_burritos"
+OUTPUT = HERE / "sources" / "bad_burritos"
 
 
 def no_metadata(dest):
