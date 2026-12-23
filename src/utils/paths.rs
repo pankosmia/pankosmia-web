@@ -158,6 +158,15 @@ pub(crate) fn source_app_resources_path(app_resources_dir: &String) -> String {
     format!("{}{}app_resources{}", app_resources_dir, OS_SLASH, OS_SLASH)
 }
 
+pub(crate) fn metadata_schema_path(app_resources_dir: &String) -> String {
+    format!(
+        "{}schema{}scripture_burrito_metadata_schema{}source_metadata.schema.json",
+        source_app_resources_path(app_resources_dir),
+        OS_SLASH,
+        OS_SLASH
+    )
+}
+
 pub(crate) fn i18n_path(working_dir: &str) -> String {
     format!("{}{}i18n.json", working_dir, OS_SLASH)
 }

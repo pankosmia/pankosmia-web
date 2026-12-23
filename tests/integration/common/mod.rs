@@ -66,6 +66,15 @@ pub(crate) fn copy_repo(repo_name: &str, dest_parent: &str) -> () {
     }
 }
 
+/// Copy a generated badly-formed burrito (see test_data/generate_bad_burritos.py) into _local_/_local_
+pub(crate) fn copy_bad_burrito(name: &str) -> () {
+    let repo_path = format!("./test_data/resources/bad_burritos/{}", &name);
+    let destination_path_parent = "./test_data/working/pankosmia_repos/_local_/_local_";
+    create_dir_all(destination_path_parent).expect("create_dir_all in copy_bad_burrito");
+    copy_dir(&repo_path, format!("{}/{}", destination_path_parent, name))
+        .expect("copy_dir in copy_bad_burrito");
+}
+
 pub(crate) fn make_client() -> Client {
     Client::tracked(my_rocket(make_test_conf())).unwrap()
 }
