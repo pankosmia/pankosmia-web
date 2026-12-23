@@ -254,9 +254,13 @@ fn remake_obs_resource() {
             "content_language_code": "fr"
         }),
     );
-    let initial = ingredient_keys(&get_raw_metadata(&client, &repo_path("TO")));
-    // The new-obs-resource template keys ingredients without the "ingredients/" prefix
-    assert!(initial.contains("content/01.md"));
+    let initial_metadata = get_raw_metadata(&client, &repo_path("TO"));
+    let initial = ingredient_keys(&initial_metadata);
+    assert!(initial.contains("ingredients/content/01.md"));
+
+    // Remaking an untouched repo gives the template ingredients, with the same keys, sizes and checksums
+    let unchanged = remake_and_check(&client, "TO");
+    assert_eq!(unchanged["ingredients"], initial_metadata["ingredients"]);
 
     delete_ingredient(&client, "TO", "content/01.md");
     add_ingredient(&client, "TO", "content/51.md", "# Extra\n");
