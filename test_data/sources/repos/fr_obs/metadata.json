@@ -86,6 +86,20 @@
       },
       "mimeType": "text/markdown",
       "size": 881
+    },
+    "audio_content/01-01/01-01_f42df758-f187-4d1b-b97b-3bc600361409.webm": {
+      "checksum": {
+        "md5": "110afc105fe72dab61bd008b62e34837"
+      },
+      "mimeType": "audio/webm",
+      "size": 33330
+    },
+    "audio_content/01-02/01-02_83d4677f-7d05-4f02-aa9e-48b187243ca1.webm": {
+      "checksum": {
+        "md5": "3876d7b5f87b64f8f6fe0792c61a2554"
+      },
+      "mimeType": "audio/webm",
+      "size": 33330
     }
   }
 }
