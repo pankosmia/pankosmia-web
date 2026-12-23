@@ -154,6 +154,13 @@ pub(crate) fn source_webfonts_path(app_resources_dir: &String) -> String {
     format!("{}{}webfonts", app_resources_dir, OS_SLASH)
 }
 
+pub(crate) fn metadata_schema_path(app_resources_dir: &String) -> String {
+    format!(
+        "{}{}schema{}scripture_burrito_metadata_schema{}source_metadata.schema.json",
+        app_resources_dir, OS_SLASH, OS_SLASH, OS_SLASH
+    )
+}
+
 pub(crate) fn source_app_resources_path(app_resources_dir: &String) -> String {
     format!("{}{}app_resources{}", app_resources_dir, OS_SLASH, OS_SLASH)
 }

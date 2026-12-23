@@ -89,3 +89,19 @@ fn unexpected_content() {
     assert_eq!(unexpected["success"], false);
     assert_eq!(unexpected["data"], serde_json::json!(["stray.txt"]));
 }
+
+#[test]
+#[serial]
+fn metadata_missing_format_fails_validation() {
+    let report = audit_bad_burrito("metadata_missing_format");
+    assert!(failed_names(&report).contains(&"Metadata:Validation:Validates".to_string()));
+}
+
+#[test]
+#[serial]
+fn well_formed_burrito_passes_validation() {
+    let client = make_client();
+    copy_repo("fr_psle", "_local_/_local_");
+    let report = audit(&client, FR_PSLE);
+    assert_eq!(failed_names(&report), Vec::<String>::new());
+}

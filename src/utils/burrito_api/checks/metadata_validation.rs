@@ -1,10 +1,13 @@
-use crate::utils::paths::{repo_metadata_path};
+use crate::utils::paths::{metadata_schema_path, repo_metadata_path};
 use boon::{Compiler, Schemas};
 use crate::utils::files::load_json;
 use crate::utils::burrito_api::checks::report_helpers::{ok_check_report, CheckReport};
 
 // Run basic_shape checks first
-pub(crate) fn check_metadata_validation(burrito_path: String) -> Vec<CheckReport> {
+pub(crate) fn check_metadata_validation(
+    app_resources_dir: &String,
+    burrito_path: String,
+) -> Vec<CheckReport> {
     let mut reports = vec![];
     let failed_report = |name: &str, comment: String| CheckReport {
         name: format!("Metadata:Validation:{}", name),
@@ -13,23 +16,10 @@ pub(crate) fn check_metadata_validation(burrito_path: String) -> Vec<CheckReport
         comment: Some(comment),
         data: None,
     };
-    let schema_path = match std::path::absolute(std::path::Path::new(
-        "lib/app_resources/schema/scripture_burrito_metadata_schema/source_metadata.schema.json",
-    )) {
-        Ok(p) => p,
-        Err(e) => {
-            return vec![failed_report("SchemaPath", format!("Cannot resolve schema path: {}", e))]
-        }
-    };
-    let schema_path_str = match schema_path.to_str() {
-        Some(s) => s,
-        None => {
-            return vec![failed_report("SchemaPath", "Schema path is not valid UTF-8".to_string())]
-        }
-    };
+    let schema_path = metadata_schema_path(app_resources_dir);
     let mut schemas = Schemas::new();
     let mut compiler = Compiler::new();
-    let sch_index = match compiler.compile(schema_path_str, &mut schemas) {
+    let sch_index = match compiler.compile(&schema_path, &mut schemas) {
         Ok(i) => i,
         Err(e) => {
             return vec![failed_report("SchemaCompiles", format!("Cannot compile schema: {}", e))]

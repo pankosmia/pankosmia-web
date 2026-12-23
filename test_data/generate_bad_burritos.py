@@ -4,6 +4,7 @@
 Each one is derived from the well-formed fr_psle burrito in test_data/sources/repos
 with a single defect. Run from anywhere; the output directory is wiped first.
 """
+import json
 import shutil
 from pathlib import Path
 
@@ -33,12 +34,20 @@ def unexpected_content(dest):
     (dest / "stray.txt").write_text("unexpected")
 
 
+def metadata_missing_format(dest):
+    metadata_path = dest / "metadata.json"
+    metadata = json.loads(metadata_path.read_text())
+    del metadata["format"]
+    metadata_path.write_text(json.dumps(metadata, indent=2))
+
+
 DEFECTS = [
     no_metadata,
     metadata_not_json,
     no_ingredients,
     ingredients_is_file,
     unexpected_content,
+    metadata_missing_format,
 ]
 
 

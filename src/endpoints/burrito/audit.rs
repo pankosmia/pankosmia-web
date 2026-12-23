@@ -22,7 +22,7 @@ pub async fn audit(
     if check_path_components(&mut path_components.clone()) {
         let burrito_path = repo_full_path(&state.repo_dir.lock().unwrap(), &repo_path);
         let mut report = check_basic_shape(burrito_path.clone());
-        report.extend(check_metadata_validation(burrito_path).iter().cloned());
+        report.extend(check_metadata_validation(&state.app_resources_dir, burrito_path).iter().cloned());
         ok_json_response(serde_json::to_string(&report).unwrap())
     } else {
         not_ok_bad_repo_json_response(state)
