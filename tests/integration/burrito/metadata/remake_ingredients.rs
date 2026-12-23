@@ -261,6 +261,10 @@ fn remake_obs_resource() {
     // Remaking an untouched repo gives the template ingredients, with the same keys, sizes and checksums
     let unchanged = remake_and_check(&client, "TO");
     assert_eq!(unchanged["ingredients"], initial_metadata["ingredients"]);
+    // The OBS scope is fixed, so remake keeps it
+    let scope = &initial_metadata["type"]["flavorType"]["currentScope"];
+    assert!(!scope.as_object().expect("scope as object").is_empty());
+    assert_eq!(&unchanged["type"]["flavorType"]["currentScope"], scope);
 
     delete_ingredient(&client, "TO", "content/01.md");
     add_ingredient(&client, "TO", "content/51.md", "# Extra\n");

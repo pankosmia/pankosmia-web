@@ -1,7 +1,8 @@
 use crate::structs::{AppSettings, BurritoMetadata};
 use crate::utils::files::{load_json, load_struct};
 use crate::utils::burrito::{
-    ingredients_metadata_from_files, ingredients_scopes_from_files, scopes_from_plan,
+    ingredients_metadata_from_files, ingredients_scopes_from_files, scopes_from_obs_template,
+    scopes_from_plan,
 };
 use crate::utils::paths::{check_path_components, OS_SLASH, repo_metadata_path, repo_plan_path};
 use crate::utils::response::{
@@ -22,7 +23,8 @@ use std::path::{Components, PathBuf};
 ///
 /// Typically mounted as **`/api/burrito/metadata/remake-ingredients/<repo_path>`**
 ///
-/// Remakes the ingredients section of the metadata for a repo.
+/// Remakes the ingredients section of the metadata for a repo, and its currentScope.
+/// The scope comes from the translation plan (plan and audio flavors), from the OBS template (textStories), or from the ingredient files.
 
 #[post("/metadata/remake-ingredients/<repo_path..>")]
 #[allow(irrefutable_let_patterns)]
@@ -111,6 +113,17 @@ pub async fn remake_ingredients_metadata(
                         Status::InternalServerError,
                         "burrito",
                         "translation_plan_load_error",
+                        vec![e.to_string()],
+                    )
+                }
+            };
+        } else if flavor_name == "textstories" {
+            new_current_scope = match scopes_from_obs_template(&app_resources_dir) {
+                Ok(s) => s,
+                Err(e) => {
+                    return not_ok_ingredients_metadata_error_json_response(
+                        state,
+                        Status::InternalServerError,
                         vec![e.to_string()],
                     )
                 }

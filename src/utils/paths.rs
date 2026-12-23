@@ -213,6 +213,16 @@ pub(crate) fn versification_template_path(app_resources_dir: &str, versification
     ])
 }
 
+pub(crate) fn obs_template_metadata_path(app_resources_dir: &str) -> String {
+    join_path(&[
+        app_resources_dir,
+        "templates",
+        "content_templates",
+        "text_stories",
+        "metadata.json",
+    ])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

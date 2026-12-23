@@ -1,7 +1,7 @@
 use crate::structs::{BurritoMetadataIngredient, MetadataSummary, PankosmiaError};
 use crate::utils::bcv_ref::canonical_book_codes;
 use crate::utils::files::load_json;
-use crate::utils::paths::{repo_ingredient_path, versification_template_path, OS_SLASH};
+use crate::utils::paths::{obs_template_metadata_path, repo_ingredient_path, versification_template_path, OS_SLASH};
 use chksum_md5::chksum;
 use jiff::{self, Timestamp};
 use mime_infer;
@@ -342,6 +342,23 @@ pub fn ingredients_scopes_from_files(
         }
     }
     Ok(scopes)
+}
+
+/// The OBS scope is fixed (all the stories), so it is taken from the textStories metadata template
+pub fn scopes_from_obs_template(
+    app_resources_dir: &str,
+) -> Result<BTreeMap<String, Value>, PankosmiaError> {
+    let template_path = obs_template_metadata_path(app_resources_dir);
+    let template_string = fs::read_to_string(&template_path)
+        .map_err(|e| PankosmiaError(format!("Could not read {}: {}", template_path, e)))?;
+    // Blank out the %%PLACEHOLDERS%% so that the template is valid JSON
+    let placeholder = Regex::new(r"%%[A-Z_]+%%").expect("placeholder regex");
+    let template: Value = serde_json::from_str(&placeholder.replace_all(&template_string, ""))
+        .map_err(|e| PankosmiaError(format!("Could not parse {}: {}", template_path, e)))?;
+    let scope = template["type"]["flavorType"]["currentScope"]
+        .as_object()
+        .ok_or_else(|| PankosmiaError("OBS template currentScope is not an object".to_string()))?;
+    Ok(scope.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
 }
 
 fn scopes_set(translation_plan_value: Value) -> Result<BTreeSet<String>, PankosmiaError> {
