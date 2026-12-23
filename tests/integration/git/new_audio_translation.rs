@@ -15,6 +15,7 @@ pub struct NewAudioTranslationContentForm {
     pub versification: String,
     pub branch_name: Option<String>,
     pub script_direction: Option<String>,
+    pub plan: Option<String>,
 }
 
 #[test]
@@ -31,6 +32,7 @@ fn new_audio_translation() {
         versification: "eng".to_string(),
         branch_name: None,
         script_direction: Some("ltr".to_string()),
+        plan: None,
     };
     let payload = to_string(&content_form_struct).expect("NewAudioTranslationContentForm as string");
     let mut response = client

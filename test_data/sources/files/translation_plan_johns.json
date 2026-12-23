@@ -1,0 +1,776 @@
+{
+  "name": "Greek Sentences",
+  "description": "A New Testament Translation Plan with chapters as translation sections and verse spans that do not split verses or Greek sentences (as defined by unfoldingWord's UGNT).",
+  "copyright": "© MVH Solutions 2025",
+  "short_name": "mvh_greek_sentences",
+  "versification": "eng",
+  "version": "0.2.0",
+  "fieldInitialValues": {},
+  "sectionStructure": [
+    {
+      "type": "scripture"
+    }
+  ],
+  "sections": [
+    {
+      "bookCode": "1JN",
+      "cv": [
+        "1:1",
+        "1:10"
+      ],
+      "fieldInitialValues": {},
+      "paragraphs": [
+        {
+          "paraTag": "p",
+          "units": [
+            "1:1-3"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:4"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:5"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:6"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:7"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:8"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:9"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:10"
+          ]
+        }
+      ]
+    },
+    {
+      "bookCode": "1JN",
+      "cv": [
+        "2:1",
+        "2:29"
+      ],
+      "fieldInitialValues": {},
+      "paragraphs": [
+        {
+          "paraTag": "p",
+          "units": [
+            "2:1-2"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:3"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:4-6"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:7"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:8"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:9"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:10"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:11"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:12"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:13"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:14"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:15-16"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:17"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:18"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:19"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:20"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:21"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:22"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:23"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:24"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:25"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:26"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:27"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:28"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "2:29"
+          ]
+        }
+      ]
+    },
+    {
+      "bookCode": "1JN",
+      "cv": [
+        "3:1",
+        "3:24"
+      ],
+      "fieldInitialValues": {},
+      "paragraphs": [
+        {
+          "paraTag": "p",
+          "units": [
+            "3:1"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:2"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:3"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:4"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:5"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:6"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:7"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:8"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:9"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:10"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:11-12"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:13"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:14"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:15"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:16"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:17"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:18"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:19-20"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:21-22"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:23"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "3:24"
+          ]
+        }
+      ]
+    },
+    {
+      "bookCode": "1JN",
+      "cv": [
+        "4:1",
+        "4:21"
+      ],
+      "fieldInitialValues": {},
+      "paragraphs": [
+        {
+          "paraTag": "p",
+          "units": [
+            "4:1"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:2-3"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:4"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:5"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:6"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:7"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:8"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:9"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:10"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:11"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:12"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:13"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:14"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:15"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:16"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:17"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:18"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:19"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:20"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "4:21"
+          ]
+        }
+      ]
+    },
+    {
+      "bookCode": "1JN",
+      "cv": [
+        "5:1",
+        "5:21"
+      ],
+      "fieldInitialValues": {},
+      "paragraphs": [
+        {
+          "paraTag": "p",
+          "units": [
+            "5:1"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:2"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:3-4"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:5"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:6"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:7-8"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:9"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:10"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:11"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:12"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:13"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:14"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:15"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:16"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:17"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:18"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:19"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:20"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "5:21"
+          ]
+        }
+      ]
+    },
+    {
+      "bookCode": "2JN",
+      "cv": [
+        "1:1",
+        "1:13"
+      ],
+      "fieldInitialValues": {},
+      "paragraphs": [
+        {
+          "paraTag": "p",
+          "units": [
+            "1:1-3"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:4"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:5"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:6"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:7"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:8"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:9"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:10-11"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:12"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:13"
+          ]
+        }
+      ]
+    },
+    {
+      "bookCode": "3JN",
+      "cv": [
+        "1:1",
+        "1:15"
+      ],
+      "fieldInitialValues": {},
+      "paragraphs": [
+        {
+          "paraTag": "p",
+          "units": [
+            "1:1"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:2"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:3"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:4"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:5-7"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:8"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:9"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:10"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:11"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:12"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:13-14"
+          ]
+        },
+        {
+          "paraTag": "p",
+          "units": [
+            "1:15"
+          ]
+        }
+      ]
+    }
+  ]
+}

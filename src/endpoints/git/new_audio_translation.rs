@@ -1,14 +1,17 @@
 use crate::structs::AppSettings;
-use crate::utils::burrito::{copy_gitignore_template, copy_vrs_template, language_name_from_code};
+use crate::utils::burrito::{
+    copy_gitignore_template, copy_vrs_template, ingredients_metadata_from_files, language_name_from_code, scopes_from_plan,
+};
 use crate::utils::files::paths_to_new_burrito;
 use crate::utils::git::{add_and_commit_repo, init_repo};
 use crate::utils::json_responses::make_bad_json_data_response;
-use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir};
+use crate::utils::paths::{OS_SLASH, repo_metadata_path, repo_ingredients_dir, repo_plan_path};
 use crate::utils::response::{
     not_ok_content_dirs_create_error_json_response,
     not_ok_ingredients_dir_create_error_json_response,
     not_ok_language_name_not_found_json_response,
-    not_ok_metadata_template_load_error_json_response,
+    not_ok_ingredients_metadata_error_json_response, not_ok_metadata_parse_error_json_response,
+    not_ok_metadata_to_json_error_json_response, not_ok_metadata_template_load_error_json_response,
     not_ok_metadata_template_write_error_json_response,
     not_ok_i18n_json_response, not_ok_new_repo_paths_error_json_response, not_ok_json_response,
     ok_ok_json_response,
@@ -19,7 +22,7 @@ use rocket::response::status;
 use rocket::serde::json::Json;
 use rocket::serde::Deserialize;
 use rocket::{post, FromForm, State};
-use serde_json::json;
+use serde_json::{json, Value};
 
 #[derive(FromForm, Deserialize)]
 pub struct NewAudioTranslationContentForm {
@@ -31,6 +34,7 @@ pub struct NewAudioTranslationContentForm {
     pub versification: String,
     pub branch_name: Option<String>,
     pub script_direction: Option<String>,
+    pub plan: Option<String>,
 }
 
 /// *`POST /new-audio-translation`*
@@ -45,6 +49,7 @@ pub struct NewAudioTranslationContentForm {
 /// - versification (string)
 /// - branch_name (null or string)
 /// - script_direction (null or string)
+/// - plan (null or string, a translation plan as JSON, which is written to ingredients/plan.json)
 #[post("/new-audio-translation", format = "json", data = "<json_form>")]
 pub fn new_audio_translation_repo(
     state: &State<AppSettings>,
@@ -155,6 +160,44 @@ pub fn new_audio_translation_repo(
         }
     };
 
+    // Write the plan, if supplied
+    let plan_value: Option<Value> = match json_form.plan.as_ref() {
+        Some(plan_string) => {
+            let value = match serde_json::from_str::<Value>(plan_string) {
+                Ok(v) if v.is_object() => v,
+                Ok(_) => {
+                    return not_ok_i18n_json_response(
+                        state,
+                        Status::BadRequest,
+                        "git",
+                        "plan_not_map",
+                        vec![],
+                    )
+                }
+                Err(e) => {
+                    return not_ok_i18n_json_response(
+                        state,
+                        Status::BadRequest,
+                        "git",
+                        "plan_read_error",
+                        vec![e.to_string()],
+                    )
+                }
+            };
+            if let Err(e) = std::fs::write(repo_plan_path(&path_to_new_repo), plan_string) {
+                return not_ok_i18n_json_response(
+                    state,
+                    Status::InternalServerError,
+                    "git",
+                    "plan_template_write_error",
+                    vec![e.to_string()],
+                );
+            }
+            Some(value)
+        }
+        None => None,
+    };
+
     // Read and customize metadata
     let mut metadata_string = match std::fs::read_to_string(&path_to_template) {
         Ok(v) => v,
@@ -193,6 +236,64 @@ pub fn new_audio_translation_repo(
             language_json.to_string()
                 .as_str(),
         );
+
+    // The metadata ingredients must reflect the files in the ingredients directory
+    let mut metadata_value = match serde_json::from_str::<Value>(&metadata_string) {
+        Ok(v) => v,
+        Err(e) => {
+            return not_ok_metadata_parse_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            )
+        }
+    };
+    let ingredients_metadata_map = match ingredients_metadata_from_files(
+        state.app_resources_dir.clone(),
+        path_to_new_repo.clone(),
+    ) {
+        Ok(m) => m,
+        Err(e) => {
+            return not_ok_ingredients_metadata_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            )
+        }
+    };
+    metadata_value["ingredients"] = match serde_json::to_value(&ingredients_metadata_map) {
+        Ok(v) => v,
+        Err(e) => {
+            return not_ok_metadata_to_json_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            )
+        }
+    };
+    if let Some(plan) = plan_value {
+        let scopes = match scopes_from_plan(plan) {
+            Ok(s) => s,
+            Err(e) => {
+                return not_ok_metadata_parse_error_json_response(
+                    state,
+                    Status::InternalServerError,
+                    vec![e.to_string()],
+                )
+            }
+        };
+        metadata_value["type"]["flavorType"]["currentScope"] = json!(scopes);
+    }
+    let metadata_string = match serde_json::to_string_pretty(&metadata_value) {
+        Ok(s) => s,
+        Err(e) => {
+            return not_ok_metadata_to_json_error_json_response(
+                state,
+                Status::InternalServerError,
+                vec![e.to_string()],
+            )
+        }
+    };
 
     // Write metadata
     let path_to_repo_metadata = repo_metadata_path(&path_to_new_repo);
