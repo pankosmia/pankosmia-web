@@ -100,6 +100,20 @@
       },
       "mimeType": "audio/webm",
       "size": 33330
+    },
+    "audio_content/01-01/01-01_project.json": {
+      "checksum": {
+        "md5": "2b41a00f306ee0599c5741e20e9c1666"
+      },
+      "mimeType": "application/json",
+      "size": 187
+    },
+    "audio_content/01-02/01-02_project.json": {
+      "checksum": {
+        "md5": "4d95ca363c9fc7a4c8b8c0f56a5d669b"
+      },
+      "mimeType": "application/json",
+      "size": 187
     }
   }
 }
