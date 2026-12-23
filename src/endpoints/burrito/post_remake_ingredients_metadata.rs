@@ -147,7 +147,17 @@ pub async fn remake_ingredients_metadata(
             .and_then(|v| v.as_object_mut())
         {
             Some(flavor_type_ob) => {
-                flavor_type_ob.insert("currentScope".to_string(), json!(new_current_scope));
+                // The schema requires currentScope for scripture and gloss, and makes it optional for the others.
+                // An empty scope is not schema valid, so it is left out rather than written.
+                let scope_is_optional = matches!(
+                    flavor_type_ob.get("name").and_then(|v| v.as_str()),
+                    Some("parascriptural") | Some("peripheral")
+                );
+                if scope_is_optional && new_current_scope.is_empty() {
+                    flavor_type_ob.remove("currentScope");
+                } else {
+                    flavor_type_ob.insert("currentScope".to_string(), json!(new_current_scope));
+                }
             }
             None => {
                 return not_ok_burrito_metadata_shape_error_json_response(

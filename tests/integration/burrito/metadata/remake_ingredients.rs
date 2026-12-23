@@ -301,6 +301,8 @@ fn remake_print_spec_resource() {
         ingredient_keys(&after),
         BTreeSet::from(["ingredients/spec2.json".to_string()])
     );
+    // Peripheral burritos have an optional scope, and an empty one is not schema valid
+    assert!(after["type"]["flavorType"].get("currentScope").is_none());
 }
 
 #[test]
