@@ -1,12 +1,16 @@
 {
   "name": "Greek Sentences",
-  "description": "Greek Sentences",
-  "copyright": "unspecified",
+  "description": "A New Testament Translation Plan with chapters as translation sections and verse spans that do not split verses or Greek sentences (as defined by unfoldingWord's UGNT).",
+  "copyright": "© MVH Solutions 2025",
   "short_name": "mvh_greek_sentences",
   "versification": "eng",
   "version": "0.2.0",
   "fieldInitialValues": {},
-  "sectionStructure": true,
+  "sectionStructure": [
+    {
+      "type": "scripture"
+    }
+  ],
   "sections": [
     {
       "bookCode": "1JN",
