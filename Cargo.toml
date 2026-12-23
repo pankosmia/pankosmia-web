@@ -1,5 +1,5 @@
 [package]
-version = "0.25.7"
+version = "0.25.8"
 rust-version = "1.100.1"
 name = "pankosmia_web"
 description = "A web server for pankosmia desktop applications"
